@@ -1,17 +1,33 @@
 # KARMAN-120 materials
-newmtl Nozzle_Steel
-Kd 0.5647 0.5922 0.6314
+newmtl Carbon_Phenolic
+Kd 0.2275 0.1647 0.1333
+Ka 0 0 0
+Ks 0.04 0.04 0.04
+Ns 30
+d 1
+illum 2
+
+newmtl Aluminium_Machined
+Kd 0.6039 0.6275 0.6667
 Ka 0 0 0
 Ks 0.72 0.72 0.72
 Ns 136
 d 1
 illum 2
 
-newmtl Nozzle_Liner
-Kd 0.1647 0.1294 0.1059
+newmtl Graphite_Throat
+Kd 0.0824 0.0863 0.1020
 Ka 0 0 0
-Ks 0.08 0.08 0.08
-Ns 20
+Ks 0.16 0.16 0.16
+Ns 80
+d 1
+illum 2
+
+newmtl Graphite
+Kd 0.1686 0.1843 0.2118
+Ka 0 0 0
+Ks 0.24 0.24 0.24
+Ns 100
 d 1
 illum 2
 
@@ -31,19 +47,19 @@ Ns 110
 d 1
 illum 2
 
-newmtl Graphite
-Kd 0.1686 0.1843 0.2118
-Ka 0 0 0
-Ks 0.24 0.24 0.24
-Ns 100
-d 1
-illum 2
-
 newmtl Glass
 Kd 0.0392 0.0706 0.1255
 Ka 0 0 0
 Ks 0.64 0.64 0.64
 Ns 184
+d 1
+illum 2
+
+newmtl Insulation_Liner
+Kd 0.4196 0.3098 0.2275
+Ka 0 0 0
+Ks 0.00 0.00 0.00
+Ns 10
 d 1
 illum 2
 
@@ -55,11 +71,11 @@ Ns 20
 d 1
 illum 2
 
-newmtl Grain_Bore
-Kd 0.1059 0.0824 0.0706
+newmtl Inhibitor
+Kd 0.3020 0.3333 0.3765
 Ka 0 0 0
 Ks 0.00 0.00 0.00
-Ns 10
+Ns 20
 d 1
 illum 2
 
@@ -68,6 +84,14 @@ Kd 0.8471 0.1961 0.1686
 Ka 0 0 0
 Ks 0.08 0.08 0.08
 Ns 80
+d 1
+illum 2
+
+newmtl Payload_Gold
+Kd 0.8510 0.6431 0.2549
+Ka 0 0 0
+Ks 0.72 0.72 0.72
+Ns 144
 d 1
 illum 2
 
@@ -84,14 +108,6 @@ Kd 0.1647 0.3333 0.6902
 Ka 0 0 0
 Ks 0.08 0.08 0.08
 Ns 80
-d 1
-illum 2
-
-newmtl Payload_Gold
-Kd 0.8510 0.6431 0.2549
-Ka 0 0 0
-Ks 0.72 0.72 0.72
-Ns 144
 d 1
 illum 2
 
