@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KÁRMÁN-120 — 3D Sounding Rocket, 120 km Apogee</title>
+<meta name="claude:search" content="An interactive 3D model of a single-stage solid-fuel sounding rocket designed to reach about 120 km altitude. Orbit around the rocket, open a cutaway of its motor, avionics and payload, then launch it and watch a physics-based flight with live altitude, speed and Mach readouts. Dark technical look with a spaceport launch pad, sky that fades to space and a curved Earth.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#eef2f8;--mut:#a9b5c6;--acc:#ff7a3d;--line:rgba(255,255,255,.16);--panel:rgba(8,12,20,.8)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--ink);font-family:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#gl:active{cursor:grabbing}
+.panel{position:fixed;background:var(--panel);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px}
+.mono{font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #7cc4ff;outline-offset:2px}
+
+#left{left:14px;top:14px;width:min(320px,calc(100vw - 28px));padding:16px 16px 14px;max-height:calc(100vh - 110px);overflow:auto}
+#left h1{margin:0;font-size:22px;letter-spacing:.06em;font-weight:700}
+#left h1 span{color:var(--acc)}
+#left .sub{margin:3px 0 0;color:var(--mut);font-size:13px;line-height:1.35}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:30px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';font-size:16px}
+details[open] summary::after{content:'–'}
+dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:8px 0 0;font-size:13px}
+dt{color:var(--mut)} dd{margin:0;text-align:right;font-weight:500}
+.note{margin:10px 0 0;font-size:11.5px;line-height:1.4;color:var(--mut)}
+#info{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;display:none}
+.mode-inspect #info{display:block}
+#info h2{margin:0 0 4px;font-size:15px}
+#info p{margin:0;font-size:13px;line-height:1.45;color:#d3dbe8}
+#info .tag:empty{display:none}
+#info .tag{display:inline-block;margin-top:8px;padding:2px 8px;border:1px solid var(--line);border-radius:99px;font-size:11px;color:var(--mut)}
+
+#hud{right:14px;top:14px;width:min(300px,calc(100vw - 28px));padding:14px;display:none}
+.mode-flight #hud{display:block}
+#hud .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+#hud .cell small{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+#hud .cell b{display:block;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+#hud .cell b i{font-style:normal;font-size:12px;color:var(--mut);font-weight:400;margin-left:3px}
+#hud .wide{grid-column:1/-1}
+#phase{display:inline-block;padding:3px 10px;border-radius:99px;background:rgba(255,122,61,.18);border:1px solid rgba(255,122,61,.5);font-size:12px;font-weight:500;color:#ffc4a6}
+#chart{width:100%;height:116px;display:block;margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.legend{display:flex;gap:14px;font-size:11px;color:var(--mut);margin-top:2px}
+.legend span::before{content:'';display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
+
+#dock{left:50%;bottom:16px;transform:translateX(-50%);padding:8px;display:flex;gap:8px;align-items:center;max-width:calc(100vw - 20px)}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:14px;font-weight:500;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.13)}
+.btn[aria-pressed=true]{background:rgba(124,196,255,.2);border-color:#7cc4ff}
+.btn.go{background:var(--acc);color:#1a0c04;border-color:var(--acc);font-weight:700;padding:0 22px}
+.btn.go:hover{background:#ff9360}
+.row.only-flight{display:none}.mode-flight .row.only-flight{display:flex}.mode-flight .only-inspect{display:none}
+.row{display:flex;gap:8px;align-items:center}
+#speed .btn{min-width:46px;padding:0 10px}
+#scrub{display:flex;align-items:center;gap:10px;min-width:min(340px,38vw)}
+#scrubwrap{position:relative;flex:1;height:44px;display:flex;align-items:center}
+#scrubwrap input{width:100%;margin:0;accent-color:var(--acc)}
+.tick{position:absolute;top:5px;width:2px;height:8px;background:#9bd1ff;pointer-events:none;border-radius:1px}
+#clock{font-size:15px;min-width:74px;text-align:right}
+
+#toast{left:50%;top:18px;transform:translateX(-50%);padding:10px 20px;font-size:15px;font-weight:600;letter-spacing:.04em;opacity:0;pointer-events:none;transition:opacity .35s;text-align:center;white-space:nowrap}
+#toast.on{opacity:1}
+#toast small{display:block;font-weight:400;color:var(--mut);letter-spacing:0;font-size:12px;margin-top:1px}
+
+#callouts{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.callout{position:absolute;left:0;top:0;display:none;will-change:transform}
+.mode-inspect .callout.show{display:block}
+.callout .dot{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px rgba(255,122,61,.35)}
+.callout::before{content:'';position:absolute;left:5px;top:0;width:34px;height:1px;background:rgba(255,255,255,.7)}
+.callout .chip{pointer-events:auto;position:absolute;left:39px;top:-17px;height:34px;padding:0 12px;border-radius:8px;background:var(--panel);border:1px solid var(--line);font-size:13px;font-weight:500;white-space:nowrap;display:flex;align-items:center}
+.callout .chip:hover,.callout.sel .chip{border-color:var(--acc);background:rgba(60,26,10,.88)}
+#hint{left:50%;bottom:86px;transform:translateX(-50%);padding:6px 14px;font-size:12px;color:var(--mut);pointer-events:none;white-space:nowrap}
+.mode-flight #hint{display:none}
+#end{left:50%;top:50%;transform:translate(-50%,-50%);padding:22px 26px;text-align:center;display:none;max-width:calc(100vw - 30px)}
+#end.on{display:block}
+#end h3{margin:0 0 4px;font-size:22px}
+#end p{margin:0 0 14px;color:var(--mut);font-size:14px}
+#fail{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0b0f17;text-align:center;padding:30px}
+@media (max-width:760px){
+  #left{max-height:44vh}
+  .mode-flight #left{display:none}
+  #info:not(.has){display:none !important}
+  #hud{top:auto;right:10px;width:min(260px,calc(100vw - 20px));padding:10px}
+  #hud .cell b{font-size:16px}
+  #chart{height:70px}
+  #dock{bottom:10px;width:calc(100vw - 20px)}
+  .mode-flight .row.only-flight{flex-wrap:wrap;justify-content:center;gap:6px;width:100%}
+  .row.only-inspect{width:100%;justify-content:center}
+  #scrub{flex:1 1 100%;order:5;min-width:0}
+  #toast{top:150px;max-width:calc(100vw - 20px)}
+  #hud{bottom:190px}
+  #hint{display:none}
+  .callout .chip{height:30px;font-size:12px;padding:0 9px;top:-15px}
+}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body class="mode-inspect">
+<canvas id="gl" aria-label="Interactive 3D rocket. Drag to orbit, scroll or pinch to zoom."></canvas>
+<div id="callouts"></div>
+
+<section id="left" class="panel" aria-label="Rocket overview">
+  <h1>KÁRMÁN<span>-120</span></h1>
+  <p class="sub">Single-stage solid sounding rocket. Simulated apogee <b id="subApogee" class="mono">120 km</b>, past the 100 km Kármán line.</p>
+  <details id="spec" open>
+    <summary>Key figures</summary>
+    <dl id="specList"></dl>
+    <p class="note">Concept design. The flight is a 1-D vertical simulation (US Standard Atmosphere, Mach-dependent drag, gravity falling with height), not a flight-qualified analysis.</p>
+  </details>
+  <div id="info" aria-live="polite">
+    <h2 id="infoTitle">Select a section</h2>
+    <p id="infoText">Drag to orbit, scroll to zoom. Tap a label on the rocket, or turn on the cutaway to see inside.</p>
+    <span class="tag mono" id="infoTag"></span>
+  </div>
+</section>
+
+<section id="hud" class="panel" aria-label="Flight data">
+  <div class="grid">
+    <div class="cell wide"><span id="phase">Countdown</span></div>
+    <div class="cell"><small>Altitude</small><b class="mono" id="vAlt">0<i>m</i></b></div>
+    <div class="cell"><small>Velocity</small><b class="mono" id="vVel">0<i>m/s</i></b></div>
+    <div class="cell"><small>Mach</small><b class="mono" id="vMach">0.00</b></div>
+    <div class="cell"><small>Load</small><b class="mono" id="vG">1.0<i>g</i></b></div>
+    <div class="cell"><small>Dyn. pressure</small><b class="mono" id="vQ">0<i>kPa</i></b></div>
+    <div class="cell"><small>Mass</small><b class="mono" id="vMass">230<i>kg</i></b></div>
+  </div>
+  <canvas id="chart" aria-label="Altitude and velocity against time"></canvas>
+  <div class="legend"><span style="--c:#ff7a3d">Altitude</span><span style="--c:#7cc4ff">Velocity</span><span style="--c:#9aa7b8">100 km line</span></div>
+</section>
+
+<div id="toast" class="panel" role="status"></div>
+<div id="hint" class="panel only-inspect">Drag to orbit · scroll to zoom · tap a label</div>
+
+<div id="end" class="panel">
+  <h3 id="endTitle">Apogee reached</h3>
+  <p id="endText"></p>
+  <div class="row" style="justify-content:center"><button class="btn go" id="endAgain">Fly again</button><button class="btn" id="endBack">Back to the pad</button></div>
+</div>
+
+<nav id="dock" class="panel" aria-label="Controls">
+  <div class="row only-inspect">
+    <button class="btn" id="bCut" aria-pressed="false">Cutaway</button>
+    <button class="btn" id="bSpin" aria-pressed="true">Auto-rotate</button>
+    <button class="btn go" id="bLaunch">Launch ▲</button>
+  </div>
+  <div class="row only-flight">
+    <button class="btn go" id="bPlay" aria-label="Pause">Pause</button>
+    <div class="row" id="speed" role="group" aria-label="Playback speed">
+      <button class="btn" data-s="1" aria-pressed="false">1×</button>
+      <button class="btn" data-s="4" aria-pressed="true">4×</button>
+      <button class="btn" data-s="12" aria-pressed="false">12×</button>
+    </div>
+    <div id="scrub"><div id="scrubwrap"><input id="scrubber" type="range" min="0" max="100" step="0.05" value="0" aria-label="Flight time"></div><span id="clock" class="mono">T-02.5</span></div>
+    <button class="btn" id="bWide" aria-pressed="false">Wide view</button>
+    <button class="btn" id="bReset">Reset</button>
+  </div>
+</nav>
+<div id="fail"><div><h2>3D view unavailable</h2><p style="color:#a9b5c6">This browser could not start WebGL, which the model needs.</p></div></div>
+
+<script>
+/* ===================================================================
+   SHARED MODEL BUILDER (also used by the OBJ exporter)
+   =================================================================== */
+/*BUILD_START*/
+const SPEC = {
+  D: 0.25, R: 0.125, length: 5.25,
+  m0: 230, mp: 135, tb: 28, ispSL: 235, ispVac: 262,
+  payload: 25
+};
+function makeMats(THREE){
+  const DS = THREE.DoubleSide;
+  const std = (name, color, rough, metal, extra) => {
+    const m = new THREE.MeshStandardMaterial(Object.assign({ color, roughness: rough, metalness: metal }, extra || {}));
+    m.name = name; return m;
+  };
+  return {
+    white:    std('Airframe_White', 0xf1efe8, 0.42, 0.04, { side: DS }),
+    orange:   std('Orange_Band',    0xff5a1f, 0.45, 0.05, { side: DS }),
+    graphite: std('Graphite',       0x2b2f36, 0.5,  0.3,  { side: DS }),
+    steel:    std('Nozzle_Steel',   0x9097a1, 0.32, 0.9,  { side: DS }),
+    nozIn:    std('Nozzle_Liner',   0x2a211b, 0.9,  0.1,  { side: DS }),
+    gold:     std('Payload_Gold',   0xd9a441, 0.28, 0.9,  { side: DS }),
+    grain:    std('Propellant',     0xb98d5a, 0.9,  0.0,  { side: DS }),
+    bore:     std('Grain_Bore',     0x1b1512, 0.95, 0.0,  { side: DS }),
+    pcb:      std('PCB',            0x1f9a56, 0.5,  0.2,  { side: DS }),
+    battery:  std('Battery',        0x2a55b0, 0.6,  0.1,  { side: DS }),
+    glass:    std('Glass',          0x0a1220, 0.08, 0.8,  { side: DS }),
+    chute:    std('Parachute',      0xff8a2a, 0.8,  0.0,  { side: DS }),
+    red:      std('Igniter_Red',    0xd8322b, 0.6,  0.1,  { side: DS })
+  };
+}
+function makeRocket(THREE, M){
+  const R = SPEC.R;
+  const root = new THREE.Group(); root.name = 'KARMAN-120';
+  const skin = new THREE.Group(); skin.name = 'Airframe';
+  const inner = new THREE.Group(); inner.name = 'Internals';
+  const finsG = new THREE.Group(); finsG.name = 'Fins';
+  root.add(skin, inner, finsG);
+  const add = (parent, geo, mat, name, x, y, z) => {
+    const m = new THREE.Mesh(geo, mat); m.name = name; m.position.set(x || 0, y || 0, z || 0); parent.add(m); return m;
+  };
+  const cyl = (r, h, open) => new THREE.CylinderGeometry(r, r, h, 64, 1, open !== false);
+  const V2 = a => a.map(p => new THREE.Vector2(p[0], p[1]));
+
+  /* --- nozzle (bell) --- */
+  const nozOuter = [[0.108,0],[0.104,0.04],[0.097,0.11],[0.086,0.19],[0.073,0.26],[0.067,0.30],[0.076,0.325],[0.121,0.356]];
+  add(skin, new THREE.LatheGeometry(V2(nozOuter), 64), M.steel, 'Nozzle');
+  add(skin, new THREE.LatheGeometry(V2(nozOuter.map(p => [Math.max(0.03, p[0] - 0.011), p[1]])), 64), M.nozIn, 'Nozzle_Liner');
+  const lip = new THREE.TorusGeometry(0.1075, 0.0055, 10, 64); lip.rotateX(Math.PI / 2);
+  add(skin, lip, M.steel, 'Nozzle_Lip');
+
+  /* --- airframe tubes --- */
+  add(skin, cyl(R, 2.4), M.white, 'Motor_Case', 0, 1.55, 0);
+  add(skin, cyl(R + 0.0025, 0.10), M.orange, 'Band_Motor_Aft', 0, 0.64, 0);
+  add(skin, cyl(R + 0.0025, 0.05), M.orange, 'Band_Motor_Fwd', 0, 2.62, 0);
+  add(skin, cyl(R, 0.5), M.white, 'Avionics_Bay', 0, 3.0, 0);
+  add(skin, cyl(R + 0.002, 0.012), M.graphite, 'Seam_1', 0, 2.75, 0);
+  add(skin, cyl(R + 0.002, 0.012), M.graphite, 'Seam_2', 0, 3.25, 0);
+  add(skin, cyl(R, 0.9), M.graphite, 'Payload_Bay', 0, 3.7, 0);
+  add(skin, cyl(R + 0.0025, 0.03), M.orange, 'Band_Payload', 0, 4.1, 0);
+  for (const s of [1, -1]) {                      // payload viewing ports
+    const g = new THREE.CylinderGeometry(0.032, 0.032, 0.012, 32); g.rotateZ(Math.PI / 2);
+    add(skin, g, M.glass, 'Port_' + (s > 0 ? 'A' : 'B'), s * (R + 0.003), 3.7, 0);
+  }
+  { // access hatch + antenna blades on avionics bay
+    add(skin, new THREE.BoxGeometry(0.012, 0.2, 0.12), M.graphite, 'Hatch', 0, 3.0, R + 0.002);
+    for (const s of [1, -1]) add(skin, new THREE.BoxGeometry(0.01, 0.16, 0.03), M.graphite, 'Antenna', s * (R + 0.004), 3.0, 0);
+  }
+
+  /* --- tangent ogive nose --- */
+  const L = 1.1, yTip = 5.25, rho = (R * R + L * L) / (2 * R);
+  const ogive = x => Math.sqrt(Math.max(0, rho * rho - (L - x) * (L - x))) + R - rho;   // x from tip
+  const nosePts = (x0, x1, n) => { const a = []; for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; a.push([Math.max(0, ogive(x)), yTip - x]); } return a; };
+  add(skin, new THREE.LatheGeometry(V2(nosePts(1.1, 0.22, 40)), 64), M.white, 'Nose_Cone');
+  add(skin, new THREE.LatheGeometry(V2(nosePts(0.22, 0, 14)), 64), M.orange, 'Nose_Tip');
+
+  /* --- fins (4x clipped delta) --- */
+  const fs = new THREE.Shape();
+  fs.moveTo(R - 0.01, 0.22); fs.lineTo(R + 0.50, 0.22); fs.lineTo(R + 0.50, 0.54); fs.lineTo(R - 0.01, 1.32); fs.closePath();
+  const fg = new THREE.ExtrudeGeometry(fs, { depth: 0.014, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 1, steps: 1 });
+  fg.translate(0, 0, -0.007);
+  for (let k = 0; k < 4; k++) {
+    const th = k * Math.PI / 2;
+    add(finsG, fg, M.graphite, 'Fin_' + (k + 1)).rotation.y = th;
+    const tip = add(finsG, new THREE.BoxGeometry(0.08, 0.30, 0.0185), M.orange, 'Fin_Tip_' + (k + 1),
+      Math.cos(th) * (R + 0.46), 0.38, -Math.sin(th) * (R + 0.46));
+    tip.rotation.y = th;
+  }
+
+  /* --- rail lugs (45 deg, between fins) --- */
+  for (const y of [1.0, 2.4]) {
+    const lug = add(skin, new THREE.BoxGeometry(0.05, 0.045, 0.035), M.steel, 'Rail_Lug', Math.cos(Math.PI / 4) * (R + 0.02), y, Math.sin(Math.PI / 4) * (R + 0.02));
+    lug.rotation.y = -Math.PI / 4;
+  }
+
+  /* --- internals --- */
+  const grainOut = cyl(0.108, 2.22), grainBore = cyl(0.042, 2.22);
+  add(inner, grainOut, M.grain, 'Grain_Outer', 0, 1.60, 0);
+  add(inner, grainBore, M.bore, 'Grain_Bore', 0, 1.60, 0);
+  for (const y of [0.49, 2.71]) {
+    const ring = new THREE.RingGeometry(0.042, 0.108, 48); ring.rotateX(-Math.PI / 2);
+    add(inner, ring, M.grain, 'Grain_Face', 0, y, 0);
+  }
+  add(inner, cyl(0.1155, 2.4), M.nozIn, 'Liner', 0, 1.55, 0);
+  const dome = new THREE.SphereGeometry(0.1155, 40, 12, 0, Math.PI * 2, 0, Math.PI / 2);
+  add(inner, dome, M.steel, 'Forward_Closure', 0, 2.75, 0);
+  add(inner, new THREE.CylinderGeometry(0.03, 0.03, 0.14, 24), M.red, 'Igniter', 0, 2.74, 0);
+  for (let i = 0; i < 3; i++) add(inner, new THREE.CylinderGeometry(0.10, 0.10, 0.012, 40), M.pcb, 'PCB_' + (i + 1), 0, 2.86 + i * 0.11, 0);
+  add(inner, new THREE.BoxGeometry(0.11, 0.09, 0.15), M.battery, 'Battery', 0.03, 3.19, 0);
+  add(inner, new THREE.CylinderGeometry(0.012, 0.012, 0.14, 12), M.gold, 'Antenna_Mast', -0.06, 3.15, 0);
+  add(inner, cyl(0.075, 0.62, false), M.gold, 'Instrument', 0, 3.62, 0);
+  add(inner, new THREE.CylinderGeometry(0.1, 0.1, 0.02, 40), M.steel, 'Mount_Lower', 0, 3.29, 0);
+  add(inner, new THREE.CylinderGeometry(0.1, 0.1, 0.02, 40), M.steel, 'Mount_Upper', 0, 4.07, 0);
+  add(inner, new THREE.CylinderGeometry(0.04, 0.075, 0.1, 32), M.glass, 'Sensor_Head', 0, 3.98, 0);
+  add(inner, cyl(0.095, 0.55, false), M.chute, 'Recovery_Canister', 0, 4.45, 0);
+
+  return {
+    root, skin, inner, fins: finsG, R,
+    anchors: {
+      nose:    new THREE.Vector3(0, 4.75, 0),
+      payload: new THREE.Vector3(0, 3.70, 0),
+      avionics:new THREE.Vector3(0, 3.00, 0),
+      motor:   new THREE.Vector3(0, 1.55, 0),
+      fins:    new THREE.Vector3(0, 0.75, 0),
+      nozzle:  new THREE.Vector3(0, 0.15, 0)
+    }
+  };
+}
+/*BUILD_END*/
+</script>
+
+<script>
+(function(){
+'use strict';
+if (typeof THREE === 'undefined') { document.getElementById('fail').style.display = 'flex'; return; }
+
+/* ===================================================================
+   1.  FLIGHT SIMULATION (1-D vertical, US Standard Atmosphere 1976)
+   =================================================================== */
+const G0 = 9.80665, RE = 6371000;
+function atm(h){
+  let T, p;
+  if (h < 11000){ T = 288.15 - 0.0065*h; p = 101325*Math.pow(T/288.15, 5.2559); }
+  else if (h < 20000){ T = 216.65; p = 22632*Math.exp(-G0*(h-11000)/(287.05*T)); }
+  else if (h < 32000){ T = 216.65 + 0.001*(h-20000); p = 5474.9*Math.pow(T/216.65, -34.163); }
+  else if (h < 47000){ T = 228.65 + 0.0028*(h-32000); p = 868.02*Math.pow(T/228.65, -12.201); }
+  else if (h < 51000){ T = 270.65; p = 110.91*Math.exp(-G0*(h-47000)/(287.05*T)); }
+  else if (h < 71000){ T = 270.65 - 0.0028*(h-51000); p = 66.939*Math.pow(T/270.65, 12.201); }
+  else if (h < 86000){ T = 214.65 - 0.002*(h-71000); p = 3.9564*Math.pow(T/214.65, 17.082); }
+  else { T = 186.87; p = 0.3734*Math.exp(-(h-86000)/5800); }
+  return { rho: p/(287.05*T), a: Math.sqrt(1.4*287.05*T), p };
+}
+function cd(M){
+  if (M < 0.8) return 0.30;
+  if (M < 1.2) return 0.30 + 0.25*(M-0.8)/0.4;
+  if (M < 2)   return 0.55 - 0.20*(M-1.2)/0.8;
+  return Math.max(0.28, 0.35 - 0.03*(M-2));
+}
+const P = SPEC;
+const DT = 0.05;                              // recorded sample spacing, s
+const SIM = (function(){
+  const A = Math.PI*P.D*P.D/4, mdot = P.mp/P.tb, dt = 0.01;
+  const out = { t:[], h:[], v:[], m:[], g:[], q:[], mach:[], F:[] };
+  let h = 0, v = 0, m = P.m0, step = 0, apT = null;
+  for (;;){
+    const t = step*dt, a = atm(h), gr = G0*Math.pow(RE/(RE+h), 2);
+    let F = 0, md = 0;
+    if (t < P.tb){ const isp = P.ispVac + (P.ispSL-P.ispVac)*Math.min(1, a.p/101325); F = mdot*isp*G0; md = mdot; }
+    const mach = Math.abs(v)/a.a, q = 0.5*a.rho*v*v, D = q*cd(mach)*A*(v >= 0 ? 1 : -1);
+    const acc = (F - D)/m - gr;
+    if (step % 5 === 0){ out.t.push(t); out.h.push(h); out.v.push(v); out.m.push(m); out.g.push((F-D)/(m*G0)); out.q.push(q); out.mach.push(mach); out.F.push(F); }
+    v += acc*dt; h += v*dt; m -= md*dt; step++;
+    if (v < 0 && apT === null) apT = t;
+    if (apT !== null && t > apT + 14) break;
+    if (step > 200000) break;
+  }
+  return out;
+})();
+const N = SIM.t.length, T_END = SIM.t[N-1];
+let iAp = 0, iQ = 0, iM1 = -1, iK = -1;
+for (let i = 0; i < N; i++){
+  if (SIM.h[i] > SIM.h[iAp]) iAp = i;
+  if (SIM.q[i] > SIM.q[iQ]) iQ = i;
+  if (iM1 < 0 && SIM.mach[i] >= 1) iM1 = i;
+  if (iK < 0 && SIM.h[i] >= 100000) iK = i;
+}
+const iBO = Math.round(P.tb/DT);
+let maxMach = 0; for (let i = 0; i < N; i++) maxMach = Math.max(maxMach, SIM.mach[i]);
+const T_AP = SIM.t[iAp];
+const EVENTS = [
+  { t: 0,            name: 'LIFTOFF',        sub: 'Thrust 11.1 kN, 4.9 g off the rail' },
+  { t: SIM.t[iM1],   name: 'MACH 1',         sub: 'Passing the sound barrier at ' + (SIM.h[iM1]/1000).toFixed(1) + ' km' },
+  { t: SIM.t[iQ],    name: 'MAX Q',          sub: 'Peak dynamic pressure ' + (SIM.q[iQ]/1000).toFixed(0) + ' kPa' },
+  { t: P.tb,         name: 'BURNOUT',        sub: (SIM.v[iBO]).toFixed(0) + ' m/s at ' + (SIM.h[iBO]/1000).toFixed(1) + ' km, motor now coasting' },
+  { t: SIM.t[iK],    name: 'KÁRMÁN LINE',    sub: '100 km: the edge of space' },
+  { t: T_AP,         name: 'APOGEE',         sub: (SIM.h[iAp]/1000).toFixed(1) + ' km at T+' + T_AP.toFixed(0) + ' s' }
+].sort((a,b) => a.t - b.t);
+
+const cur = { t:0, h:0, v:0, m:P.m0, g:1, q:0, mach:0, F:0 };
+function sampleAt(t){
+  const tt = Math.max(0, Math.min(T_END - 1e-6, t));
+  const f = tt/DT, i = Math.floor(f), u = f - i, j = Math.min(N-1, i+1);
+  for (const k of ['h','v','m','g','q','mach','F']) cur[k] = SIM[k][i]*(1-u) + SIM[k][j]*u;
+  cur.t = tt; return cur;
+}
+
+/* ===================================================================
+   2.  RENDERER / SCENE
+   =================================================================== */
+const canvas = document.getElementById('gl');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+catch (e) { document.getElementById('fail').style.display = 'flex'; return; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.localClippingEnabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+const scene = new THREE.Scene();          // foreground: rocket, pad, flame, smoke
+const bgScene = new THREE.Scene();        // background: sky, stars, Earth, ground, clouds (own depth range)
+renderer.autoClear = false;
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 3e7);
+
+const SUN = new THREE.Vector3(0.62, 0.55, 0.40).normalize();
+const hemi = new THREE.HemisphereLight(0xcfe3ff, 0x6b5a45, 0.75); scene.add(hemi);
+const sunL = new THREE.DirectionalLight(0xfff1dc, 2.2); sunL.position.copy(SUN).multiplyScalar(100); scene.add(sunL);
+const rimL = new THREE.DirectionalLight(0x8fb4ff, 0.9); rimL.position.set(-0.7, 0.35, -0.8).multiplyScalar(100); scene.add(rimL);
+const nozzleLight = new THREE.PointLight(0xff8a3a, 0, 40, 2); nozzleLight.position.set(0, -1.2, 0); scene.add(nozzleLight);
+
+/* small procedural environment so the metal parts have something to reflect */
+(function(){
+  const es = new THREE.Scene();
+  const g = new THREE.SphereGeometry(50, 32, 16);
+  const cols = [], pos = g.attributes.position;
+  for (let i = 0; i < pos.count; i++){
+    const y = pos.getY(i)/50;
+    const c = y > 0 ? new THREE.Color(0x4b86d6).lerp(new THREE.Color(0xe6f0ff), 1 - Math.pow(y, 0.5)) : new THREE.Color(0xd8c7a6).lerp(new THREE.Color(0x3a3128), -y);
+    cols.push(c.r, c.g, c.b);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  es.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  const sunDisc = new THREE.Mesh(new THREE.SphereGeometry(5, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  sunDisc.position.copy(SUN).multiplyScalar(40); es.add(sunDisc);
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(es, 0.02).texture;
+  pm.dispose();
+})();
+
+/* ---------- GLSL helpers ---------- */
+const GLSL_NOISE = `
+float hash13(vec3 p){ p = fract(p*0.3183099+0.1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float vnoise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.0-2.0*f);
+  return mix(mix(mix(hash13(i),hash13(i+vec3(1,0,0)),f.x), mix(hash13(i+vec3(0,1,0)),hash13(i+vec3(1,1,0)),f.x), f.y),
+             mix(mix(hash13(i+vec3(0,0,1)),hash13(i+vec3(1,0,1)),f.x), mix(hash13(i+vec3(0,1,1)),hash13(i+vec3(1,1,1)),f.x), f.y), f.z); }
+float fbm3(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 6; i++){ s += a*vnoise(p); p = p*2.03 + 1.7; a *= 0.5; } return s; }
+`;
+
+/* ---------- sky dome + stars ---------- */
+const skyMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, depthTest: false,
+  uniforms: { uTop: { value: new THREE.Color(0x2f6fc4) }, uHor: { value: new THREE.Color(0xbcd7ee) }, uSun: { value: SUN } },
+  vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+  fragmentShader: `uniform vec3 uTop,uHor,uSun; varying vec3 vD;
+    void main(){ float h = clamp(vD.y,0.0,1.0); vec3 c = mix(uHor,uTop,pow(h,0.5));
+      float s = max(dot(normalize(vD),uSun),0.0);
+      c += vec3(1.0,0.86,0.62)*(pow(s,900.0)*4.0 + pow(s,12.0)*0.14*uHor.b);
+      gl_FragColor = vec4(c,1.0); }`
+});
+const sky = new THREE.Mesh(new THREE.SphereGeometry(1e6, 32, 16), skyMat); sky.renderOrder = -10; sky.frustumCulled = false; bgScene.add(sky);
+
+const starGeo = new THREE.BufferGeometry();
+(function(){
+  const n = 2600, p = new Float32Array(n*3), c = new Float32Array(n*3);
+  let s = 12345; const rnd = () => (s = (s*1664525 + 1013904223) >>> 0) / 4294967296;
+  for (let i = 0; i < n; i++){
+    const u = rnd()*2 - 1, a = rnd()*Math.PI*2, r = Math.sqrt(1 - u*u);
+    p[i*3] = Math.cos(a)*r*9e5; p[i*3+1] = u*9e5; p[i*3+2] = Math.sin(a)*r*9e5;
+    const b = 0.35 + rnd()*0.65, tint = rnd();
+    c[i*3] = b*(0.8 + 0.2*tint); c[i*3+1] = b*0.9; c[i*3+2] = b*(1.0 - 0.15*tint);
+  }
+  starGeo.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  starGeo.setAttribute('color', new THREE.BufferAttribute(c, 3));
+})();
+const starMat = new THREE.PointsMaterial({ size: 1.9, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, depthTest: false });
+const stars = new THREE.Points(starGeo, starMat); stars.renderOrder = -9; stars.frustumCulled = false; bgScene.add(stars);
+
+/* ---------- Earth sphere + atmosphere glow ---------- */
+const EARTH_R = RE;
+const hazeCol = new THREE.Color(0xbcd7ee);
+const earthMat = new THREE.ShaderMaterial({
+  uniforms: { uSun: { value: SUN }, uHazeCol: { value: hazeCol }, uHazeAmt: { value: 1 }, uHazeLen: { value: 3500 } },
+  vertexShader: `varying vec3 vN; varying vec3 vW;
+    void main(){ vN = normalize(position); vW = (modelMatrix*vec4(position,1.0)).xyz; gl_Position = projectionMatrix*viewMatrix*vec4(vW,1.0); }`,
+  fragmentShader: GLSL_NOISE + `
+    uniform vec3 uSun, uHazeCol; uniform float uHazeAmt, uHazeLen; varying vec3 vN; varying vec3 vW;
+    void main(){
+      vec3 n = normalize(vN);
+      vec3 q = vec3(n.x, n.z, n.y)*3.2 + vec3(4.1,1.3,7.7);
+      float c = fbm3(q) + 0.18*smoothstep(0.90,1.0,n.y);
+      float land = smoothstep(0.50,0.53,c);
+      float lat = abs(n.z);
+      vec3 ocean = mix(vec3(0.02,0.10,0.28), vec3(0.06,0.32,0.55), smoothstep(0.28,0.50,c));
+      float el = fbm3(q*3.0 + 9.0);
+      vec3 lc = mix(vec3(0.17,0.31,0.12), vec3(0.64,0.52,0.33), smoothstep(0.38,0.62,el + (1.0-lat)*0.12));
+      lc = mix(lc, vec3(0.46,0.38,0.28), smoothstep(0.62,0.80,el));
+      vec3 col = mix(ocean, lc, land);
+      col = mix(col, vec3(0.95), smoothstep(0.85,0.93, lat + 0.1*fbm3(q*4.0)));
+      float cl = smoothstep(0.56,0.80, fbm3(q*2.4 + 3.0))*0.85;
+      col = mix(col, vec3(0.97,0.98,1.0), cl*0.9);
+      float diff = clamp(dot(n,uSun)*1.1 + 0.05, 0.0, 1.0);
+      vec3 V = normalize(cameraPosition - vW), H = normalize(uSun + V);
+      float spec = pow(max(dot(n,H),0.0), 90.0)*(1.0-land)*(1.0-cl)*0.6;
+      vec3 lit = col*(0.07 + diff) + vec3(1.0,0.95,0.85)*spec*diff;
+      float fres = pow(1.0 - max(dot(n,V),0.0), 3.0);
+      lit += vec3(0.25,0.5,1.0)*fres*0.7*(0.25 + diff);
+      float dist = length(vW - cameraPosition);
+      float hz = (1.0 - exp(-dist/uHazeLen))*uHazeAmt;
+      lit = mix(lit, uHazeCol, hz);
+      gl_FragColor = vec4(lit,1.0);
+    }`
+});
+const earth = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R, 160, 96), earthMat); earth.frustumCulled = false; bgScene.add(earth);
+const glowMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  uniforms: { uAmt: { value: 0 } },
+  vertexShader: 'varying vec3 vNv; void main(){ vNv = normalize(normalMatrix*normal); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+  fragmentShader: `uniform float uAmt; varying vec3 vNv;
+    void main(){ float z = abs(vNv.z); float g = pow(clamp(z/0.20,0.0,1.0),1.6)*pow(clamp(1.0-z*0.0,0.0,1.0),1.0);
+      g *= smoothstep(0.0,0.05,z);
+      gl_FragColor = vec4(vec3(0.28,0.55,1.0)*g*1.1*uAmt, g*uAmt); }`
+});
+const glow = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R + 100000, 160, 96), glowMat); glow.frustumCulled = false; glow.renderOrder = 1; bgScene.add(glow);
+
+/* ---------- flat ground near the pad ---------- */
+const GROUND_R = 40000;
+const groundMat = new THREE.ShaderMaterial({
+  transparent: true,
+  uniforms: { uOpacity: { value: 1 }, uHazeCol: { value: hazeCol }, uHazeLen: { value: 3500 }, uHazeAmt: { value: 1 }, uR: { value: GROUND_R } },
+  vertexShader: `varying vec3 vL; varying vec3 vW; void main(){ vL = position; vW = (modelMatrix*vec4(position,1.0)).xyz; gl_Position = projectionMatrix*viewMatrix*vec4(vW,1.0); }`,
+  fragmentShader: GLSL_NOISE + `
+    uniform float uOpacity, uHazeLen, uHazeAmt, uR; uniform vec3 uHazeCol; varying vec3 vL; varying vec3 vW;
+    float fbmL(vec2 p, float fw){ float a = 0.5, s = 0.0, f = 1.0, wsum = 0.0;
+      for (int i = 0; i < 7; i++){ float fade = clamp(1.0 - fw*f*1.4, 0.0, 1.0); s += a*vnoise(vec3(p*f,0.0))*fade; wsum += a*fade; f *= 2.03; a *= 0.5; }
+      return s/max(wsum,0.2); }
+    void main(){
+      vec2 p = vL.xz;
+      float dist = length(vW - cameraPosition);
+      vec2 pp = p*0.0018; float fw = dist*0.0009*0.0018*1.6;
+      float n = fbmL(pp, fw);
+      float patches = smoothstep(0.50,0.62, fbmL(pp*0.35 + 5.0, fw*0.35));
+      vec3 sand = mix(vec3(0.62,0.49,0.34), vec3(0.47,0.39,0.28), n);
+      vec3 scrub = mix(vec3(0.34,0.37,0.21), vec3(0.27,0.31,0.17), n);
+      vec3 col = mix(sand, scrub, patches*0.55);
+      float hz = (1.0 - exp(-dist/uHazeLen))*uHazeAmt;
+      col = mix(col, uHazeCol, hz);
+      float edge = 1.0 - smoothstep(uR*0.55, uR, length(p));
+      gl_FragColor = vec4(col, uOpacity*edge);
+    }`
+});
+const groundGeo = new THREE.CircleGeometry(GROUND_R, 96); groundGeo.rotateX(-Math.PI/2);
+const ground = new THREE.Mesh(groundGeo, groundMat); ground.frustumCulled = false; ground.renderOrder = 0; bgScene.add(ground);
+
+/* ---------- cloud decks (speed cues while climbing) ---------- */
+function makeCloud(h, cover, op){
+  const m = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { uOp: { value: op }, uNear: { value: 1 }, uCover: { value: cover }, uHazeCol: { value: hazeCol } },
+    vertexShader: `varying vec3 vL; varying vec3 vW; void main(){ vL = position; vW = (modelMatrix*vec4(position,1.0)).xyz; gl_Position = projectionMatrix*viewMatrix*vec4(vW,1.0); }`,
+    fragmentShader: GLSL_NOISE + `
+      uniform float uOp, uNear, uCover; uniform vec3 uHazeCol; varying vec3 vL; varying vec3 vW;
+      void main(){ vec2 p = vL.xz*0.00035; float d = fbm3(vec3(p, 1.3)); float a = smoothstep(uCover, uCover+0.16, d);
+        float dist = length(vW - cameraPosition); a *= (1.0 - exp(-dist/1500.0)) * (1.0 - smoothstep(24000.0, 40000.0, length(vL.xz)));
+        gl_FragColor = vec4(mix(vec3(1.0), uHazeCol, 0.25), a*uOp*uNear); }`
+  });
+  const g = new THREE.CircleGeometry(40000, 64); g.rotateX(-Math.PI/2);
+  const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.userData.h = h; mesh.renderOrder = 2; bgScene.add(mesh); return mesh;
+}
+const clouds = [makeCloud(2600, 0.52, 0.92), makeCloud(7800, 0.58, 0.55)];
+
+/* ===================================================================
+   3.  ROCKET + PAD
+   =================================================================== */
+const mats = makeMats(THREE);
+const rk = makeRocket(THREE, mats);
+const rocketWorld = new THREE.Group(); scene.add(rocketWorld);      // no roll
+const rocketRoll = new THREE.Group(); rocketWorld.add(rocketRoll);  // rolls about the axis
+rocketRoll.add(rk.root);
+rk.inner.visible = false;
+
+/* printed name wrapped on the motor case */
+(function(){
+  const cw = 512, ch = 1536, c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  const x = c.getContext('2d'); x.clearRect(0, 0, cw, ch);
+  x.translate(cw*0.30, ch*0.36); x.rotate(-Math.PI/2);
+  x.fillStyle = '#1b2230'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = '700 120px "Space Grotesk", Arial, sans-serif';
+  x.fillText('KÁRMÁN-120', 0, 0);
+  x.font = '500 40px "JetBrains Mono", monospace'; x.fillStyle = '#c4410f';
+  x.fillText('120 KM · SOLID MOTOR SOUNDING ROCKET', 0, 82);
+  const tex = new THREE.CanvasTexture(c); tex.anisotropy = 8; tex.needsUpdate = true;
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rk.R + 0.0015, rk.R + 0.0015, 2.4, 64, 1, true),
+    new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.45, metalness: 0.04, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  mesh.position.y = 1.55; mesh.name = 'Livery'; mesh.renderOrder = 3; rk.skin.add(mesh);
+  const hookFont = () => { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try {
+    x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,cw,ch); x.translate(cw*0.30, ch*0.36); x.rotate(-Math.PI/2);
+    x.fillStyle = '#1b2230'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 120px "Space Grotesk", Arial, sans-serif'; x.fillText('KÁRMÁN-120', 0, 0);
+    x.font = '500 40px "JetBrains Mono", monospace'; x.fillStyle = '#c4410f'; x.fillText('120 KM · SOLID MOTOR SOUNDING ROCKET', 0, 82); tex.needsUpdate = true; } catch(e){} }); };
+  hookFont();
+})();
+
+/* clipping plane for the cutaway (applies to the airframe + internals, not the fins) */
+const clipPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
+const clipTargets = [];
+[rk.skin, rk.inner].forEach(g => g.traverse(o => { if (o.isMesh) clipTargets.push(o); }));
+function setCutaway(on){
+  cut = on;
+  rk.inner.visible = on;
+  clipTargets.forEach(o => { o.material = o.material; });
+  const set = m => { m.clippingPlanes = on ? [clipPlane] : null; m.clipShadows = true; m.needsUpdate = true; };
+  new Set(clipTargets.map(o => o.material)).forEach(set);
+}
+let cut = false;
+
+/* ---------- exhaust flame ---------- */
+const flame = new THREE.Group(); rocketWorld.add(flame);
+const coneGeo = new THREE.ConeGeometry(1, 1, 28, 10, true); coneGeo.rotateX(Math.PI); coneGeo.translate(0, -0.5, 0);
+function flameMat(a, b, intensity){
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    uniforms: { uTime: { value: 0 }, uA: { value: new THREE.Color(a) }, uB: { value: new THREE.Color(b) }, uInt: { value: intensity }, uOn: { value: 0 } },
+    vertexShader: `varying float vD; varying vec3 vN; varying vec3 vV; varying vec3 vP;
+      void main(){ vD = -position.y; vP = position; vN = normalize(normalMatrix*normal); vec4 mv = modelViewMatrix*vec4(position,1.0); vV = -mv.xyz; gl_Position = projectionMatrix*mv; }`,
+    fragmentShader: `uniform float uTime, uInt, uOn; uniform vec3 uA, uB; varying float vD; varying vec3 vN; varying vec3 vV; varying vec3 vP;
+      void main(){
+        float d = clamp(vD,0.0,1.0);
+        float rim = abs(dot(normalize(vN), normalize(vV)));
+        float flick = 0.86 + 0.14*sin(uTime*58.0 + vP.x*18.0 + vP.z*14.0 + d*9.0);
+        float dia = 0.82 + 0.18*sin(d*46.0 - 1.0);
+        float a = pow(1.0-d, 1.35)*uInt*flick*dia*smoothstep(0.0,0.55,rim)*uOn;
+        vec3 col = mix(uA, uB, smoothstep(0.0,0.65,d));
+        gl_FragColor = vec4(col*a, a);
+      }`
+  });
+}
+const flameOuter = new THREE.Mesh(coneGeo, flameMat(0xffc27a, 0xff4a12, 1.5)); flameOuter.frustumCulled = false;
+const flameInner = new THREE.Mesh(coneGeo, flameMat(0xffffff, 0xffb15a, 2.2)); flameInner.frustumCulled = false;
+flame.add(flameOuter, flameInner);
+function glowTex(){
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,200,130,.55)'); g.addColorStop(1, 'rgba(255,120,40,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c);
+}
+const flameGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
+flameGlow.position.y = -0.4; flame.add(flameGlow);
+
+/* far-away marker so the rocket stays findable in the wide view */
+const marker = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xffb070, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true, opacity: 1 }));
+marker.visible = false; marker.renderOrder = 20; scene.add(marker);
+
+/* ---------- launch pad ---------- */
+const pad = new THREE.Group(); scene.add(pad);
+const GROUND_Y = -0.6;                                  // ground level below the nozzle exit, m
+const padMat = {
+  concrete: new THREE.MeshStandardMaterial({ color: 0x6c6a66, roughness: 0.95, metalness: 0 }),
+  steel: new THREE.MeshStandardMaterial({ color: 0x59606a, roughness: 0.55, metalness: 0.7 }),
+  paint: new THREE.MeshStandardMaterial({ color: 0xd9dde3, roughness: 0.7, metalness: 0.05 }),
+  dark: new THREE.MeshStandardMaterial({ color: 0x2a2d33, roughness: 0.8, metalness: 0.3 })
+};
+function box(w, h, d, mat, x, y, z, parent){ const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); (parent || pad).add(m); return m; }
+box(16, 0.35, 16, padMat.concrete, 0, -0.175 + 0.05, 0);
+{ // scorch mark
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  const g = x.createRadialGradient(128, 128, 10, 128, 128, 128); g.addColorStop(0, 'rgba(10,8,6,.85)'); g.addColorStop(0.6, 'rgba(20,16,12,.5)'); g.addColorStop(1, 'rgba(20,16,12,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  s.rotation.x = -Math.PI/2; s.position.y = 0.056; s.renderOrder = 1; pad.add(s);
+}
+{ // hold-down posts under the nozzle
+  for (let k = 0; k < 4; k++){
+    const a = k*Math.PI/2 + Math.PI/4, r = 0.34;
+    box(0.12, 0.5, 0.12, padMat.steel, Math.cos(a)*r, -0.25 + 0.05 - 0.0, Math.sin(a)*r);
+  }
+}
+{ // launch rail + service mast (built in a frame whose +x points at 45 degrees)
+  const fr = new THREE.Group(); fr.rotation.y = -Math.PI/4; pad.add(fr);
+  const H = 6.6, y0 = 0.05;
+  box(0.06, H, 0.07, padMat.steel, 0.2, y0 + H/2, 0, fr);
+  box(0.12, H, 0.03, padMat.steel, 0.265, y0 + H/2, 0, fr);
+  for (const tz of [-0.42, 0.42]) box(0.09, H + 0.8, 0.09, padMat.paint, 0.95, y0 + (H+0.8)/2, tz, fr);
+  const diagLen = Math.hypot(1.0, 0.84), diagAng = Math.atan2(1.0, 0.84);
+  for (let i = 0; i <= 6; i++){
+    const y = y0 + 0.5 + i*1.0;
+    box(0.04, 0.04, 0.93, padMat.paint, 0.95, y, 0, fr);          // cross brace
+    box(0.75, 0.05, 0.05, padMat.steel, 0.6, y, 0, fr);           // arm back to the rail
+    if (i < 6) for (const sgn of [1, -1]){                         // X bracing in each bay
+      const br = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.025, diagLen), padMat.paint);
+      br.position.set(0.95, y + 0.5, 0); br.rotation.x = -sgn*diagAng; fr.add(br);
+    }
+  }
+  box(1.3, 0.12, 1.3, padMat.concrete, 0.95, 0.05 + 0.06, 0, fr);
+}
+{ // scale references: floodlight masts, bunker, tank
+  for (const sx of [-1, 1]){
+    box(0.18, 9, 0.18, padMat.steel, sx*17, 4.5, -13);
+    box(1.6, 0.5, 0.5, padMat.paint, sx*17, 9.1, -13).rotation.y = 0.5;
+  }
+  box(9, 3.2, 6, padMat.concrete, -34, 1.6, -26);
+  box(9.4, 0.3, 6.4, padMat.dark, -34, 3.3, -26);
+  const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 7, 28), padMat.paint); tank.rotation.z = Math.PI/2; tank.position.set(30, 1.5, -22); pad.add(tank);
+  box(0.4, 1.5, 0.4, padMat.steel, 28, 0.75, -22); box(0.4, 1.5, 0.4, padMat.steel, 32, 0.75, -22);
+}
+
+/* ---------- exhaust smoke trail (deterministic, so scrubbing works) ---------- */
+const MAXPTS = 30000;
+const trail = (function(){
+  const te = [], th = [], jx = [], jz = [];
+  let s = 777; const rnd = () => (s = (s*1664525 + 1013904223) >>> 0) / 4294967296;
+  let t = 0;
+  while (t <= P.tb + 0.5 && te.length < MAXPTS - 200){
+        const i = Math.min(N-2, Math.floor(t/DT)), u = t/DT - i;
+    const h = SIM.h[i]*(1-u) + SIM.h[i+1]*u, v = SIM.v[i]*(1-u) + SIM.v[i+1]*u;
+    if (h > 62000) break;
+    te.push(t); th.push(h); jx.push(rnd()*2-1); jz.push(rnd()*2-1);
+    t += Math.min(0.04, Math.max(0.004, 1.2/Math.max(v, 1)));
+  }
+  return { te: Float32Array.from(te), th: Float64Array.from(th), jx: Float32Array.from(jx), jz: Float32Array.from(jz), n: te.length };
+})();
+const DUST = 70, dustPhi = [], dustR = [];
+{ let s = 99; const rnd = () => (s = (s*1664525 + 1013904223) >>> 0) / 4294967296; for (let i = 0; i < DUST; i++){ dustPhi.push(rnd()*Math.PI*2); dustR.push(0.5 + rnd()); } }
+const trailGeo = new THREE.BufferGeometry();
+const trailPos = new Float32Array((trail.n + DUST)*3), trailSize = new Float32Array(trail.n + DUST), trailAlpha = new Float32Array(trail.n + DUST);
+trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
+trailGeo.setAttribute('aSize', new THREE.BufferAttribute(trailSize, 1));
+trailGeo.setAttribute('aAlpha', new THREE.BufferAttribute(trailAlpha, 1));
+const trailMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, uniforms: { uScale: { value: 800 } },
+  vertexShader: `attribute float aSize; attribute float aAlpha; varying float vA; uniform float uScale;
+    void main(){ vA = aAlpha; vec4 mv = modelViewMatrix*vec4(position,1.0); gl_PointSize = min(aSize*uScale/max(-mv.z,0.1), 900.0); gl_Position = projectionMatrix*mv; }`,
+  fragmentShader: `varying float vA; void main(){ vec2 c = gl_PointCoord - 0.5; float d = length(c); float a = smoothstep(0.5, 0.05, d)*vA; if (a < 0.004) discard; gl_FragColor = vec4(vec3(0.93,0.93,0.95), a); }`
+});
+const trailPts = new THREE.Points(trailGeo, trailMat); trailPts.frustumCulled = false; trailPts.renderOrder = 4; scene.add(trailPts);
+
+function updateTrail(simT, alt){
+  if (simT < -0.9) { trailGeo.setDrawRange(0, 0); return; }
+  // window of emission times: [simT-60, simT]
+  let lo = 0, hi = trail.n;
+  { let a = 0, b = trail.n; while (a < b){ const m = (a+b)>>1; if (trail.te[m] < simT - 60) a = m+1; else b = m; } lo = a; }
+  { let a = 0, b = trail.n; while (a < b){ const m = (a+b)>>1; if (trail.te[m] <= simT) a = m+1; else b = m; } hi = a; }
+  let k = 0;
+  for (let i = lo; i < hi; i++){
+    const age = simT - trail.te[i], h = trail.th[i];
+    const fade = 1 - Math.min(1, Math.max(0, (h - 38000)/24000));
+    const a = 0.13*Math.exp(-age/20)*Math.min(1, age/0.25)*fade;
+    if (a < 0.004) continue;
+    const spread = 0.12 + age*0.42, drift = age*(1.5 + h*0.0012);
+    trailPos[k*3] = trail.jx[i]*spread + drift;
+    trailPos[k*3+1] = h - alt;
+    trailPos[k*3+2] = trail.jz[i]*spread;
+    trailSize[k] = 1.1 + 1.4*Math.pow(age, 0.85);
+    trailAlpha[k] = a; k++;
+  }
+  // launch dust / steam cloud
+  const da = simT + 0.8;
+  if (da > 0 && alt < 400){
+    const gy = GROUND_Y - alt, lift = Math.max(0, 1 - alt/400);
+    for (let i = 0; i < DUST; i++){
+      const r = (2 + da*7.5)*dustR[i], y = gy + 0.6 + da*0.9*dustR[i];
+      trailPos[k*3] = Math.cos(dustPhi[i])*r + da*1.2; trailPos[k*3+1] = y; trailPos[k*3+2] = Math.sin(dustPhi[i])*r;
+      trailSize[k] = 4 + da*9*dustR[i];
+      trailAlpha[k] = 0.075*Math.exp(-da/9)*Math.min(1, da/0.3)*lift; k++;
+    }
+  }
+  trailGeo.attributes.position.needsUpdate = true; trailGeo.attributes.aSize.needsUpdate = true; trailGeo.attributes.aAlpha.needsUpdate = true;
+  trailGeo.setDrawRange(0, k);
+}
+
+/* ===================================================================
+   4.  CAMERA CONTROLS (orbit / zoom / pinch, with inertia)
+   =================================================================== */
+const cam = { theta: -1.45, phi: 1.40, dist: 11.5, goalDist: 11.5, target: new THREE.Vector3(0, 2.6, 0), goalTarget: new THREE.Vector3(0, 2.6, 0),
+  vT: 0, vP: 0, lastInput: -99, spin: true, wide: false };
+const pointers = new Map(); let pinch0 = 0;
+canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); cam.lastInput = performance.now()/1000; if (pointers.size === 2){ const [a, b] = [...pointers.values()]; pinch0 = Math.hypot(a.x-b.x, a.y-b.y); } });
+canvas.addEventListener('pointermove', e => {
+  const p = pointers.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  cam.lastInput = performance.now()/1000;
+  if (pointers.size === 1){ cam.theta -= dx*0.0075; cam.phi -= dy*0.0075; cam.vT = -dx*0.0075*60; cam.vP = -dy*0.0075*60; }
+  else if (pointers.size === 2){ const [a, b] = [...pointers.values()]; const d = Math.hypot(a.x-b.x, a.y-b.y); if (pinch0 > 0) cam.goalDist *= pinch0/d; pinch0 = d; }
+});
+const endPtr = e => { pointers.delete(e.pointerId); pinch0 = 0; };
+canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
+canvas.addEventListener('wheel', e => { e.preventDefault(); cam.goalDist *= Math.exp(e.deltaY*0.0011); cam.lastInput = performance.now()/1000; }, { passive: false });
+
+/* ===================================================================
+   5.  APP STATE + UI
+   =================================================================== */
+const $ = id => document.getElementById(id);
+const body = document.body;
+let mode = 'inspect', playing = false, speed = 4, simT = -2.5, nextEvt = 0, wide = false, finished = false, selected = null;
+const T0 = -2.5;
+
+/* key figures */
+(function(){
+  const dl = $('specList');
+  const rows = [
+    ['Apogee (simulated)', (SIM.h[iAp]/1000).toFixed(1) + ' km'],
+    ['Length / diameter', P.length.toFixed(2) + ' m / ' + (P.D*100).toFixed(0) + ' cm'],
+    ['Liftoff mass', P.m0 + ' kg'],
+    ['Propellant', P.mp + ' kg (' + (P.mp/P.m0*100).toFixed(0) + '%)'],
+    ['Payload', P.payload + ' kg'],
+    ['Burn time', P.tb + ' s'],
+    ['Thrust (sea level / vac.)', (P.mp/P.tb*P.ispSL*G0/1000).toFixed(1) + ' / ' + (P.mp/P.tb*P.ispVac*G0/1000).toFixed(1) + ' kN'],
+    ['Specific impulse', P.ispSL + ' / ' + P.ispVac + ' s'],
+    ['Burnout', SIM.v[iBO].toFixed(0) + ' m/s at ' + (SIM.h[iBO]/1000).toFixed(1) + ' km'],
+    ['Peak speed', 'Mach ' + maxMach.toFixed(1)],
+    ['Max dynamic pressure', (SIM.q[iQ]/1000).toFixed(0) + ' kPa'],
+    ['Time above 100 km', (T_AP*2 - 2*SIM.t[iK]).toFixed(0) + ' s (ballistic)']
+  ];
+  dl.innerHTML = rows.map(r => '<dt>' + r[0] + '</dt><dd class="mono">' + r[1] + '</dd>').join('');
+  $('subApogee').textContent = (SIM.h[iAp]/1000).toFixed(0) + ' km';
+})();
+
+/* callouts */
+const PARTS = {
+  nose:    { title: 'Nose cone', text: 'Tangent ogive, 1.10 m, fibreglass shell with an ablative orange tip. Holds the recovery parachute canister behind the tip.', tag: 'Ø 25 cm → point · 1.10 m', y: 4.45, d: 5.5 },
+  payload: { title: 'Payload bay', text: 'Science instrument stack with a viewing port on each side and a sensor head facing forward. Rated for 25 kg of experiments.', tag: '25 kg · 0.90 m', y: 3.7, d: 4.5 },
+  avionics:{ title: 'Avionics bay', text: 'Flight computer, inertial unit, GPS and S-band telemetry on stacked boards, plus the battery pack. Antenna blades sit outside the skin.', tag: '0.50 m · telemetry + GPS', y: 3.0, d: 4.2 },
+  motor:   { title: 'Solid motor', text: 'Single-piece case holding 135 kg of composite propellant with a central bore. Burns for 28 s and takes the rocket to about Mach ' + maxMach.toFixed(1) + '.', tag: '135 kg · 28 s burn · 2.40 m', y: 1.6, d: 7.0 },
+  fins:    { title: 'Fins', text: 'Four clipped-delta fins, 0.50 m span, keep the centre of pressure behind the centre of gravity through the whole climb.', tag: '4× · 0.50 m span', y: 0.75, d: 4.8 },
+  nozzle:  { title: 'Nozzle', text: 'Fixed bell nozzle with a graphite-lined throat. ' + (P.mp/P.tb*P.ispSL*G0/1000).toFixed(1) + ' kN at sea level, ' + (P.mp/P.tb*P.ispVac*G0/1000).toFixed(1) + ' kN in vacuum.', tag: '4.9 : 1 thrust-to-weight', y: 0.3, d: 3.6 }
+};
+const callEls = {};
+Object.keys(PARTS).forEach(k => {
+  const d = document.createElement('div'); d.className = 'callout show';
+  d.innerHTML = '<span class="dot"></span><button class="chip" type="button">' + PARTS[k].title + '</button>';
+  d.querySelector('button').addEventListener('click', () => selectPart(k));
+  $('callouts').appendChild(d); callEls[k] = d;
+});
+function selectPart(k){
+  selected = k; const p = PARTS[k]; $('info').classList.add('has');
+  $('infoTitle').textContent = p.title; $('infoText').textContent = p.text; $('infoTag').textContent = p.tag;
+  cam.goalTarget.set(0, p.y, 0); cam.goalDist = p.d; cam.lastInput = performance.now()/1000;
+  Object.keys(callEls).forEach(j => callEls[j].classList.toggle('sel', j === k));
+}
+
+$('bCut').addEventListener('click', e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); setCutaway(on); if (on){ cam.spin = false; $('bSpin').setAttribute('aria-pressed', 'false'); rocketRoll.rotation.y = 0; cam.theta = -1.2; } });
+$('bSpin').addEventListener('click', e => { cam.spin = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', cam.spin); });
+$('bLaunch').addEventListener('click', startFlight);
+$('endAgain').addEventListener('click', startFlight);
+$('endBack').addEventListener('click', toPad);
+$('bReset').addEventListener('click', toPad);
+$('bPlay').addEventListener('click', () => { if (finished){ startFlight(); return; } setPlaying(!playing); });
+$('bWide').addEventListener('click', e => { wide = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', wide); cam.wide = wide; if (!wide){ cam.goalDist = 14; } else { cam.phi = Math.min(cam.phi, 1.5); } });
+document.querySelectorAll('#speed .btn').forEach(b => b.addEventListener('click', () => { speed = +b.dataset.s; document.querySelectorAll('#speed .btn').forEach(x => x.setAttribute('aria-pressed', x === b)); }));
+const scrubber = $('scrubber'); scrubber.min = T0; scrubber.max = T_END.toFixed(2);
+scrubber.addEventListener('input', () => { simT = +scrubber.value; finished = false; $('end').classList.remove('on'); resyncEvents(); trailDirty = true; });
+// event ticks
+EVENTS.forEach(ev => { const t = document.createElement('span'); t.className = 'tick'; t.style.left = 'calc(' + ((ev.t - T0)/(T_END - T0)*100) + '% + ' + (8 - 16*(ev.t - T0)/(T_END - T0)) + 'px)'; t.title = ev.name; $('scrubwrap').appendChild(t); });
+document.addEventListener('keydown', e => { if (mode !== 'flight') return; if (e.code === 'Space'){ e.preventDefault(); if (finished) startFlight(); else setPlaying(!playing); } if (e.key === 'r' || e.key === 'R') toPad(); });
+let trailDirty = true;
+
+function setPlaying(p){ playing = p; const b = $('bPlay'); b.textContent = p ? 'Pause' : 'Play'; b.setAttribute('aria-label', p ? 'Pause' : 'Play'); }
+function resyncEvents(){ nextEvt = 0; while (nextEvt < EVENTS.length && EVENTS[nextEvt].t <= simT) nextEvt++; }
+let toastTimer = 0;
+function toast(name, sub){ const t = $('toast'); t.innerHTML = name + '<small>' + sub + '</small>'; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 3400); }
+
+function enterMode(m){
+  mode = m; body.classList.toggle('mode-flight', m === 'flight'); body.classList.toggle('mode-inspect', m === 'inspect');
+}
+function startFlight(){
+  enterMode('flight'); finished = false; $('end').classList.remove('on');
+  setCutaway(false); $('bCut').setAttribute('aria-pressed', 'false');
+  simT = T0; resyncEvents(); setPlaying(true); wide = false; cam.wide = false; $('bWide').setAttribute('aria-pressed', 'false');
+  cam.goalTarget.set(0, 2.4, 0); cam.goalDist = 15; cam.dist = Math.max(cam.dist, 11); cam.phi = 1.50; cam.theta = -1.2; cam.spin = false; selected = null;
+  Object.keys(callEls).forEach(j => callEls[j].classList.remove('sel'));
+  toast('T-02.5', 'Ignition sequence');
+}
+function toPad(){
+  enterMode('inspect'); setPlaying(false); simT = T0; finished = false; $('end').classList.remove('on'); $('toast').classList.remove('on');
+  cam.goalTarget.set(0, 2.6, 0); cam.goalDist = 11.5; cam.phi = 1.40; cam.theta = -1.45; cam.wide = false; wide = false; $('bWide').setAttribute('aria-pressed', 'false');
+  cam.spin = $('bSpin').getAttribute('aria-pressed') === 'true'; cam.lastInput = performance.now()/1000;
+}
+
+/* chart */
+const chart = $('chart'), cx = chart.getContext('2d'); let chartBase = null;
+function drawChartBase(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), w = chart.clientWidth, h = chart.clientHeight; if (!w || !h) return false;
+  chart.width = w*dpr; chart.height = h*dpr;
+  const c = document.createElement('canvas'); c.width = chart.width; c.height = chart.height; const x = c.getContext('2d'); x.scale(dpr, dpr);
+  const L = 30, B = 14, Tp = 6, Rr = 6, pw = w - L - Rr, ph = h - B - Tp;
+  const hmax = 130000, vmax = Math.max(...SIM.v)*1.05;
+  const X = t => L + (t/T_END)*pw, YH = v => Tp + ph*(1 - v/hmax), YV = v => Tp + ph*(1 - Math.max(0, v)/vmax);
+  x.lineWidth = 1; x.strokeStyle = 'rgba(255,255,255,.12)'; x.fillStyle = '#a9b5c6'; x.font = '10px "JetBrains Mono", monospace'; x.textAlign = 'right';
+  [0, 50, 100].forEach(k => { const y = YH(k*1000); x.beginPath(); x.moveTo(L, y); x.lineTo(w - Rr, y); x.stroke(); x.fillText(k, L - 5, y + 3); });
+  x.setLineDash([4, 3]); x.strokeStyle = 'rgba(169,181,198,.8)'; x.beginPath(); x.moveTo(L, YH(100000)); x.lineTo(w - Rr, YH(100000)); x.stroke(); x.setLineDash([]);
+  x.textAlign = 'center'; [0, 60, 120, 180].forEach(t => { if (t <= T_END) x.fillText(t + 's', X(t), h - 2); });
+  x.lineWidth = 1.5; x.strokeStyle = '#7cc4ff'; x.beginPath(); SIM.t.forEach((t, i) => { const px = X(t), py = YV(SIM.v[i]); i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.stroke();
+  x.lineWidth = 2.2; x.strokeStyle = '#ff7a3d'; x.beginPath(); SIM.t.forEach((t, i) => { const px = X(t), py = YH(SIM.h[i]); i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.stroke();
+  chartBase = { img: c, X, YH, w, h, dpr };
+  return true;
+}
+function drawChart(t){
+  if (!chartBase && !drawChartBase()) return;
+  const b = chartBase; cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, chart.width, chart.height); cx.drawImage(b.img, 0, 0);
+  cx.scale(b.dpr, b.dpr); const s = sampleAt(Math.max(0, t)); const px = b.X(s.t), py = b.YH(s.h);
+  cx.strokeStyle = 'rgba(255,255,255,.35)'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(px, 6); cx.lineTo(px, b.h - 14); cx.stroke();
+  cx.fillStyle = '#fff'; cx.strokeStyle = '#ff7a3d'; cx.lineWidth = 2.5; cx.beginPath(); cx.arc(px, py, 4.5, 0, 7); cx.fill(); cx.stroke();
+}
+window.addEventListener('resize', () => { chartBase = null; });
+
+/* HUD */
+const hud = { alt: $('vAlt'), vel: $('vVel'), mach: $('vMach'), g: $('vG'), q: $('vQ'), mass: $('vMass'), phase: $('phase'), clock: $('clock') };
+function fmtClock(t){ const a = Math.abs(t); return (t < 0 ? 'T-' : 'T+') + (a < 10 ? '0' : '') + a.toFixed(1); }
+function updateHud(t, s){
+  const ft = t < 0 ? 0 : s.h;
+  hud.alt.innerHTML = ft < 1000 ? ft.toFixed(0) + '<i>m</i>' : (ft/1000).toFixed(ft < 100000 ? 2 : 1) + '<i>km</i>';
+  hud.vel.innerHTML = Math.abs(t < 0 ? 0 : s.v).toFixed(0) + '<i>m/s</i>';
+  hud.mach.textContent = (t < 0 ? 0 : s.mach).toFixed(2);
+  let gl = t < 0 ? 1 : s.g;               // accelerometer reading: (thrust - drag) / weight, in g
+  if (Math.abs(gl) < 0.05) gl = 0;
+  hud.g.innerHTML = gl.toFixed(1) + '<i>g</i>';
+  hud.q.innerHTML = (t < 0 ? 0 : s.q/1000).toFixed(0) + '<i>kPa</i>';
+  hud.mass.innerHTML = (t < 0 ? P.m0 : s.m).toFixed(0) + '<i>kg</i>';
+  let ph = 'Countdown';
+  if (t >= 0 && t < P.tb) ph = 'Powered ascent';
+  else if (t >= P.tb && t < T_AP) ph = s.h >= 100000 ? 'Coasting in space' : 'Coasting';
+  else if (t >= T_AP) ph = s.h >= 100000 ? 'Past apogee, in space' : 'Descending';
+  if (Math.abs(t - T_AP) < 0.6) ph = 'Apogee';
+  hud.phase.textContent = ph; hud.clock.textContent = fmtClock(t);
+  drawChart(t);
+}
+
+/* ===================================================================
+   6.  FRAME UPDATE
+   =================================================================== */
+const _c = new THREE.Color(), _top0 = new THREE.Color(0x2f6fc4), _top1 = new THREE.Color(0x00020a), _hor0 = new THREE.Color(0xbcd7ee), _hor1 = new THREE.Color(0x02060f);
+const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a)/(b - a))); return t*t*(3 - 2*t); };
+const tmpV = new THREE.Vector3();
+let lastNow = performance.now(), clockT = 0;
+function resize(){
+  const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix();
+  trailMat.uniforms.uScale.value = renderer.domElement.height/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)));
+  if (w < 760 && !resize.done){ $('spec').open = false; resize.done = true; }
+}
+window.addEventListener('resize', resize); resize();
+
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.1, (now - lastNow)/1000); lastNow = now; clockT += dt;
+  const sec = now/1000;
+
+  /* time */
+  if (mode === 'flight'){
+    if (playing){
+      simT += dt*speed;
+      if (simT >= T_END){ simT = T_END; setPlaying(false); finished = true; showEnd(); }
+      while (nextEvt < EVENTS.length && simT >= EVENTS[nextEvt].t){ const ev = EVENTS[nextEvt++]; toast(ev.name, ev.sub); }
+    }
+    if (document.activeElement !== scrubber) scrubber.value = simT;
+  }
+  const t = mode === 'flight' ? simT : T0;
+  const s = sampleAt(Math.max(0, t));
+  const alt = (mode === 'flight' && t > 0) ? s.h : 0;
+  const altKm = alt/1000;
+
+  /* rocket pose */
+  const flying = mode === 'flight';
+  rocketRoll.rotation.y = flying ? Math.max(0, t)*0.55 : (cut ? 0 : rocketRoll.rotation.y + (cam.spin ? 0 : 0));
+  flame.visible = flying;
+
+  /* exhaust */
+  if (flying){
+    let on = 0;
+    if (t < 0) on = ss(-0.9, 0.0, t)*0.9; else if (t < P.tb) on = 1; else on = 1 - ss(P.tb, P.tb + 0.35, t);
+    const expand = 1 + 5*ss(8000, 75000, alt);
+    const len = (3.2 + 2.2*ss(0, 14000, alt) + 4*ss(14000, 70000, alt))*(0.4 + 0.6*on);
+    const lenG = Math.min(len, 0.6 + alt*0.8);   // the pad stops the plume until the rocket climbs
+    flameOuter.scale.set(0.2*expand*(1 + 1.2*(1 - lenG/len)), lenG, 0.2*expand*(1 + 1.2*(1 - lenG/len))); flameInner.scale.set(0.1*expand, lenG*0.55, 0.1*expand);
+    flameOuter.material.uniforms.uTime.value = clockT; flameInner.material.uniforms.uTime.value = clockT;
+    flameOuter.material.uniforms.uOn.value = on; flameInner.material.uniforms.uOn.value = on;
+    flameGlow.material.opacity = 0.85*on; flameGlow.scale.setScalar(1.6 + 0.8*expand);
+    nozzleLight.intensity = 55*on*(1 - ss(300, 1800, alt)); nozzleLight.position.set(0, -2.2, 0);
+  } else nozzleLight.intensity = 0;
+
+  /* world offsets (rocket stays at the origin; the world moves) */
+  const gy = GROUND_Y - alt;
+  ground.position.y = gy; pad.position.y = gy;
+  earth.position.y = gy - 8 - EARTH_R; glow.position.y = earth.position.y;
+  clouds.forEach(c => { c.position.y = gy + c.userData.h; c.material.uniforms.uNear.value = Math.min(1, Math.abs(c.position.y)/140); });
+
+  /* sky colour and light by altitude */
+  const fTop = Math.pow(ss(6, 105, altKm), 0.8), fHor = ss(24, 100, altKm);
+  skyMat.uniforms.uTop.value.copy(_top0).lerp(_top1, fTop);
+  skyMat.uniforms.uHor.value.copy(_hor0).lerp(_hor1, fHor);
+  hazeCol.copy(_hor0).lerp(new THREE.Color(0x6f9ccc), ss(8, 60, altKm));
+  starMat.opacity = ss(32, 95, altKm);
+  const haze = 1 - ss(30, 120, altKm);
+  groundMat.uniforms.uHazeAmt.value = haze; earthMat.uniforms.uHazeAmt.value = haze;
+  const hl = 3500 + alt*2.0; groundMat.uniforms.uHazeLen.value = hl; earthMat.uniforms.uHazeLen.value = hl;
+  groundMat.uniforms.uOpacity.value = 1 - ss(28, 85, altKm);
+  glowMat.uniforms.uAmt.value = ss(40, 95, altKm);
+  hemi.intensity = 0.75 - 0.5*ss(10, 90, altKm);
+  rimL.intensity = 0.9;
+  renderer.toneMappingExposure = 1.0 + 0.2*ss(10, 70, altKm);
+
+  /* camera */
+  const k = 1 - Math.exp(-7*dt);
+  if (!pointers.size){
+    cam.theta += cam.vT*dt; cam.phi += cam.vP*dt; const damp = Math.exp(-4.2*dt); cam.vT *= damp; cam.vP *= damp;
+    if (mode === 'inspect' && cam.spin && sec - cam.lastInput > 3 && !cut) cam.theta += 0.28*dt;
+    if (mode === 'flight' && !wide && sec - cam.lastInput > 2.5) cam.theta += 0.035*dt;
+  }
+  if (mode === 'inspect'){ cam.phi = Math.min(1.85, Math.max(0.25, cam.phi)); cam.goalDist = Math.min(26, Math.max(2.4, cam.goalDist)); }
+  else if (wide){ cam.phi = Math.min(2.2, Math.max(0.5, cam.phi)); cam.goalDist = Math.max(30, 40 + alt*0.95)*Math.min(3, Math.max(0.35, cam.userMul || 1)); }
+  else { cam.phi = Math.min(3.0, Math.max(0.15, cam.phi)); cam.goalDist = Math.min(80, Math.max(4, cam.goalDist)); }
+  cam.target.lerp(cam.goalTarget, k);
+  cam.dist += (cam.goalDist - cam.dist)*(wide ? 1 - Math.exp(-3*dt) : k);
+  const sp = Math.sin(cam.phi), cp = Math.cos(cam.phi);
+  camera.position.set(cam.target.x + cam.dist*sp*Math.sin(cam.theta), cam.target.y + cam.dist*cp, cam.target.z + cam.dist*sp*Math.cos(cam.theta));
+  const floor = gy + 0.9; if (camera.position.y < floor) camera.position.y = floor;
+  camera.lookAt(cam.target);
+  const nearFg = Math.min(3000, Math.max(0.1, cam.dist*0.004));
+  const nearBg = Math.min(20000, Math.max(0.4, 0.15*(camera.position.y - gy)));
+  camera.near = nearFg; camera.far = 2e5; camera.updateProjectionMatrix();
+  sky.position.copy(camera.position); stars.position.copy(camera.position);
+  marker.visible = flying && cam.dist > 250; marker.position.set(0, 2, 0); marker.scale.setScalar(cam.dist*0.045);
+
+  /* smoke + HUD */
+  if (flying){ updateTrail(t, alt); updateHud(t, s); } else trailGeo.setDrawRange(0, 0);
+
+  /* callouts */
+  if (mode === 'inspect'){
+    const w = window.innerWidth, h = window.innerHeight;
+    for (const key in callEls){
+      tmpV.copy(rk.anchors[key]); rocketRoll.localToWorld(tmpV); tmpV.project(camera);
+      const el = callEls[key], vis = tmpV.z < 1 && tmpV.z > -1;
+      el.style.display = vis ? 'block' : 'none';
+      if (vis) el.style.transform = 'translate(' + ((tmpV.x*0.5 + 0.5)*w).toFixed(1) + 'px,' + ((-tmpV.y*0.5 + 0.5)*h).toFixed(1) + 'px)';
+    }
+  } else for (const key in callEls) callEls[key].style.display = 'none';
+
+  renderer.clear();
+  camera.near = nearBg; camera.far = 3e7; camera.updateProjectionMatrix(); renderer.render(bgScene, camera);
+  renderer.clearDepth();
+  camera.near = nearFg; camera.far = 2e5; camera.updateProjectionMatrix(); renderer.render(scene, camera);
+}
+canvas.addEventListener('wheel', e => { if (mode === 'flight' && wide){ cam.userMul = (cam.userMul || 1)*Math.exp(e.deltaY*0.0011); } }, { passive: true });
+
+function showEnd(){
+  $('endTitle').textContent = 'Apogee ' + (SIM.h[iAp]/1000).toFixed(1) + ' km';
+  $('endText').textContent = 'Past the Kármán line for about ' + (2*(T_AP - SIM.t[iK])).toFixed(0) + ' s of weightless coast. Peak Mach ' + maxMach.toFixed(1) + '.';
+  $('end').classList.add('on');
+}
+
+/* debug / test hook */
+window.__karman = { renderer, rk, scene, SIM, EVENTS, startFlight, toPad, setT: v => { simT = v; resyncEvents(); }, setPlaying, selectPart, setCutaway: v => { $('bCut').setAttribute('aria-pressed', v); setCutaway(v); if (v){ cam.spin = false; rocketRoll.rotation.y = 0; } }, cam, setWide: v => { wide = v; cam.wide = v; $('bWide').setAttribute('aria-pressed', v); }, get mode(){ return mode; } };
+
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
