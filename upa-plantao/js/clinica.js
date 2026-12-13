@@ -1,0 +1,760 @@
+/* Plantão na UPA — lógica clínica: chegada e fluxo dos pacientes, classificação,
+   piora, parada, prontuário (ficha), conduta e pontuação. Estado em U.S (JSON puro). */
+(() => {
+  'use strict';
+  const U = window.UPA;
+  if (!U || U.falhou) return;
+  const D = U.D, $ = U.$, esc = U.esc, Som = U.Som;
+  const CORES = D.CORES;
+  const RT = (U.RT = U.RT || {});
+
+  // ---------------------------------------------------------------- estado novo e agenda
+  U.geraAgenda = dur => {
+    const porta = D.CASOS.filter(c => c.via === 'porta');
+    const samu = U.embaralha(D.CASOS.filter(c => c.via === 'samu'));
+    if (samu[0].chegaEmPCR) samu.push(samu.shift());
+    let deck = [];
+    const tira = filtro => {
+      if (!deck.length) deck = U.embaralha(porta.map(c => c.id));
+      let i = filtro ? deck.findIndex(id => filtro(U.CASO[id])) : 0;
+      if (i < 0) i = 0;
+      return deck.splice(i, 1)[0];
+    };
+    const ag = [{ t: 1.5, caso: tira(c => c.facil) }];
+    let t = 1.5, n = 1;
+    for (;;) {
+      t += U.rint(15, 30);
+      if (t > dur - 35) break;
+      ag.push({ t, caso: tira(n < 3 ? c => c.facil || c.cor === 'verde' || c.cor === 'azul' : null) });
+      n++;
+    }
+    const nS = dur >= 720 ? 4 : 2;
+    for (let i = 0; i < nS; i++) ag.push({ t: Math.round(42 + (i * (dur - 110)) / nS + U.rint(0, 22)), caso: samu[i % samu.length].id });
+    ag.sort((a, b) => a.t - b.t);
+    return ag;
+  };
+
+  U.estadoNovo = cfg => ({
+    v: 1, cfg, t: 0, dur: cfg.dur, pontos: 0, pac: [], prox: 1, agenda: U.geraAgenda(cfg.dur),
+    log: [], st: { atend: 0, obitos: 0, evasoes: 0, rce: 0, transf: 0 }, dicas: {}, sel: null,
+    jog: { x: U.INICIO.x, z: U.INICIO.z, ry: U.INICIO.ry }, cam: { yaw: 0, pitch: 0.3, dist: 4.4 },
+    amb: [], ambProx: 1, acel: false, fim: false
+  });
+
+  const S = () => U.S;
+  const caso = p => U.CASO[p.caso];
+  const aviso = (t, tipo, dur) => U.aviso && U.aviso(t, tipo, dur);
+  U.dica = (k, txt) => {
+    if (S().dicas[k]) return;
+    S().dicas[k] = true;
+    aviso(txt, 'dica', 11);
+  };
+
+  const novoPac = casoId => {
+    const c = U.CASO[casoId], s = S();
+    const idade = U.rint(c.idade[0], c.idade[1]);
+    let nome;
+    do nome = `${U.pick(D.NOMES[c.sexo])} ${U.pick(D.NOMES.S)}${Math.random() < 0.4 ? ' ' + U.pick(D.NOMES.S) : ''}`;
+    while (s.pac.some(q => q.nome.split(' ')[0] === nome.split(' ')[0] || q.nome === nome));
+    const p = {
+      id: s.prox++, caso: casoId, nome, idade, sexo: c.sexo, cor: null, via: c.via, ap: U.aparencia(c.sexo, idade),
+      x: 0, z: 0, ry: 0, fase: '', postura: 'pe', transp: false, seat: null, alvo: null, depois: null, tm: s.t,
+      stab: 100, chegada: null, atendidoEm: null, ex: {}, exAv: {}, exVisto: {}, rx: {}, aplic: {}, ef: [],
+      dxOrd: U.embaralha([c.dx, ...c.ddx]), dx: null, dest: null, fin: false, hgt: U.rint(86, 112),
+      melhorou: false, posPCR: false, pcr: null, reclamou: false, piora: false, altaT: null, vagaT: null,
+      ambPedida: false, criado: s.t, antesErro: [], convulsiona: !!c.convulsiona, rcpPts: null
+    };
+    s.pac.push(p);
+    return p;
+  };
+
+  // ---------------------------------------------------------------- assentos e movimento
+  const ocupado = id => S().pac.some(q => q.seat === id && q.fase !== 'saindo' && q.fase !== 'embarque');
+  U.ocupado = ocupado;
+  const livres = area => Object.values(U.ASSENTOS).filter(a => a.area === area && !ocupado(a.id));
+  const cadeiraEspera = () => {
+    const l = livres('espera');
+    return l.length ? U.pick(l).id : null;
+  };
+  const pontoEspera = () => ({ x: U.rnd(17.5, 26.5), z: U.rnd(20.5, 23.5) });
+  const saida = () => ({ x: U.rnd(3, 40), z: 41.2 });
+
+  U.vaiPara = (p, seatId, depois, alvo) => {
+    const a = seatId ? U.ASSENTOS[seatId] : null;
+    p.seat = seatId || null;
+    p.alvo = a ? { x: a.ax, z: a.az } : alvo || pontoEspera();
+    p.depois = depois;
+    p.fase = 'movendo';
+    p.postura = p.transp ? 'maca' : 'pe';
+    if (RT[p.id]) RT[p.id].cam = null;
+  };
+  // Chamado pelos atores quando o paciente chega ao destino.
+  U.chegou = p => {
+    const a = p.seat && U.ASSENTOS[p.seat];
+    if (a) {
+      p.x = a.x;
+      p.z = a.z;
+      p.ry = a.ry;
+      p.postura = a.tipo === 'pe' ? 'pe' : a.tipo === 'leito' || a.tipo === 'maca' ? 'deit' : 'sent';
+    } else p.postura = p.transp ? 'maca' : 'pe';
+    if (a && p.transp) p.transp = false;
+    p.fase = p.depois;
+    p.depois = null;
+    p.tm = S().t;
+    aoChegar(p);
+  };
+  const aoChegar = p => {
+    const c = caso(p);
+    if (p.fase === 'aguarda' && p.via === 'samu' && c.chegaEmPCR && !p.pcr && !p.posPCR) iniciaPCR(p, 90, true);
+    if (p.fase === 'consulta') U.dica('consultorio', `${U.primeiro(p)} chegou ao consultório. Vá até a cadeira do paciente e aperte E para abrir a ficha.`);
+  };
+
+  // ---------------------------------------------------------------- chegada
+  const chegaPorta = casoId => {
+    const p = novoPac(casoId);
+    p.x = U.rnd(4, 36);
+    p.z = 40.7;
+    p.ry = Math.PI;
+    if (!ocupado('balcao')) U.vaiPara(p, 'balcao', 'balcao');
+    else {
+      const ch = cadeiraEspera();
+      U.vaiPara(p, ch, 'esp_balcao');
+    }
+  };
+  const chegaSamu = casoId => {
+    const p = novoPac(casoId), c = caso(p);
+    p.fase = 'a_caminho';
+    p.cor = 'vermelho';
+    const s = S();
+    s.amb.push({ id: s.ambProx++, tipo: 'chegada', pid: p.id, estado: 'vindo', prog: 0, sirene: true });
+    s.acel = false;
+    Som.alerta();
+    aviso(`SAMU a caminho: ${c.resumo}. Chegada em cerca de 8 min pela entrada de ambulâncias.`, 'alerta', 9);
+    U.dica('samu', 'Emergências do SAMU entram pela porta lateral da Sala Vermelha. Esteja lá quando a ambulância chegar.');
+  };
+  // A ambulância chegou ao pátio: desembarca o paciente.
+  U.ambNoPatio = job => {
+    const p = S().pac.find(q => q.id === job.pid);
+    if (!p) { job.pronto = true; return; }
+    if (job.tipo === 'chegada') {
+      p.x = 43.1;
+      p.z = 15.4;
+      p.ry = Math.PI;
+      p.transp = true;
+      p.chegada = S().t;
+      p.atendidoEm = null;
+      p.stab = 70;
+      const s = livres('sv')[0] || livres('corr')[0] || livres('obs')[0];
+      U.vaiPara(p, s ? s.id : null, 'aguarda', s ? null : { x: 40, z: 9 });
+      aviso(`${p.nome} chegou com o SAMU. Vai para ${s ? s.nome : 'a Sala vermelha'}.`, 'alerta');
+    } else if (job.tipo === 'transf') {
+      p.transp = true;
+      U.vaiPara(p, null, 'embarque', { x: 43.1, z: 15.6 });
+    }
+  };
+
+  // ---------------------------------------------------------------- filas internas
+  const filaPara = (fase, seat, depois) => {
+    if (ocupado(seat)) return;
+    const q = S().pac.filter(p => p.fase === fase).sort((a, b) => a.criado - b.criado)[0];
+    if (q) U.vaiPara(q, seat, depois);
+  };
+  const classifica = p => {
+    const c = caso(p), s = S();
+    p.cor = c.cor;
+    p.chegada = s.t;
+    p.stab = p.cor === 'vermelho' ? 72 : p.cor === 'laranja' ? 80 : 90;
+    let seat = null;
+    if (p.cor === 'vermelho') seat = livres('sv')[0] || livres('corr')[0] || livres('obs')[0];
+    else if (p.cor === 'laranja') seat = livres('obs')[0] || livres('corr')[0] || livres('sv')[0];
+    if (!seat) { const ch = cadeiraEspera(); seat = ch && U.ASSENTOS[ch]; }
+    U.vaiPara(p, seat ? seat.id : null, 'aguarda');
+    const cor = CORES[p.cor];
+    const grave = p.cor === 'vermelho' || p.cor === 'laranja';
+    aviso(`Triagem: ${p.nome}, ${p.idade} anos, classificação ${cor.n.toLowerCase()} (${cor.s.toLowerCase()})${grave ? ` → ${seat ? seat.nome : 'sala de espera'}` : ''}.`, grave ? 'alerta' : '');
+    if (grave) { Som.alerta(); s.acel = false; } else Som.aviso();
+    U.dica('classif', p.cor === 'vermelho' || p.cor === 'laranja'
+      ? 'Pacientes graves vão direto para leito: atenda-os onde estão. A cor da pulseira diz o tempo máximo de espera.'
+      : 'Pacientes da sala de espera precisam ser chamados: vá à sua mesa no Consultório 1 e aperte E, ou aperte E ao lado do paciente.');
+  };
+
+  // ---------------------------------------------------------------- chamar e atender
+  const ordem = p => (p.cor ? CORES[p.cor].ordem : 9);
+  const naEspera = p => p.fase === 'aguarda' && (!p.seat || U.ASSENTOS[p.seat].area === 'espera');
+  U.naEspera = naEspera;
+  U.prioridade = (a, b) => ordem(a) - ordem(b) || (a.chegada ?? 1e9) - (b.chegada ?? 1e9);
+  U.proximoDaFila = () => {
+    const s = S(), sel = s.pac.find(p => p.id === s.sel && naEspera(p));
+    return sel || s.pac.filter(naEspera).sort(U.prioridade)[0];
+  };
+  U.chamar = p => {
+    if (ocupado('cons')) {
+      aviso('O consultório está ocupado. Finalize o paciente que está lá ou feche a ficha para mandá-lo à Medicação.', 'alerta');
+      return false;
+    }
+    U.vaiPara(p, 'cons', 'consulta');
+    if (p.atendidoEm == null) p.atendidoEm = S().t;
+    Som.chamada();
+    U.painel(p.nome, 'Consultório 1');
+    aviso(`Chamando ${p.nome} ao Consultório 1.`, 'bom');
+    return true;
+  };
+  U.atendivel = p => ['consulta', 'medicacao', 'internado', 'vaga'].includes(p.fase) || (p.fase === 'aguarda' && !naEspera(p));
+
+  // ---------------------------------------------------------------- parada e óbito
+  const iniciaPCR = (p, seg, chegou) => {
+    const c = caso(p), s = S();
+    const a = p.seat && U.ASSENTOS[p.seat];
+    if (!a || a.area !== 'sv') {
+      const l = livres('sv')[0];
+      if (l) { p.seat = l.id; p.x = l.x; p.z = l.z; p.ry = l.ry; }
+      else if (!a || (a.tipo !== 'leito' && a.tipo !== 'maca')) {
+        const o = livres('corr')[0] || livres('obs')[0];
+        if (o) { p.seat = o.id; p.x = o.x; p.z = o.z; p.ry = o.ry; }
+      }
+    }
+    p.postura = 'deit';
+    p.transp = false;
+    p.fase = 'pcr';
+    p.convulsiona = false;
+    p.pcr = { rest: seg, ritmo: c.ritmo || 'aesp', chegou: !!chegou };
+    s.acel = false;
+    Som.alerta();
+    aviso(`CÓDIGO AZUL: ${p.nome} em parada cardiorrespiratória (${U.local(p)}). Vá até o leito e inicie a RCP!`, 'alerta', 9);
+    U.dica('rcp', 'Na parada: aperte E ao lado do leito. Comprima no ritmo (Espaço), analise o ritmo a cada ciclo e decida choque e drogas.');
+  };
+  U.iniciaPCR = iniciaPCR;
+  const registra = (p, nota, conc, desf) => {
+    S().log.push({ nome: p.nome, idade: p.idade, cor: p.cor, dx: caso(p).dx, nota, conc, desf, t: S().t });
+  };
+  const obito = (p, pts, motivo) => {
+    const s = S();
+    p.fase = 'obito';
+    p.postura = 'obito';
+    p.tObito = s.t;
+    s.st.obitos++;
+    s.pontos += pts;
+    registra(p, pts, 'Óbito', motivo);
+    aviso(`Óbito: ${p.nome}. ${motivo}.`, 'alerta', 8);
+    Som.falha();
+    if (U.fichaAtual() === p) U.fechaFicha(true);
+  };
+  // Resultado do minijogo de RCP.
+  U.fimRCP = (p, rce, pts) => {
+    const s = S();
+    p.rcpPts = pts;
+    s.pontos += pts;
+    if (rce) {
+      s.st.rce++;
+      p.posPCR = true;
+      p.melhorou = false;
+      p.stab = 50;
+      p.piora = false;
+      p.fase = 'aguarda';
+      if (p.fin) {
+        // Já tinha conduta definida: a regulação passa a buscar vaga de UTI.
+        p.dest = 'transf';
+        p.fase = 'vaga';
+        p.altaT = null;
+        if (p.vagaT == null || p.vagaT > s.t + 45) p.vagaT = s.t + U.rint(20, 45);
+      }
+      if (p.atendidoEm == null) p.atendidoEm = s.t;
+      p.pcr = null;
+    } else {
+      const base = p.pcr && p.pcr.chegou ? 0 : -40;
+      obito(p, base, 'Parada sem retorno da circulação após a reanimação');
+    }
+  };
+
+  // ---------------------------------------------------------------- passo do relógio clínico
+  const fracReq = p => {
+    const c = caso(p);
+    if (!c.req.length) return 1;
+    let ok = 0;
+    for (const g of c.req) if ((Array.isArray(g) ? g : [g]).some(id => p.aplic[id] != null)) ok++;
+    return ok / c.req.length;
+  };
+  U.fracReq = fracReq;
+  const ATIVOS = new Set(['aguarda', 'consulta', 'medicacao', 'movendo', 'internado', 'vaga']);
+  U.passoClinico = (dtReal, dtMin) => {
+    const s = S();
+    // agenda
+    while (s.agenda.length && s.agenda[0].t <= s.t) {
+      const ev = s.agenda.shift();
+      if (U.CASO[ev.caso].via === 'samu') chegaSamu(ev.caso);
+      else chegaPorta(ev.caso);
+    }
+    filaPara('esp_balcao', 'balcao', 'balcao');
+    filaPara('esp_triagem', 'triagem', 'triagem');
+    for (const p of s.pac.slice()) {
+      const c = caso(p);
+      if (p.fase === 'balcao' && s.t - p.tm > 1.3) {
+        if (!ocupado('triagem')) U.vaiPara(p, 'triagem', 'triagem');
+        else U.vaiPara(p, cadeiraEspera(), 'esp_triagem');
+      } else if (p.fase === 'triagem' && s.t - p.tm > 2.6) classifica(p);
+      if (p.fase === 'obito' && s.t - p.tObito > 30) { U.remove(p); continue; }
+      if (p.fase === 'pcr') {
+        if (!U.rcpAtivo || !U.rcpAtivo(p)) {
+          p.pcr.rest -= dtReal;
+          if (p.pcr.rest <= 0) obito(p, p.pcr.chegou ? 0 : -60, 'Parada sem atendimento a tempo');
+        }
+        continue;
+      }
+      if (!p.cor || !ATIVOS.has(p.fase) || p.chegada == null) continue;
+      // exames e medicações
+      for (const id in p.ex) {
+        if (!p.exAv[id] && s.t >= p.ex[id].pronto) {
+          p.exAv[id] = true;
+          aviso(`Resultado pronto: ${U.EXA[id].n}, de ${p.nome} (${U.local(p)}).`, '');
+          Som.aviso();
+        }
+      }
+      for (const id in p.rx) {
+        if (p.aplic[id] == null && s.t >= p.rx[id].adm) {
+          p.aplic[id] = s.t;
+          if (id === 'diazepam') p.convulsiona = false;
+          if (U.enfermagemVai) U.enfermagemVai(p);
+        }
+      }
+      if (!p.melhorou && (c.req.length || Object.keys(p.aplic).length) && fracReq(p) === 1 && Object.keys(p.aplic).length) {
+        p.melhorou = true;
+        p.stab = Math.min(100, p.stab + 20);
+        if (c.pos || p.cor === 'vermelho' || p.cor === 'laranja') aviso(`${p.nome} melhorou após o tratamento.`, 'bom');
+      }
+      // estabilidade
+      const cor = CORES[p.cor];
+      if (p.melhorou) p.stab = Math.min(100, p.stab + 0.6 * dtMin);
+      else p.stab = Math.max(cor.piso, p.stab - cor.decai * (1 - 0.8 * fracReq(p)) * dtMin);
+      if (p.stab < 35 && !p.piora && cor.piso < 35) {
+        p.piora = true;
+        s.acel = false;
+        Som.alerta();
+        aviso(`${p.nome} está piorando (${U.local(p)}). Sinais vitais em queda!`, 'alerta', 8);
+      }
+      if (p.stab <= 0 && cor.piso === 0 && p.fase !== 'movendo') { iniciaPCR(p, 60, false); continue; }
+      // espera e evasão
+      if (p.atendidoEm == null) {
+        const esp = s.t - p.chegada, tol = Math.max(8, cor.meta * 0.25);
+        if (!p.reclamou && p.cor !== 'vermelho' && esp > cor.meta + tol) {
+          p.reclamou = true;
+          aviso(`${p.nome} (${cor.n.toLowerCase()}) espera há ${Math.round(esp)} min e reclama da demora.`, '');
+        }
+        if ((p.cor === 'verde' || p.cor === 'azul') && naEspera(p) && esp > cor.meta * 2) {
+          s.pontos -= 15;
+          s.st.evasoes++;
+          registra(p, -15, 'Evasão', 'Foi embora sem atendimento');
+          aviso(`${p.nome} cansou de esperar e foi embora sem atendimento (−15).`, 'alerta');
+          U.vaiPara(p, null, 'saindo', saida());
+          p.fin = true;
+        }
+      }
+      // observação e vaga
+      if (p.fase === 'internado' && p.altaT != null && s.t >= p.altaT) {
+        aviso(`${p.nome} recebeu alta da observação e foi para casa.`, 'bom');
+        U.vaiPara(p, null, 'saindo', saida());
+      }
+      if (p.fase === 'vaga' && p.vagaT != null && s.t >= p.vagaT && !p.ambPedida) {
+        p.ambPedida = true;
+        s.amb.push({ id: s.ambProx++, tipo: 'transf', pid: p.id, estado: 'vindo', prog: 0, sirene: p.cor === 'vermelho' || p.posPCR });
+        aviso(`Vaga liberada no Hospital Regional para ${p.nome}. Ambulância a caminho.`, 'bom');
+      }
+    }
+  };
+  // Paciente chegou ao fim da caminhada de saída ou embarcou.
+  U.saiu = p => {
+    if (p.fase === 'embarque') {
+      S().st.transf++;
+      const j = S().amb.find(a => a.pid === p.id);
+      if (j) j.pronto = true;
+      aviso(`${p.nome} foi transferido para o Hospital Regional.`, 'bom');
+    }
+    U.remove(p);
+  };
+  U.remove = p => {
+    const s = S();
+    s.pac = s.pac.filter(q => q !== p);
+    if (s.sel === p.id) s.sel = null;
+    if (U.removeAtor) U.removeAtor(p.id);
+  };
+
+  // ---------------------------------------------------------------- textos de situação
+  U.local = p => {
+    if (p.fase === 'a_caminho') return 'a caminho no SAMU';
+    if (p.fase === 'movendo' && p.depois === 'saindo') return 'saindo';
+    const a = p.seat && U.ASSENTOS[p.seat];
+    if (a) return a.nome;
+    if (p.fase === 'movendo') return 'em deslocamento';
+    return 'sala de espera';
+  };
+  U.status = p => {
+    const s = S();
+    switch (p.fase) {
+      case 'a_caminho': return 'SAMU a caminho';
+      case 'chegando': case 'esp_balcao': case 'balcao': return 'Fazendo a ficha na recepção';
+      case 'esp_triagem': case 'triagem': return 'Aguardando classificação';
+      case 'pcr': return 'PARADA CARDIORRESPIRATÓRIA';
+      case 'obito': return 'Óbito';
+      case 'internado': return `Em observação · alta ${U.hora(p.altaT)}`;
+      case 'vaga': return p.ambPedida ? 'Ambulância a caminho' : 'Aguardando vaga na regulação';
+      case 'embarque': return 'Embarcando na ambulância';
+      default: break;
+    }
+    if (p.fase === 'movendo' && p.depois === 'saindo') return 'Indo embora';
+    if (p.fase === 'movendo' && p.seat === 'cons') return 'Indo ao consultório';
+    if (p.fase === 'movendo' && !p.cor) return 'Chegando à recepção';
+    const prontos = Object.keys(p.ex).filter(id => s.t >= p.ex[id].pronto && !p.exVisto[id]).length;
+    const pend = Object.keys(p.ex).filter(id => s.t < p.ex[id].pronto).length;
+    if (prontos) return `${prontos} resultado${prontos > 1 ? 's' : ''} pronto${prontos > 1 ? 's' : ''}`;
+    if (pend) return `${U.local(p)} · aguardando exames`;
+    if (p.atendidoEm == null && naEspera(p)) return `Na espera há ${Math.round(s.t - p.chegada)} min`;
+    if (p.atendidoEm == null) return `${U.local(p)} · aguardando médico`;
+    return U.local(p);
+  };
+  U.prazo = p => {
+    if (!p.cor || p.chegada == null || p.atendidoEm != null) return null;
+    const r = CORES[p.cor].meta - (S().t - p.chegada);
+    return Math.round(r);
+  };
+
+  // ---------------------------------------------------------------- sinais vitais atuais
+  const vitais = p => {
+    const c = caso(p);
+    let sv = Object.assign({}, c.sv);
+    if (p.melhorou && c.pos && c.pos.sv) Object.assign(sv, c.pos.sv);
+    if (p.posPCR) Object.assign(sv, D.POS_PCR.sv);
+    if (!p.melhorou && !p.posPCR && p.stab < 40) {
+      if (typeof sv.fc === 'number') sv.fc += 18;
+      if (typeof sv.fr === 'number') sv.fr += 6;
+      if (typeof sv.sat === 'number') sv.sat = Math.max(78, sv.sat - 4);
+    }
+    sv.hgt = sv.hgt ?? p.hgt;
+    return sv;
+  };
+  const alterado = (k, v) => {
+    if (typeof v === 'string' && k === 'pa') { const n = parseInt(v, 10); return n >= 160 || n < 90; }
+    if (k === 'fc') return v > 100 || v < 50;
+    if (k === 'fr') return v > 20 || v < 10;
+    if (k === 'sat') return v < 94;
+    if (k === 't') return v >= 37.8 || v < 35.5;
+    if (k === 'hgt') return v < 70 || v > 250;
+    return false;
+  };
+  const exameFisico = (p, sis) => {
+    const c = caso(p);
+    if (p.posPCR && D.POS_PCR.ef[sis]) return D.POS_PCR.ef[sis];
+    if (p.melhorou && c.pos && c.pos.ef && c.pos.ef[sis]) return c.pos.ef[sis];
+    if (p.convulsiona && sis === 'neuro') return c.ef.neuro || 'Em crise tônico-clônica generalizada.';
+    return c.ef[sis] || D.NORMAL_EF[sis](p.sexo);
+  };
+  const resultadoExame = (p, id) => {
+    const c = caso(p);
+    if (id === 'hgt') return `Glicemia capilar: ${vitais(p).hgt} mg/dL.`;
+    if (c.ex[id]) return c.ex[id];
+    if (id === 'ecg') return `Ritmo sinusal, FC ${vitais(p).fc} bpm, eixo normal, sem alterações de repolarização.`;
+    return D.NORMAL_EX[id];
+  };
+
+  // ---------------------------------------------------------------- avaliação
+  U.avaliar = p => {
+    const c = caso(p), s = S(), it = [];
+    const add = (t, pts, cls) => it.push({ t, pts, cls: cls || (pts > 0 ? 'ok' : pts < 0 ? 'erro' : 'meio') });
+    let n = 0;
+    if (p.dx === c.dx) { n += 30; add(`Diagnóstico correto: ${c.dx}`, 30); }
+    else add(`Diagnóstico: você marcou “${p.dx}”. O correto era ${c.dx}.`, 0, 'erro');
+    if (!c.req.length) { n += 30; add('Nenhuma medicação era obrigatória neste caso', 30); }
+    else {
+      const v = 30 / c.req.length;
+      for (const g of c.req) {
+        const alts = Array.isArray(g) ? g : [g];
+        const nomes = alts.map(id => U.MED[id].n).join(' ou ');
+        if (alts.some(id => p.rx[id])) { n += v; add(`Prescreveu ${nomes}`, Math.round(v)); }
+        else add(`Faltou: ${nomes}`, 0, 'erro');
+      }
+    }
+    if (c.essEx.length) {
+      const feitos = c.essEx.filter(id => p.ex[id]);
+      const v = Math.round((10 * feitos.length) / c.essEx.length);
+      n += v;
+      const falta = c.essEx.filter(id => !p.ex[id]).map(id => U.EXA[id].n);
+      add(falta.length ? `Exame essencial não pedido: ${falta.join(', ')}` : `Pediu os exames essenciais (${c.essEx.map(id => U.EXA[id].n).join(', ')})`, v, falta.length ? 'erro' : 'ok');
+    } else { n += 10; add('Nenhum exame era essencial', 10); }
+    const dv = c.destino[p.dest] ?? 0;
+    n += dv;
+    add(`Destino: ${D.DESTINOS[p.dest]}`, dv);
+    if (p.posPCR && p.dest !== 'transf') { n -= 20; add('Paciente pós-parada precisa de vaga em UTI (transferência)', -20); }
+    const bons = c.bom.filter(id => p.rx[id]).slice(0, 3);
+    if (bons.length) { n += bons.length * 2; add(`Boas condutas extras: ${bons.map(id => U.MED[id].n).join(', ')}`, bons.length * 2); }
+    for (const id in c.ruim) if (p.rx[id]) { n += c.ruim[id][0]; add(`${U.MED[id].n}: ${c.ruim[id][1]}`, c.ruim[id][0]); }
+    for (const id of p.antesErro) { const a = c.antes[id]; n += a.pts; add(a.msg[0].toUpperCase() + a.msg.slice(1), a.pts); }
+    if (c.bonus && c.bonus.ecg10 && p.ex.ecg && p.ex.ecg.pedido - p.chegada <= 10) { n += 5; add('ECG em até 10 minutos da chegada', 5); }
+    if (c.bonus && c.bonus.atb60 && p.rx.ceftriaxona && p.rx.ceftriaxona.presc - p.chegada <= 60) { n += 5; add('Antibiótico na primeira hora', 5); }
+    const uteis = new Set([...c.essEx, ...c.uteis]);
+    const desn = Object.keys(p.ex).filter(id => !uteis.has(id));
+    if (desn.length) { const v = -Math.min(8, desn.length * 2); n += v; add(`Exames sem indicação: ${desn.map(id => U.EXA[id].n).join(', ')}`, v); }
+    const cor = CORES[p.cor], tol = Math.max(8, cor.meta * 0.25);
+    const esp = (p.atendidoEm ?? s.t) - p.chegada;
+    if (esp > cor.meta + 3 * tol) { n -= 10; add(`Espera de ${Math.round(esp)} min, muito acima da meta (${cor.meta} min)`, -10); }
+    else if (esp > cor.meta + tol) { n -= 5; add(`Espera de ${Math.round(esp)} min, acima da meta (${cor.meta} min)`, -5); }
+    else add(`Atendido em ${Math.max(0, Math.round(esp))} min (meta: ${cor.meta ? cor.meta + ' min' : 'imediato'})`, 0, 'ok');
+    const nota = Math.round(U.clamp(n, -60, 110));
+    const conc = nota >= 85 ? 'Excelente' : nota >= 65 ? 'Bom' : nota >= 40 ? 'Regular' : 'Precisa melhorar';
+    return { nota, conc, itens: it, perola: c.perola };
+  };
+
+  // ---------------------------------------------------------------- modal de resultado
+  let aoFecharResultado = null;
+  U.mostraResultado = (tit, sub, nota, conc, itens, perola, fn) => {
+    $('#r-tit').textContent = tit;
+    $('#r-sub').textContent = sub;
+    $('#r-nota').textContent = `${nota > 0 ? '+' : ''}${nota} pts`;
+    $('#r-conc').textContent = conc;
+    $('#r-itens').innerHTML = itens.map(i => `<li class="${i.cls}"><span>${esc(i.t)}</span><i>${i.pts > 0 ? '+' : ''}${i.pts}</i></li>`).join('');
+    $('#r-perola').innerHTML = perola ? `<b>Pérola clínica</b>${esc(perola)}` : '';
+    $('#r-perola').hidden = !perola;
+    aoFecharResultado = fn;
+    $('#resultado').hidden = false;
+    $('#resultado .cartao').scrollTop = 0;
+    setTimeout(() => { $('#r-ok').focus({ preventScroll: true }); $('#resultado .cartao').scrollTop = 0; }, 30);
+  };
+  $('#r-ok').addEventListener('click', () => {
+    $('#resultado').hidden = true;
+    const f = aoFecharResultado;
+    aoFecharResultado = null;
+    if (f) f();
+    $('#cena').focus();
+  });
+
+  const finaliza = p => {
+    if (!p.dx || !p.dest) { aviso('Escolha o diagnóstico e o destino antes de finalizar.', 'alerta'); return; }
+    const s = S(), c = caso(p);
+    if (p.atendidoEm == null) p.atendidoEm = s.t;
+    const r = U.avaliar(p);
+    p.fin = true;
+    s.pontos += r.nota;
+    s.st.atend++;
+    registra(p, r.nota, r.conc, D.DESTINOS[p.dest]);
+    U.fechaFicha(true);
+    if (r.nota >= 65) Som.sucesso(); else Som.falha();
+    U.mostraResultado(p.nome, `${c.dx} · ${D.DESTINOS[p.dest]}`, r.nota, r.conc, r.itens, r.perola, () => aplicaDestino(p));
+  };
+  const aplicaDestino = p => {
+    const s = S(), a = p.seat && U.ASSENTOS[p.seat], noLeito = a && (a.area === 'sv' || a.area === 'obs' || a.area === 'corr');
+    if (p.dest === 'alta') { U.vaiPara(p, null, 'saindo', saida()); return; }
+    if (p.dest === 'obs') p.altaT = s.t + U.rint(90, 160);
+    else p.vagaT = s.t + (p.cor === 'vermelho' || p.posPCR ? U.rint(20, 45) : U.rint(45, 100));
+    const fase = p.dest === 'obs' ? 'internado' : 'vaga';
+    if (noLeito) { p.fase = fase; return; }
+    const l = livres('obs')[0] || livres('corr')[0];
+    if (l) U.vaiPara(p, l.id, fase);
+    else p.fase = fase;
+  };
+
+  // ---------------------------------------------------------------- ficha (prontuário)
+  let fichaP = null, aba = 'anamnese', busca = '';
+  U.fichaAtual = () => fichaP;
+  U.abreFicha = p => {
+    fichaP = p;
+    S().fichaDe = p.id;
+    if (p.atendidoEm == null) p.atendidoEm = S().t;
+    aba = p.fin ? 'conduta' : 'anamnese';
+    busca = '';
+    $('#ficha').hidden = false;
+    document.body.classList.add('ficha-aberta');
+    renderTudo();
+    U.Som.clique();
+    U.dica('ficha', 'Na ficha: leia a anamnese, examine, peça exames e prescreva. O tempo corre mais devagar com a ficha aberta. Esc fecha.');
+    setTimeout(() => { const b = $(`#f-abas [data-aba="${aba}"]`); if (b) b.focus(); }, 30);
+  };
+  U.fechaFicha = (silencio) => {
+    const p = fichaP;
+    fichaP = null;
+    if (U.S) U.S.fichaDe = null;
+    $('#ficha').hidden = true;
+    document.body.classList.remove('ficha-aberta');
+    if (!p || silencio) return;
+    if (p.fase === 'consulta' && !p.fin) {
+      const pend = Object.keys(p.ex).length || Object.keys(p.rx).length;
+      if (pend) {
+        const l = livres('med');
+        if (l.length) {
+          U.vaiPara(p, l[0].id, 'medicacao');
+          aviso(`${U.primeiro(p)} foi aguardar na ${l[0].nome}. Volte quando os resultados saírem.`, '');
+          U.dica('med', 'Pacientes com exames ou medicação pendentes esperam na sala de Medicação. O ! sobre a cabeça indica resultado pronto.');
+        }
+      }
+    }
+    $('#cena').focus();
+  };
+  U.abaFicha = a => { if (fichaP) { aba = a; renderTudo(); } };
+
+  const renderCab = () => {
+    const p = fichaP, c = caso(p), s = S(), cor = p.cor ? CORES[p.cor] : null;
+    const cab = $('#f-cab');
+    cab.style.setProperty('--cor', cor ? cor.hex : '#888');
+    const st = p.stab, corB = st > 66 ? '#2e9e44' : st > 40 ? '#f2c200' : st > 20 ? '#f47b20' : '#e02424';
+    const estado = p.posPCR ? 'Pós-parada, grave' : st > 80 ? 'Estável' : st > 55 ? 'Estável, com queixas' : st > 35 ? 'Instável' : 'Grave, piorando';
+    const esp = p.chegada != null ? Math.round((p.atendidoEm ?? s.t) - p.chegada) : 0;
+    cab.innerHTML = `<div class="linha1"><div><h2>${esc(p.nome)}</h2>
+      <div class="meta">${p.idade} anos · ${p.sexo === 'F' ? 'feminino' : 'masculino'} · ${esc(U.local(p))}</div></div>
+      ${cor ? `<span class="tag${p.cor === 'amarelo' ? ' escuro' : ''}">${cor.n} · ${cor.s}</span>` : ''}</div>
+      <div class="meta">${p.via === 'samu' ? 'Trazido pelo SAMU' : 'Classificado'} às ${U.hora(p.chegada ?? s.t)} · esperou ${esp} min pelo atendimento${cor ? ` (meta ${cor.meta ? cor.meta + ' min' : 'imediato'})` : ''}${p.fin ? ' · atendimento finalizado' : ''}</div>
+      <div class="barra" role="img" aria-label="Estabilidade ${Math.round(st)}%"><i style="width:${Math.max(3, st)}%;background:${corB}"></i></div>
+      <div class="estado"><span>Estado: ${estado}</span><span>${p.melhorou ? 'Melhorando após o tratamento' : c.req.length && !p.posPCR ? 'Sem o tratamento necessário' : ''}</span></div>`;
+    const novos = Object.keys(p.ex).filter(id => s.t >= p.ex[id].pronto && !p.exVisto[id]).length;
+    document.querySelectorAll('#f-abas [data-aba]').forEach(b => {
+      const k = b.dataset.aba;
+      b.setAttribute('aria-selected', k === aba ? 'true' : 'false');
+      b.tabIndex = k === aba ? 0 : -1;
+      const nomes = { anamnese: 'Anamnese', sinais: 'Sinais vitais', exame: 'Exame físico', exames: 'Exames', prescricao: 'Prescrição', conduta: 'Conduta' };
+      b.innerHTML = nomes[k] + (k === 'exames' && novos ? `<span class="n">${novos}</span>` : '');
+    });
+  };
+
+  const renderCorpo = () => {
+    const p = fichaP, c = caso(p), s = S(), corpo = $('#f-corpo');
+    corpo.style.setProperty('--cor', p.cor ? CORES[p.cor].hex : '#888');
+    let h = '';
+    if (aba === 'anamnese') {
+      if (p.posPCR) h += `<p class="pend-aviso"><b>Pós-parada:</b> retorno da circulação após RCP. Precisa de suporte e vaga em UTI.</p>`;
+      if (p.via === 'samu') h += `<p class="pend-aviso">Relato do SAMU: ${esc(c.resumo)}.</p>`;
+      h += `<h3>Queixa</h3><p class="fala">“${esc(c.fala)}”</p><p class="quem">— ${esc(c.quem || 'Paciente')}</p>
+        <dl class="dados"><dt>História da doença atual</dt><dd>${esc(c.hda)}</dd><dt>Antecedentes</dt><dd>${esc(c.ant)}</dd>
+        <dt>Medicações em uso</dt><dd>${esc(c.uso)}</dd><dt>Alergias</dt><dd>${esc(c.alergia)}</dd></dl>`;
+    } else if (aba === 'sinais') {
+      const sv = vitais(p), hgtOk = p.ex.hgt && s.t >= p.ex.hgt.pronto;
+      const it = [['pa', 'Pressão arterial', sv.pa, 'mmHg'], ['fc', 'Freq. cardíaca', sv.fc, 'bpm'], ['fr', 'Freq. respiratória', sv.fr, 'irpm'], ['sat', 'Saturação O₂', sv.sat, '%'], ['t', 'Temperatura', typeof sv.t === 'number' ? sv.t.toFixed(1).replace('.', ',') : sv.t, '°C']];
+      h += '<h3>Sinais vitais</h3><div class="vitais">' + it.map(([k, n, v, u]) => `<div><span>${n}</span><b class="${alterado(k, k === 't' ? sv.t : v) ? 'alt' : ''}">${esc(v)}${typeof v === 'number' || k === 't' ? ' ' + u : ''}</b></div>`).join('') +
+        `<div><span>Glicemia capilar</span>${hgtOk ? `<b class="${alterado('hgt', sv.hgt) ? 'alt' : ''}">${sv.hgt} mg/dL</b>` : '<b class="pend">Peça HGT na aba Exames</b>'}</div></div>`;
+      h += `<p class="pend-aviso" style="margin-top:12px">${p.melhorou || p.posPCR ? 'Valores reavaliados após o tratamento.' : p.stab < 40 ? 'Atenção: sinais em deterioração.' : 'Aferidos na classificação de risco.'}</p>`;
+    } else if (aba === 'exame') {
+      h += '<h3>Exame físico</h3><p class="pend-aviso">Examine cada sistema. Achados normais também ajudam a descartar diagnósticos.</p>';
+      h += D.SISTEMAS.map(([k, n]) => p.ef.includes(k)
+        ? `<div class="item"><div><b>${n}</b></div><span class="status ok">Examinado</span><div class="res">${esc(exameFisico(p, k))}</div></div>`
+        : `<div class="item"><div><b>${n}</b></div><button type="button" class="acao" data-ef="${k}">Examinar</button></div>`).join('');
+      if (p.ef.length < D.SISTEMAS.length) h += `<div class="botoes"><button type="button" class="secundario" data-ef="*">Examinar todos os sistemas</button></div>`;
+    } else if (aba === 'exames') {
+      h += '<h3>Exames da UPA</h3><p class="pend-aviso">Os resultados saem com o tempo do plantão. Peça só o que muda a conduta: exames sem indicação tiram pontos.</p>';
+      for (const e of D.EXAMES) {
+        const r = p.ex[e.id];
+        if (e.indisp) { h += `<div class="item"><div><b>${e.n}</b><small>Indisponível na UPA</small></div><span class="status">—</span><div class="res">${esc(D.NORMAL_EX.tc)}</div></div>`; continue; }
+        if (!r) h += `<div class="item"><div><b>${e.n}</b><small>Resultado em ~${e.t} min</small></div><button type="button" class="acao" data-ex="${e.id}">Solicitar</button></div>`;
+        else if (s.t < r.pronto) h += `<div class="item"><div><b>${e.n}</b><small>Pedido às ${U.hora(r.pedido)}</small></div><span class="status">Em andamento · ${Math.ceil(r.pronto - s.t)} min</span></div>`;
+        else {
+          const novo = !p.exVisto[e.id];
+          p.exVisto[e.id] = true;
+          h += `<div class="item"><div><b>${e.n}</b><small>Liberado às ${U.hora(r.pronto)}</small></div><span class="status ok">Pronto</span><div class="res${novo ? ' novo' : ''}">${esc(resultadoExame(p, e.id))}</div></div>`;
+        }
+      }
+    } else if (aba === 'prescricao') {
+      h += `<input type="search" class="busca" id="f-busca" placeholder="Buscar medicação ou procedimento…" aria-label="Buscar na prescrição" value="${esc(busca)}">`;
+      const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const qs = norm(busca).split(/[^a-z0-9]+/).filter(Boolean);
+      const casa = t => { const ps = norm(t).split(/[^a-z0-9]+/); return qs.every(q => ps.some(w => w.startsWith(q))); };
+      const cats = [...new Set(D.MEDS.map(m => m.c))];
+      let algum = false;
+      for (const cat of cats) {
+        const ms = D.MEDS.filter(m => m.c === cat && (!qs.length || casa(m.n + ' ' + m.d + ' ' + m.id)));
+        if (!ms.length) continue;
+        algum = true;
+        h += `<h3>${cat}</h3>` + ms.map(m => {
+          const r = p.rx[m.id];
+          const st = !r ? `<button type="button" class="acao" data-rx="${m.id}">Prescrever</button>`
+            : p.aplic[m.id] != null ? `<span class="status ok">Feito às ${U.hora(p.aplic[m.id])}</span>`
+              : `<span class="status">Enfermagem: ${Math.max(1, Math.ceil(r.adm - s.t))} min</span>`;
+          return `<div class="item"><div><b>${esc(m.n)}</b><small>${esc(m.d)}</small></div>${st}</div>`;
+        }).join('');
+      }
+      if (!algum) h += '<p class="pend-aviso">Nada encontrado com esse nome.</p>';
+    } else if (aba === 'conduta') {
+      if (p.fin) {
+        h += `<h3>Atendimento finalizado</h3><p>Diagnóstico: <b>${esc(p.dx)}</b><br>Destino: <b>${esc(D.DESTINOS[p.dest])}</b></p>`;
+        if (p.fase === 'internado') h += `<p class="pend-aviso">Alta prevista da observação às ${U.hora(p.altaT)}.</p>`;
+        if (p.fase === 'vaga') h += `<p class="pend-aviso">${p.ambPedida ? 'Vaga liberada, ambulância a caminho.' : 'Aguardando vaga na central de regulação.'} Você ainda pode prescrever e acompanhar.</p>`;
+      } else {
+        const pendEx = Object.keys(p.ex).filter(id => s.t < p.ex[id].pronto).map(id => U.EXA[id].n);
+        const pendRx = Object.keys(p.rx).filter(id => p.aplic[id] == null).map(id => U.MED[id].n);
+        h += '<h3>Diagnóstico principal</h3>' + p.dxOrd.map((d, i) => `<label class="opc"><input type="radio" name="f-dx" value="${i}"${p.dx === d ? ' checked' : ''}><span>${esc(d)}</span></label>`).join('');
+        h += '<h3>Destino</h3>' + Object.keys(D.DESTINOS).map(k => `<label class="opc"><input type="radio" name="f-dest" value="${k}"${p.dest === k ? ' checked' : ''}><span>${esc(D.DESTINOS[k])}</span></label>`).join('');
+        if (pendEx.length) h += `<p class="pend-aviso">Exames em andamento: ${esc(pendEx.join(', '))}. Dá para finalizar, mas você decide sem esses resultados.</p>`;
+        if (pendRx.length) h += `<p class="pend-aviso">Medicação ainda não feita: ${esc(pendRx.join(', '))}.</p>`;
+        h += `<div class="botoes"><button type="button" class="primario" data-acao="finalizar">Finalizar atendimento</button></div>`;
+      }
+    }
+    corpo.innerHTML = h;
+    if (aba === 'prescricao') {
+      const inp = $('#f-busca');
+      inp.addEventListener('input', () => {
+        busca = inp.value;
+        const pos = inp.selectionStart;
+        renderCorpo();
+        const i2 = $('#f-busca');
+        i2.focus();
+        try { i2.setSelectionRange(pos, pos); } catch (e) { /* campo de busca sem seleção */ }
+      });
+    }
+  };
+  const renderTudo = () => { if (fichaP) { renderCab(); renderCorpo(); } };
+  U.renderFicha = renderTudo;
+  // Atualização periódica (não mexe na aba com campo de busca em uso).
+  U.atualizaFicha = () => {
+    if (!fichaP) return;
+    if (!S().pac.includes(fichaP)) { U.fechaFicha(true); return; }
+    renderCab();
+    if (aba === 'exames' || aba === 'sinais' || (aba === 'prescricao' && document.activeElement !== $('#f-busca'))) {
+      const y = $('#f-corpo').scrollTop;
+      renderCorpo();
+      $('#f-corpo').scrollTop = y;
+    }
+  };
+
+  $('#f-abas').addEventListener('click', e => {
+    const b = e.target.closest('[data-aba]');
+    if (b) { aba = b.dataset.aba; renderTudo(); Som.clique(); }
+  });
+  $('#f-abas').addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const bs = [...document.querySelectorAll('#f-abas [data-aba]')];
+    const i = bs.findIndex(b => b.dataset.aba === aba);
+    const n = bs[(i + (e.key === 'ArrowRight' ? 1 : bs.length - 1)) % bs.length];
+    aba = n.dataset.aba;
+    renderTudo();
+    n.focus();
+    e.preventDefault();
+  });
+  $('#f-pe').addEventListener('click', e => { if (e.target.closest('[data-acao="fechar"]')) U.fechaFicha(); });
+  $('#f-corpo').addEventListener('change', e => {
+    const p = fichaP;
+    if (!p) return;
+    if (e.target.name === 'f-dx') p.dx = p.dxOrd[+e.target.value];
+    if (e.target.name === 'f-dest') p.dest = e.target.value;
+  });
+  $('#f-corpo').addEventListener('click', e => {
+    const p = fichaP, s = S();
+    if (!p) return;
+    const b = e.target.closest('button');
+    if (!b) return;
+    const y = $('#f-corpo').scrollTop;
+    if (b.dataset.ef) {
+      if (b.dataset.ef === '*') D.SISTEMAS.forEach(([k]) => { if (!p.ef.includes(k)) p.ef.push(k); });
+      else if (!p.ef.includes(b.dataset.ef)) p.ef.push(b.dataset.ef);
+      Som.clique();
+    } else if (b.dataset.ex) {
+      const e2 = U.EXA[b.dataset.ex];
+      p.ex[e2.id] = { pedido: s.t, pronto: s.t + e2.t };
+      Som.clique();
+    } else if (b.dataset.rx) {
+      const id = b.dataset.rx, c = caso(p);
+      p.rx[id] = { presc: s.t, adm: s.t + (id === 'sutura' ? 8 : 3) };
+      const a = c.antes && c.antes[id];
+      if (a) {
+        const ex = p.ex[a.ex];
+        const ok = a.pronto ? ex && s.t >= ex.pronto : !!ex;
+        if (!ok && !p.antesErro.includes(id)) p.antesErro.push(id);
+      }
+      Som.clique();
+    } else if (b.dataset.acao === 'finalizar') { finaliza(p); return; }
+    else return;
+    renderTudo();
+    $('#f-corpo').scrollTop = y;
+  });
+})();
