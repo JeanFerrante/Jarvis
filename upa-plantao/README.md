@@ -18,16 +18,30 @@ também funciona na maioria dos navegadores.
 
 ## Como jogar
 
-- **W A S D** ou setas: andar. **Shift**: correr. Arrastar o mouse: girar a câmera; roda: zoom.
+- **W A S D**: andar. **Shift**: correr.
+- Câmera: arrastar com o mouse (qualquer botão) ou **setas** para girar; roda do mouse para zoom; **C** volta a câmera para trás do médico; clique duplo prende o mouse para olhar livre (Esc solta).
 - **E**: chamar o próximo paciente (na sua mesa do Consultório 1), chamar um paciente da espera, atender quem está em leito ou iniciar a RCP.
-- **T**: acelerar o tempo. **Tab**: mostrar ou esconder a fila. **Esc**: fechar a ficha ou pausar.
-- No celular: joystick à esquerda, botões **Agir** e **Correr** à direita.
+- **T**: acelerar o tempo. **Tab**: mostrar ou esconder a fila. **Esc**: limpar a busca, fechar a ficha ou pausar.
+- No celular: joystick à esquerda, botões **Agir** e **Correr** à direita; arrastar gira a câmera e o gesto de pinça dá zoom.
 
 Fluxo de cada paciente: recepção → classificação de risco (Protocolo de
 Manchester) → espera ou leito → atendimento na ficha (anamnese, sinais vitais,
 exame físico, exames, prescrição) → conduta (diagnóstico e destino: alta,
 observação ou vaga pela regulação). Cada atendimento recebe nota, com
 explicação e uma pérola clínica.
+
+Cada paciente tem uma etiqueta sobre a cabeça com nome, idade e cor da
+classificação de risco. O tempo de espera só começa a contar quando ele chega
+ao lugar de atendimento: senta na espera ou na observação, ou deita na sala
+vermelha.
+
+Nas abas Exames e Prescrição há um campo de busca (aceita nome comercial,
+sinônimo e sem acento, como "novalgina" ou "ultrassom"); Enter prescreve
+quando sobra um resultado só. Os exames incluem laboratório, ECG, raio X,
+ultrassom (POCUS/FAST, abdome, pélvico, doppler) e tomografia.
+
+O plantão tem 45 casos. Os que você ainda não atendeu têm prioridade no
+sorteio, então os casos se repetem pouco até você passar por todos.
 
 Pacientes graves pioram com o tempo e podem parar. A parada abre o minijogo de
 reanimação: compressões no ritmo (Espaço), análise de ritmo a cada ciclo,
@@ -38,7 +52,7 @@ choque, adrenalina e amiodarona.
 | Arquivo | Conteúdo |
 | --- | --- |
 | `index.html` | Página, HUD, ficha, modais e estilos |
-| `js/casos.js` | 22 casos clínicos, exames, medicações e protocolo de Manchester |
+| `js/casos.js` | 45 casos clínicos, 24 exames (inclusive imagem), 56 medicações e procedimentos e protocolo de Manchester |
 | `js/base.js` | Utilidades, som sintetizado (WebAudio), renderizador, mapa em grade, colisão e caminho (A*) |
 | `js/mundo.js` | Prédio, mobília, rua, comércio, céu, letreiros e mapa do radar |
 | `js/pessoas.js` | Personagens articulados, poses, marcadores e veículos |
@@ -49,7 +63,8 @@ choque, adrenalina e amiodarona.
 | `vendor/three.min.js` | three.js 0.149.0 (MIT), ver `vendor/VERSIONS.txt` |
 
 O progresso de um plantão não é salvo entre visitas; o navegador guarda só o
-recorde e as preferências (personagem, som e qualidade gráfica).
+recorde, as preferências (personagem, som e qualidade gráfica) e quais casos
+você já atendeu.
 
 ## Aviso
 

@@ -70,7 +70,7 @@
   // ---------------------------------------------------------------- aparência
   U.aparencia = (sexo, idade) => {
     const idoso = idade >= 62;
-    const estilos = sexo === 'F' ? ['longo', 'coque', 'rabo', 'longo', 'curto'] : ['curto', 'curto', 'careca', 'curto'];
+    const estilos = sexo === 'F' ? ['longo', 'coque', 'rabo', 'longo'] : ['curto', 'curto', 'careca', 'curto'];
     return {
       sexo, idoso,
       pele: U.pick(U.PELES),
@@ -345,7 +345,8 @@
     if (!H.marc || !H.marc.visible) return;
     const s = 1 / (H.o.alt || 1);
     const deit = H.pose === 'deit' || H.pose === 'maca' || H.pose === 'obito';
-    const base = deit ? (H.pose === 'maca' ? U.ALT_MACA : H.h) + 0.9 : H.pose === 'sent' ? H.h + 1.35 : 2.12;
+    // acima da etiqueta de nome (HTML) que fica logo sobre a cabeça
+    const base = deit ? (H.pose === 'maca' ? U.ALT_MACA : H.h) + 1.25 : H.pose === 'sent' ? H.h + 1.75 : 2.5;
     H.marc.position.set(0, (base + Math.sin(t * 3) * 0.06) * s, deit ? -0.4 * s : 0);
     const e = (H.marcTipo === 'rcp' || H.marcTipo === 'pronto' ? 0.42 : 0.3) * s;
     H.marc.scale.set(e, e * 1.5, 1);

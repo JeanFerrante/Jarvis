@@ -74,6 +74,7 @@
     if (e.key === 'Shift') teclas.Shift = true;
     if (e.code === 'KeyE' || e.key === 'Enter') { if (!e.repeat) agir(); e.preventDefault(); }
     else if (e.code === 'KeyT') { if (!e.repeat) alternaTempo(); }
+    else if (e.code === 'KeyC') { if (!e.repeat) recentra = true; }
     else if (e.key === 'Tab') { e.preventDefault(); $('#fila').hidden = !$('#fila').hidden; }
     else if (e.code === 'KeyM') { Som.alterna(); U.aviso(Som.ligado ? 'Som ligado' : 'Som desligado'); }
     else if (e.key === 'Escape' || e.code === 'KeyP') { e.preventDefault(); pausa(); }
@@ -82,31 +83,57 @@
   addEventListener('keyup', e => { teclas[e.code] = false; if (e.key === 'Shift') teclas.Shift = false; });
   addEventListener('blur', () => { for (const k in teclas) teclas[k] = false; });
 
-  // câmera: arrastar e roda
+  // câmera: arrastar (mouse ou dedo), mouse livre com clique duplo, roda e pinça para zoom
   const cena = $('#cena');
   const arr = new Map();
+  let pinca = 0;
+  const giraCam = (dx, dy, k) => {
+    const c = cam();
+    c.yaw -= dx * k;
+    c.pitch = U.clamp(c.pitch + dy * k * 0.75, -0.12, 1.25);
+    ultArraste = tReal;
+  };
+  cena.addEventListener('contextmenu', e => e.preventDefault());
   cena.addEventListener('pointerdown', e => {
     Som.init();
     arr.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    cena.setPointerCapture(e.pointerId);
+    try { cena.setPointerCapture(e.pointerId); } catch (er) { /* ponteiro já solto */ }
+    if (arr.size === 2) { const [a, b] = [...arr.values()]; pinca = Math.hypot(a.x - b.x, a.y - b.y); }
   });
   cena.addEventListener('pointermove', e => {
+    if (tela !== 'jogo' || U.fichaAtual()) return;
+    if (document.pointerLockElement === cena) { giraCam(e.movementX, e.movementY, 0.0032); return; }
     const a = arr.get(e.pointerId);
-    if (!a || tela !== 'jogo' || U.fichaAtual()) return;
+    if (!a) return;
     const dx = e.clientX - a.x, dy = e.clientY - a.y;
     a.x = e.clientX;
     a.y = e.clientY;
-    cam().yaw -= dx * 0.0065;
-    cam().pitch = U.clamp(cam().pitch + dy * 0.004, 0.02, 1.2);
-    ultArraste = tReal;
+    if (arr.size === 2) {
+      const [p1, p2] = [...arr.values()], d = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+      if (pinca > 0) cam().dist = U.clamp(cam().dist * (pinca / d), 1.6, 9);
+      pinca = d;
+      return;
+    }
+    giraCam(dx, dy, e.pointerType === 'touch' ? 0.008 : 0.0065);
   });
-  const solta = e => arr.delete(e.pointerId);
+  const solta = e => { arr.delete(e.pointerId); if (arr.size < 2) pinca = 0; };
   cena.addEventListener('pointerup', solta);
   cena.addEventListener('pointercancel', solta);
+  // Clique duplo prende o mouse (olhar livre, como nos jogos de PC); Esc solta.
+  cena.addEventListener('dblclick', () => {
+    if (tela !== 'jogo' || U.fichaAtual() || document.body.classList.contains('toque')) return;
+    try {
+      const r = cena.requestPointerLock && cena.requestPointerLock();
+      if (r && r.catch) r.catch(() => U.aviso('Seu navegador não liberou o mouse livre aqui. Arraste para girar a câmera.'));
+    } catch (er) { U.aviso('Seu navegador não liberou o mouse livre aqui. Arraste para girar a câmera.'); }
+  });
+  document.addEventListener('pointerlockchange', () => {
+    if (document.pointerLockElement === cena) U.dica('mouselivre', 'Mouse livre: mexa o mouse para olhar em volta. Esc solta o cursor.');
+  });
   cena.addEventListener('wheel', e => {
     if (tela !== 'jogo') return;
     e.preventDefault();
-    cam().dist = U.clamp(cam().dist * (1 + e.deltaY * 0.0012), 1.8, 9);
+    cam().dist = U.clamp(cam().dist * (1 + U.clamp(e.deltaY, -120, 120) * 0.0015), 1.6, 9);
   }, { passive: false });
 
   // toque
@@ -153,8 +180,11 @@
   // ---------------------------------------------------------------- jogador
   const moveJogador = dt => {
     const j = U.S.jog;
-    let ix = (teclas.KeyD || teclas.ArrowRight ? 1 : 0) - (teclas.KeyA || teclas.ArrowLeft ? 1 : 0) + joy.x;
-    let iy = (teclas.KeyW || teclas.ArrowUp ? 1 : 0) - (teclas.KeyS || teclas.ArrowDown ? 1 : 0) + joy.y;
+    let ix = (teclas.KeyD ? 1 : 0) - (teclas.KeyA ? 1 : 0) + joy.x;
+    let iy = (teclas.KeyW ? 1 : 0) - (teclas.KeyS ? 1 : 0) + joy.y;
+    // setas: girar e inclinar a câmera
+    const gx = (teclas.ArrowRight ? 1 : 0) - (teclas.ArrowLeft ? 1 : 0), gy = (teclas.ArrowUp ? 1 : 0) - (teclas.ArrowDown ? 1 : 0);
+    if (gx || gy) { cam().yaw -= gx * 2.4 * dt; cam().pitch = U.clamp(cam().pitch - gy * 1.2 * dt, -0.12, 1.25); }
     let m = Math.hypot(ix, iy);
     let vel = 0;
     if (m > 0.12) {
@@ -170,13 +200,12 @@
       j.ry += U.angDif(j.ry, Math.atan2(dx, dz)) * Math.min(1, dt * 12);
       passoAc += vel * dt;
       if (passoAc > (corre ? 1.1 : 0.8)) { passoAc = 0; Som.passo(); }
-      if (tReal - ultArraste > 1.2 && iy > -0.3) cam().yaw += U.angDif(cam().yaw, j.ry + PI) * Math.min(1, dt * 1.1);
     }
     JOG.root.position.set(j.x, 0, j.z);
     JOG.root.rotation.y = j.ry;
     U.animaHumano(JOG, dt, vel);
   };
-  let passoAc = 0;
+  let passoAc = 0, recentra = false;
 
   // ---------------------------------------------------------------- interação
   const alvoAtual = () => {
@@ -236,39 +265,59 @@
   };
 
   // ---------------------------------------------------------------- câmera
-  const _alvo = new THREE.Vector3(), _des = new THREE.Vector3(), _tmp = new THREE.Vector3();
+  // Órbita em terceira pessoa: yaw, inclinação e distância suavizados; dentro do prédio a
+  // câmera fica abaixo do forro (achata a inclinação em vez de encostar no jogador); na
+  // colisão com paredes encurta na hora e volta devagar, sem trancos.
+  const _alvo = new THREE.Vector3(), _des = new THREE.Vector3(), _tmp = new THREE.Vector3(), _v = new THREE.Vector3();
   let camIni = true, offAtivo = false;
-  const marcha = (alvo, des) => {
-    _tmp.subVectors(des, alvo);
-    const L = _tmp.length();
-    _tmp.normalize();
+  const cs = { yaw: 0, pitch: 0.3, dist: 4.4, ef: 4.4, ay: 1.5 };
+  const TETO = 2.55;
+  const marcha = (alvo, dir, L) => {
     let ok = 0;
-    for (let d = 0.1; d <= L; d += 0.08) {
-      const x = alvo.x + _tmp.x * d, y = alvo.y + _tmp.y * d, z = alvo.z + _tmp.z * d;
-      if (U.bloqueiaCamera(x, y, z) || U.bloqueiaCamera(x + 0.12, y, z) || U.bloqueiaCamera(x - 0.12, y, z) || U.bloqueiaCamera(x, y, z + 0.12) || U.bloqueiaCamera(x, y, z - 0.12)) break;
+    for (let d = 0.12; d <= L; d += 0.06) {
+      const x = alvo.x + dir.x * d, y = alvo.y + dir.y * d, z = alvo.z + dir.z * d;
+      if (U.bloqueiaCamera(x, y, z) || U.bloqueiaCamera(x + 0.09, y, z) || U.bloqueiaCamera(x - 0.09, y, z) || U.bloqueiaCamera(x, y, z + 0.09) || U.bloqueiaCamera(x, y, z - 0.09)) break;
       ok = d;
     }
-    return Math.max(0.35, ok - 0.05);
+    return Math.max(0.3, ok - 0.04);
   };
   const atualizaCamera = dt => {
     const s = U.S, j = s.jog, c = s.cam;
     const fp = U.fichaAtual();
     const largo = innerWidth > 760;
-    let yaw = c.yaw, pitch = c.pitch, dist = c.dist;
+    let yaw = c.yaw, pitch = c.pitch, dist = c.dist, ay = 1.5;
+    if (recentra) {
+      c.yaw += U.angDif(c.yaw, j.ry + PI);
+      c.pitch = 0.3;
+      recentra = false;
+      yaw = c.yaw; pitch = c.pitch;
+    }
     if (fp && largo) {
-      _alvo.set(fp.x, fp.postura === 'deit' ? (U.ASSENTOS[fp.seat] ? U.ASSENTOS[fp.seat].h + 0.35 : 1) : fp.postura === 'sent' ? 1.05 : 1.45, fp.z);
+      ay = fp.postura === 'deit' ? (U.ASSENTOS[fp.seat] ? U.ASSENTOS[fp.seat].h + 0.35 : 1) : fp.postura === 'sent' ? 1.05 : 1.45;
+      _alvo.set(fp.x, ay, fp.z);
       yaw = fp.ry + (fp.postura === 'deit' ? 0.9 : 0.5);
       pitch = fp.postura === 'deit' ? 0.62 : 0.22;
       dist = fp.postura === 'deit' ? 2.6 : 2.2;
     } else _alvo.set(j.x, 1.5, j.z);
-    _des.set(_alvo.x + Math.sin(yaw) * Math.cos(pitch) * dist, _alvo.y + Math.sin(pitch) * dist, _alvo.z + Math.cos(yaw) * Math.cos(pitch) * dist);
-    const L = marcha(_alvo, _des);
-    _des.sub(_alvo).normalize().multiplyScalar(L).add(_alvo);
-    if (camIni) { camera.position.copy(_des); camIni = false; }
-    const atual = camera.position.distanceTo(_alvo);
-    if (L < atual - 0.05) camera.position.copy(_des);
-    else camera.position.lerp(_des, 1 - Math.exp(-dt * 10));
+    // dentro do prédio: mantém a câmera abaixo do forro
+    if (U.dentro(_alvo.x, _alvo.z)) {
+      const lim = Math.asin(U.clamp((TETO - _alvo.y) / Math.max(0.5, dist), -1, 1));
+      if (pitch > lim) pitch = lim;
+    }
+    const k = 1 - Math.exp(-dt * 12), kd = 1 - Math.exp(-dt * 8);
+    if (camIni) { cs.yaw = yaw; cs.pitch = pitch; cs.dist = dist; cs.ef = dist; }
+    cs.yaw += U.angDif(cs.yaw, yaw) * k;
+    cs.pitch += (pitch - cs.pitch) * k;
+    cs.dist += (dist - cs.dist) * kd;
+    _tmp.set(Math.sin(cs.yaw) * Math.cos(cs.pitch), Math.sin(cs.pitch), Math.cos(cs.yaw) * Math.cos(cs.pitch));
+    const L = marcha(_alvo, _tmp, cs.dist);
+    if (camIni || L < cs.ef) cs.ef = L;
+    else cs.ef += (L - cs.ef) * (1 - Math.exp(-dt * 3.5));
+    camIni = false;
+    camera.position.copy(_tmp).multiplyScalar(cs.ef).add(_alvo);
     camera.lookAt(_alvo);
+    // câmera colada no jogador: esconde o próprio médico para não tapar a visão
+    if (JOG) JOG.root.visible = !!fp || cs.ef > 0.85;
     const quer = !!(fp && largo);
     if (quer) {
       const fw = Math.min(600, innerWidth * 0.5);
@@ -276,6 +325,59 @@
       offAtivo = true;
     } else if (offAtivo) { camera.clearViewOffset(); offAtivo = false; }
   };
+
+  // ---------------------------------------------------------------- etiquetas sobre os pacientes
+  // Nome, idade e cor da classificação, em HTML sobre a cena (texto nítido em qualquer resolução).
+  const etqBox = $('#etiquetas'), etqs = new Map();
+  const paredeEntre = (ax, az, bx, bz) => {
+    const M = U.mapa, dx = bx - ax, dz = bz - az, n = Math.ceil(Math.hypot(dx, dz) / 0.25);
+    for (let i = 1; i < n - 1; i++) if (M.get(Math.floor(ax + (dx * i) / n), Math.floor(az + (dz * i) / n)) === M.C.PAREDE) return true;
+    return false;
+  };
+  const atualizaEtiquetas = () => {
+    const s = U.S, fp = U.fichaAtual();
+    const some = tela !== 'jogo' || modalAberto() || U.rcpAtivo();
+    etqBox.hidden = some;
+    if (some) return;
+    const W = innerWidth, Hh = innerHeight, cx = camera.position.x, cz = camera.position.z, vivos = new Set();
+    for (const p of s.pac) {
+      const r = U.RT && U.RT[p.id];
+      if (!r || p === fp || ['a_caminho', 'saindo', 'embarque', 'obito'].includes(p.fase) || (p.fase === 'movendo' && p.depois === 'saindo')) continue;
+      const H = r.H, pose = H.pose, deit = pose === 'deit' || pose === 'maca' || pose === 'obito', alt = H.o.alt || 1;
+      const y = deit ? (pose === 'maca' ? U.ALT_MACA : H.h || 0.7) + 0.62 : pose === 'sent' ? (H.h || 0.47) + 1.08 * alt : 1.93 * alt;
+      const ox = deit ? -Math.sin(p.ry) * 0.45 : 0, oz = deit ? -Math.cos(p.ry) * 0.45 : 0;
+      _v.set(p.x + ox, y, p.z + oz);
+      const d = camera.position.distanceTo(_v);
+      const sel = s.sel === p.id, pcr = p.fase === 'pcr';
+      if (!pcr && !sel && (d > 17 || paredeEntre(cx, cz, p.x, p.z))) continue;
+      _v.project(camera);
+      if (_v.z > 1) continue;
+      const sx = ((_v.x + 1) / 2) * W, sy = ((1 - _v.y) / 2) * Hh;
+      if (sx < -150 || sx > W + 150 || sy < -60 || sy > Hh + 60) continue;
+      let el = etqs.get(p.id);
+      if (!el) { el = document.createElement('div'); el.className = 'etq'; etqBox.appendChild(el); etqs.set(p.id, el); }
+      vivos.add(p.id);
+      const cor = p.cor ? D.CORES[p.cor] : null;
+      const pronto = Object.keys(p.ex).some(id => s.t >= p.ex[id].pronto && !p.exVisto[id]);
+      const chave = `${p.nome}|${p.cor}|${pronto}|${pcr}|${sel}|${p.fin}`;
+      if (el.dataset.k !== chave) {
+        el.dataset.k = chave;
+        el.className = 'etq' + (sel ? ' sel' : '') + (pcr ? ' pcr' : '') + (p.fin ? ' fin' : '');
+        el.style.setProperty('--c', pcr ? '#ff2b3d' : cor ? cor.hex : '#7a838c');
+        el.innerHTML = `<i></i><b>${esc(p.nome)}</b><em>${p.idade} anos</em>${cor && !pcr ? `<small>${cor.n}</small>` : ''}${pcr ? '<small>PARADA</small>' : ''}${pronto ? '<span class="bd" title="Resultado pronto">!</span>' : ''}${p.fin ? '<span class="ok">✓</span>' : ''}`;
+      }
+      const esc2 = U.clamp(7.5 / Math.max(d, 0.1), 0.58, 1.1);
+      el.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translate(-50%,-100%) scale(${esc2.toFixed(3)})`;
+      el.style.opacity = pcr || sel ? 1 : U.clamp((17 - d) / 4, 0, 1) * (p.fin ? 0.72 : 1);
+      el.style.zIndex = String(2000 - Math.round(d * 20));
+      el.hidden = false;
+    }
+    for (const [id, el] of etqs) {
+      if (vivos.has(id)) continue;
+      if (!s.pac.some(q => q.id === id)) { el.remove(); etqs.delete(id); } else el.hidden = true;
+    }
+  };
+  const limpaEtiquetas = () => { for (const el of etqs.values()) el.remove(); etqs.clear(); };
 
   // ---------------------------------------------------------------- HUD
   let filaT = 0, radarT = 0;
@@ -431,6 +533,8 @@
     $('#resultado').hidden = true;
     $('#rcp').hidden = true;
     U.limpaAtores();
+    limpaEtiquetas();
+    $('#etiquetas').hidden = true;
     if (JOG) { U.scene.remove(JOG.root); JOG = null; }
     U.S = U.estadoNovo(cfg);
     U.S.agenda = [];
@@ -535,9 +639,12 @@
       U.atualizaMundo(dt, tReal, gente);
       U.rcpTick(dt);
       atualizaCamera(dt);
+      atualizaEtiquetas();
       atualizaRelogio();
       atualizaPrompt();
       atualizaCodigo();
+      // mouse livre não combina com ficha, modais e RCP (precisam do cursor)
+      if (document.pointerLockElement && (U.fichaAtual() || modalAberto() || U.rcpAtivo())) document.exitPointerLock();
       filaT -= dt;
       if (filaT <= 0) { filaT = 0.4; atualizaFila(); }
       radarT -= dt;

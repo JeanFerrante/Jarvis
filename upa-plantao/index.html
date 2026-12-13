@@ -48,6 +48,17 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 #lista em.atr{color:#ff8a8a;font-weight:600}
 #lista em.ok{color:#9ef0c6;font-weight:600}
 #lista .vazia{display:block;color:#aab5bf;padding:6px 2px;cursor:default}
+#etiquetas{position:absolute;inset:0;overflow:hidden}
+.etq{position:absolute;left:0;top:0;transform-origin:50% 100%;display:flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border-radius:7px;background:rgba(9,12,16,.8);color:#fff;font:600 14px/1.25 Inter,sans-serif;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.35);margin-top:-6px}
+.etq i{width:7px;align-self:stretch;min-height:20px;border-radius:4px;background:var(--c)}
+.etq em{font-style:normal;font-weight:500;color:#c9d2da}
+.etq small{font:700 11px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--c);padding-left:2px}
+.etq .bd{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#ffd21f;color:#111;font-weight:800;font-size:13px}
+.etq .ok{color:#9ef0c6;font-weight:700}
+.etq.sel{box-shadow:0 0 0 2px #fff,0 2px 10px rgba(0,0,0,.35)}
+.etq.pcr{background:rgba(120,8,20,.92);animation:pisca 0.8s steps(2) infinite}
+.etq.pcr small{color:#fff}
+@keyframes pisca{50%{background:rgba(9,12,16,.85)}}
 #prompt{position:absolute;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(9,12,16,.86);color:#fff;border-radius:999px;padding:10px 18px 10px 10px;display:flex;gap:10px;align-items:center;font-weight:500;max-width:calc(100% - 32px);pointer-events:auto}
 #prompt kbd{display:inline-grid;place-items:center;min-width:32px;height:32px;border-radius:8px;background:#fff;color:#111;font:700 16px var(--hud)}
 #prompt .cor{width:12px;height:12px;border-radius:50%;flex:none}
@@ -56,7 +67,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .aviso{background:rgba(9,12,16,.9);color:#fff;border-left:5px solid var(--teal2);border-radius:8px;padding:9px 14px;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.35);animation:entra .25s ease-out}
 .aviso.alerta{border-left-color:var(--alerta)}
 .aviso.bom{border-left-color:#4fd18b}
-body.ficha-aberta #avisos{left:calc((100% - min(600px,50vw)) / 2);width:min(520px,calc(100% - min(600px,50vw) - 32px))}
+body.ficha-aberta #avisos{top:calc(max(12px,env(safe-area-inset-top)) + 112px);left:calc((100% - min(600px,50vw)) / 2);width:min(520px,calc(100% - min(600px,50vw) - 32px))}
 .aviso.dica{border-left-color:#ffd25a;background:rgba(24,20,6,.92)}
 .aviso.dica::before{content:"Dica · ";font-weight:700;color:#ffd25a}
 @keyframes entra{from{transform:translateY(-8px);opacity:0}}
@@ -156,6 +167,16 @@ dl.dados dd{margin:0}
 .status{font-size:13px;font-weight:600;color:var(--suave);text-align:right;white-space:nowrap}
 .status.ok{color:var(--teal2)}
 .busca{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--linha);background:var(--fundo2);color:var(--tinta);margin-bottom:6px;min-height:44px}
+.busca-fixa{position:sticky;top:-16px;margin:-16px -18px 10px;padding:12px 18px 10px;background:var(--papel);z-index:2;box-shadow:0 1px 0 var(--linha)}
+.busca-fixa .busca{margin:0}
+.dica-busca{font-size:13px;color:var(--suave);margin:2px 0 4px}
+details.grupo{border:1px solid var(--linha);border-radius:10px;margin-bottom:8px;padding:0 12px}
+details.grupo summary{display:flex;align-items:center;gap:8px;min-height:48px;cursor:pointer;list-style:none}
+details.grupo summary::-webkit-details-marker{display:none}
+details.grupo summary::before{content:"▸";color:var(--suave);width:12px}
+details.grupo[open] summary::before{content:"▾"}
+details.grupo summary span{font-size:13px;color:var(--suave);margin-left:auto;text-align:right}
+details.grupo .item:first-of-type{border-top:1px solid var(--linha)}
 .opc{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--linha);border-radius:10px;margin-bottom:8px;cursor:pointer}
 .opc input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--teal)}
 .opc:has(input:checked){border-color:var(--teal2);background:var(--fundo2)}
@@ -215,6 +236,23 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
   .capa{padding:20px 18px 16px;margin:0 auto}
   #inicio{align-items:flex-start;background:rgba(6,9,14,.45)}
 }
+@media (max-height:520px){
+  #f-cab{padding:6px 14px 6px;border-top-width:6px}
+  #f-cab h2{font-size:19px}
+  #f-cab .tag{font-size:12px;padding:1px 8px}
+  #f-cab .meta{font-size:12px;margin-top:1px}
+  #f-cab .barra{height:6px;margin-top:4px}
+  #f-cab .estado{font-size:12px;margin-top:2px}
+  .abas button{padding:6px 10px 5px;min-height:36px;font-size:14px}
+  .corpo{padding:10px 14px 16px}
+  .busca-fixa{top:-10px;margin:-10px -14px 8px;padding:6px 14px 6px}
+  .busca{min-height:38px;padding:6px 10px}
+  #f-pe{padding:5px 14px;justify-content:flex-end}
+  #f-pe small{display:none}
+  #f-pe button{min-height:38px;padding-top:4px;padding-bottom:4px}
+  .item{padding:6px 0}
+  .corpo h3{font-size:15px;margin:10px 0 6px}
+}
 @media (prefers-reduced-motion:reduce){.aviso{animation:none}}
 </style>
 </head>
@@ -225,6 +263,7 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
 
 <div id="hud" hidden>
   <div id="relogio" class="hudtxt"><b id="hora">19:00</b><span id="turno">Plantão noturno</span><b id="pontos">0 pts</b><span id="vel" hidden>Tempo ×4</span></div>
+  <div id="etiquetas" aria-hidden="true"></div>
   <canvas id="radar" width="352" height="352" aria-hidden="true"></canvas>
   <aside id="fila" aria-label="Pacientes na unidade"><h2>Pacientes <small id="nfila"></small></h2><ol id="lista"></ol></aside>
   <button id="btn-fila" type="button">Fila</button>
@@ -261,9 +300,10 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
     <details>
       <summary>Como jogar</summary>
       <div class="teclas">
-        <kbd>W A S D</kbd><span>andar (setas também)</span>
+        <kbd>W A S D</kbd><span>andar</span>
         <kbd>Shift</kbd><span>correr</span>
-        <kbd>Arrastar</kbd><span>girar a câmera (roda: zoom)</span>
+        <kbd>Mouse</kbd><span>arraste para girar a câmera; clique duplo solta o olhar livre (Esc devolve o cursor); roda: zoom</span>
+        <kbd>Setas</kbd><span>girar e inclinar a câmera · <kbd>C</kbd> volta para trás do médico</span>
         <kbd>E</kbd><span>chamar ou atender o paciente à sua frente</span>
         <kbd>T</kbd><span>acelerar o tempo quando estiver tudo calmo</span>
         <kbd>Tab</kbd><span>mostrar ou esconder a fila</span>
@@ -334,6 +374,8 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
     </div>
     <div class="teclas" style="margin-top:16px">
       <kbd>W A S D</kbd><span>andar · <kbd>Shift</kbd> corre</span>
+      <kbd>Setas</kbd><span>câmera · <kbd>C</kbd> recentraliza</span>
+      <kbd>Clique duplo</kbd><span>olhar livre com o mouse</span>
       <kbd>E</kbd><span>chamar ou atender</span>
       <kbd>T</kbd><span>acelerar o tempo</span>
       <kbd>1 a 6</kbd><span>abas da ficha</span>

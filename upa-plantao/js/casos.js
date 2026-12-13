@@ -19,20 +19,32 @@ window.UPA_DADOS = (() => {
     transf: 'Internação: pedir vaga à regulação'
   };
 
+  // c: grupo na ficha. Exames de imagem saem com laudo; TC é feita no hospital de referência.
   const EXAMES = [
-    { id: 'hgt', n: 'Glicemia capilar (HGT)', t: 1 },
-    { id: 'ecg', n: 'Eletrocardiograma', t: 6 },
-    { id: 'rx', n: 'Raio-X de tórax', t: 25 },
-    { id: 'hemo', n: 'Hemograma', t: 40 },
-    { id: 'bioq', n: 'Ureia, creatinina e eletrólitos', t: 40 },
-    { id: 'trop', n: 'Troponina', t: 50 },
-    { id: 'gaso', n: 'Gasometria arterial', t: 10 },
-    { id: 'lactato', n: 'Lactato', t: 15 },
-    { id: 'eas', n: 'Urina tipo 1 (EAS)', t: 35 },
-    { id: 'pl', n: 'Prova do laço', t: 6 },
-    { id: 'bhcg', n: 'Beta-hCG', t: 30 },
-    { id: 'hemoc', n: 'Hemoculturas (2 pares)', t: 5 },
-    { id: 'tc', n: 'Tomografia', t: 0, indisp: true }
+    { id: 'hgt', k: 'dextro glicemia', n: 'Glicemia capilar (HGT)', t: 1, c: 'Beira-leito' },
+    { id: 'ecg', k: 'eletro eletrocardiograma', n: 'Eletrocardiograma', t: 6, c: 'Beira-leito' },
+    { id: 'pocus', k: 'ultrassom usg eco ecografia fast beira leito', n: 'Ultrassom à beira-leito (POCUS e FAST)', t: 5, c: 'Beira-leito', d: 'coração, pulmões, veia cava e líquido livre' },
+    { id: 'pl', k: 'dengue laco', n: 'Prova do laço', t: 6, c: 'Beira-leito' },
+    { id: 'hemo', k: 'hemograma sangue', n: 'Hemograma', t: 40, c: 'Laboratório' },
+    { id: 'bioq', k: 'funcao renal creatinina potassio sodio eletrolitos', n: 'Ureia, creatinina e eletrólitos', t: 40, c: 'Laboratório' },
+    { id: 'trop', k: 'troponina enzimas cardiacas', n: 'Troponina', t: 50, c: 'Laboratório' },
+    { id: 'gaso', k: 'gasometria', n: 'Gasometria arterial', t: 10, c: 'Laboratório' },
+    { id: 'lactato', k: 'lactato', n: 'Lactato', t: 15, c: 'Laboratório' },
+    { id: 'eas', k: 'urina tipo 1 eas sumario', n: 'Urina tipo 1 (EAS)', t: 35, c: 'Laboratório' },
+    { id: 'bhcg', k: 'gravidez beta hcg', n: 'Beta-hCG', t: 30, c: 'Laboratório' },
+    { id: 'hemoc', k: 'cultura', n: 'Hemoculturas (2 pares)', t: 5, c: 'Laboratório' },
+    { id: 'lipase', k: 'amilase pancreas', n: 'Amilase e lipase', t: 40, c: 'Laboratório' },
+    { id: 'hepat', k: 'tgo tgp bilirrubina figado hepatograma', n: 'Função hepática (TGO, TGP, bilirrubinas)', t: 40, c: 'Laboratório' },
+    { id: 'coag', k: 'tap inr ttpa coagulacao', n: 'Coagulograma (TAP/INR e TTPa)', t: 40, c: 'Laboratório' },
+    { id: 'ddimero', k: 'd-dimero dimero', n: 'D-dímero', t: 40, c: 'Laboratório' },
+    { id: 'rx', k: 'raio x radiografia torax', n: 'Raio-X de tórax', t: 25, c: 'Imagem' },
+    { id: 'rx_ext', k: 'raio x radiografia osso fratura punho tornozelo', n: 'Raio-X de membro (ossos e articulações)', t: 20, c: 'Imagem' },
+    { id: 'rx_abd', k: 'raio x radiografia abdome agudo', n: 'Raio-X de abdome (rotina de abdome agudo)', t: 25, c: 'Imagem' },
+    { id: 'usg_abd', k: 'ultrassom usg ultrassonografia eco abdome', n: 'Ultrassom de abdome total', t: 40, c: 'Imagem' },
+    { id: 'usg_pelv', k: 'ultrassom usg transvaginal pelve obstetrico', n: 'Ultrassom pélvico e transvaginal', t: 35, c: 'Imagem' },
+    { id: 'doppler', k: 'ultrassom usg doppler venoso trombose', n: 'Doppler venoso de membros inferiores', t: 40, c: 'Imagem' },
+    { id: 'tc_cranio', k: 'tomografia tc cabeca cerebro', n: 'Tomografia de crânio', t: 50, c: 'Imagem', d: 'no hospital de referência' },
+    { id: 'tc_abd', k: 'tomografia tc abdome', n: 'Tomografia de abdome', t: 55, c: 'Imagem', d: 'no hospital de referência' }
   ];
 
   const NORMAL_EX = {
@@ -46,7 +58,18 @@ window.UPA_DADOS = (() => {
     pl: 'Prova do laço negativa.',
     bhcg: 'Beta-hCG negativo.',
     hemoc: 'Coletadas. Resultado em 48–72 h.',
-    tc: 'Não disponível na UPA. Quando indicada, é feita no hospital de referência, via regulação.'
+    pocus: 'Coração com contratilidade preservada, sem derrame pericárdico. Deslizamento pleural presente e linhas A bilaterais. Veia cava inferior com variação respiratória normal. FAST negativo (sem líquido livre).',
+    lipase: 'Amilase 64 U/L · Lipase 40 U/L (normais).',
+    hepat: 'TGO 24 U/L · TGP 22 U/L · Bilirrubina total 0,6 mg/dL · FA 82 U/L · GGT 30 U/L',
+    coag: 'TAP 100% · INR 1,0 · TTPa 30 s (relação 1,0)',
+    ddimero: 'D-dímero 280 ng/mL (VR < 500). Negativo.',
+    rx_ext: 'Sem fraturas ou luxações. Partes moles sem corpo estranho radiopaco.',
+    rx_abd: 'Distribuição habitual de gases, sem níveis hidroaéreos, sem pneumoperitônio.',
+    usg_abd: 'Fígado, vias biliares, vesícula, pâncreas, baço e rins sem alterações. Sem líquido livre.',
+    usg_pelv: p => (p.sexo === 'F' ? 'Útero e ovários de aspecto normal. Sem massas anexiais e sem líquido livre.' : 'Bexiga e próstata sem alterações. Sem líquido livre na pelve.'),
+    doppler: 'Veias do sistema profundo pérvias e compressíveis, com fluxo normal. Sem trombos.',
+    tc_cranio: 'Sem sangramentos, sem efeito de massa e sem sinais de isquemia aguda.',
+    tc_abd: 'Sem alterações agudas.'
   };
 
   const SISTEMAS = [
@@ -71,43 +94,62 @@ window.UPA_DADOS = (() => {
   };
 
   const MEDS = [
-    { id: 'mov', n: 'Monitorização + acesso venoso', d: 'monitor multiparamétrico, acesso venoso calibroso', c: 'Suporte' },
-    { id: 'o2', n: 'Oxigênio suplementar', d: 'cateter nasal ou máscara', c: 'Suporte' },
-    { id: 'vni', n: 'Ventilação não invasiva', d: 'CPAP ou BiPAP', c: 'Suporte' },
-    { id: 'sf', n: 'Soro fisiológico 0,9% EV', d: 'expansão volêmica ou hidratação venosa', c: 'Suporte' },
-    { id: 'sro', n: 'Soro de reidratação oral', d: 'terapia de reidratação oral', c: 'Suporte' },
-    { id: 'jejum', n: 'Dieta zero', d: 'jejum para possível cirurgia', c: 'Suporte' },
-    { id: 'dipirona', n: 'Dipirona 1 g EV', d: 'analgésico e antitérmico', c: 'Analgesia e sintomáticos' },
-    { id: 'paracetamol', n: 'Paracetamol 750 mg VO', d: 'analgésico e antitérmico', c: 'Analgesia e sintomáticos' },
-    { id: 'cetoprofeno', n: 'Cetoprofeno 100 mg EV', d: 'anti-inflamatório não esteroidal', c: 'Analgesia e sintomáticos' },
-    { id: 'morfina', n: 'Morfina 2–4 mg EV', d: 'opioide, titular conforme dor', c: 'Analgesia e sintomáticos' },
-    { id: 'escopolamina', n: 'Escopolamina 20 mg EV', d: 'antiespasmódico', c: 'Analgesia e sintomáticos' },
-    { id: 'ondansetrona', n: 'Ondansetrona 8 mg EV', d: 'antiemético', c: 'Analgesia e sintomáticos' },
-    { id: 'aas', n: 'AAS 300 mg mastigado', d: 'antiagregante plaquetário', c: 'Cardiovascular' },
-    { id: 'clopidogrel', n: 'Clopidogrel 300 mg VO', d: 'antiagregante, dose de ataque', c: 'Cardiovascular' },
-    { id: 'enoxaparina', n: 'Enoxaparina 1 mg/kg SC', d: 'anticoagulante', c: 'Cardiovascular' },
-    { id: 'nitrato', n: 'Dinitrato de isossorbida 5 mg SL', d: 'nitrato, vasodilatador', c: 'Cardiovascular' },
-    { id: 'furosemida', n: 'Furosemida 40 mg EV', d: 'diurético de alça', c: 'Cardiovascular' },
-    { id: 'antihip', n: 'Captopril 25 mg VO', d: 'anti-hipertensivo oral', c: 'Cardiovascular' },
-    { id: 'nifedipino', n: 'Nifedipino 10 mg sublingual', d: 'bloqueador de canal de cálcio', c: 'Cardiovascular' },
-    { id: 'noradrenalina', n: 'Noradrenalina em bomba de infusão', d: 'vasopressor', c: 'Cardiovascular' },
-    { id: 'salbutamol', n: 'Salbutamol inalatório', d: 'β2-agonista: spray com espaçador ou nebulização', c: 'Respiratório e alergia' },
-    { id: 'ipratropio', n: 'Brometo de ipratrópio inalatório', d: 'anticolinérgico', c: 'Respiratório e alergia' },
-    { id: 'corticoide', n: 'Corticoide sistêmico', d: 'hidrocortisona EV ou prednisona VO', c: 'Respiratório e alergia' },
-    { id: 'magnesio', n: 'Sulfato de magnésio 2 g EV', d: 'broncodilatador adjuvante', c: 'Respiratório e alergia' },
-    { id: 'adrenalina', n: 'Adrenalina 0,5 mg IM', d: 'no vasto lateral da coxa', c: 'Respiratório e alergia' },
-    { id: 'antihist', n: 'Prometazina 50 mg IM', d: 'anti-histamínico H1', c: 'Respiratório e alergia' },
-    { id: 'ceftriaxona', n: 'Ceftriaxona 1–2 g EV', d: 'cefalosporina de 3ª geração', c: 'Anti-infecciosos' },
-    { id: 'amoxicilina', n: 'Amoxicilina 500 mg 8/8 h VO', d: 'receita para 7 dias', c: 'Anti-infecciosos' },
-    { id: 'ciprofloxacino', n: 'Ciprofloxacino 500 mg 12/12 h VO', d: 'receita para 7 dias', c: 'Anti-infecciosos' },
-    { id: 'dt', n: 'Vacina dT', d: 'profilaxia antitetânica', c: 'Anti-infecciosos' },
-    { id: 'insulina', n: 'Insulina regular EV', d: '0,1 U/kg/h em bomba de infusão', c: 'Metabólico' },
-    { id: 'glicose', n: 'Glicose 50% 40–60 mL EV', d: 'em bolus', c: 'Metabólico' },
-    { id: 'potassio', n: 'Cloreto de potássio EV', d: 'reposição de potássio', c: 'Metabólico' },
-    { id: 'bicarbonato', n: 'Bicarbonato de sódio 8,4% EV', d: 'alcalinizante', c: 'Metabólico' },
-    { id: 'diazepam', n: 'Diazepam 10 mg EV', d: 'benzodiazepínico', c: 'Neurológico' },
-    { id: 'fenitoina', n: 'Fenitoína 20 mg/kg EV', d: 'anticonvulsivante, dose de ataque', c: 'Neurológico' },
-    { id: 'sutura', n: 'Limpeza e sutura', d: 'SF, lidocaína 2% e fio de náilon', c: 'Procedimentos' }
+    { id: 'mov', k: 'monitor acesso venoso veia', t: 2, n: 'Monitorização + acesso venoso', d: 'monitor multiparamétrico, acesso venoso calibroso', c: 'Suporte' },
+    { id: 'o2', k: 'oxigenio cateter mascara', t: 1, n: 'Oxigênio suplementar', d: 'cateter nasal ou máscara', c: 'Suporte' },
+    { id: 'vni', k: 'cpap bipap ventilacao', n: 'Ventilação não invasiva', d: 'CPAP ou BiPAP', c: 'Suporte' },
+    { id: 'sf', k: 'soro fisiologico volume hidratacao cristaloide', n: 'Soro fisiológico 0,9% EV', d: 'expansão volêmica ou hidratação venosa', c: 'Suporte' },
+    { id: 'sro', k: 'sro soro oral reidratacao', n: 'Soro de reidratação oral', d: 'terapia de reidratação oral', c: 'Suporte' },
+    { id: 'jejum', k: 'dieta zero npo', t: 0.5, n: 'Dieta zero', d: 'jejum para possível cirurgia', c: 'Suporte' },
+    { id: 'tranexamico', k: 'transamin acido tranexamico', n: 'Ácido tranexâmico 1 g EV', d: 'antifibrinolítico, em até 3 h do trauma', c: 'Suporte' },
+    { id: 'dipirona', k: 'novalgina metamizol', n: 'Dipirona 1 g EV', d: 'analgésico e antitérmico', c: 'Analgesia e sintomáticos' },
+    { id: 'paracetamol', k: 'tylenol acetaminofeno', n: 'Paracetamol 750 mg VO', d: 'analgésico e antitérmico', c: 'Analgesia e sintomáticos' },
+    { id: 'cetoprofeno', k: 'profenid aine anti-inflamatorio', n: 'Cetoprofeno 100 mg EV', d: 'anti-inflamatório não esteroidal', c: 'Analgesia e sintomáticos' },
+    { id: 'morfina', k: 'dimorf opioide', n: 'Morfina 2–4 mg EV', d: 'opioide, titular conforme dor', c: 'Analgesia e sintomáticos' },
+    { id: 'escopolamina', k: 'buscopan hioscina', n: 'Escopolamina 20 mg EV', d: 'antiespasmódico', c: 'Analgesia e sintomáticos' },
+    { id: 'ondansetrona', k: 'zofran vonau enjoo vomito', n: 'Ondansetrona 8 mg EV', d: 'antiemético', c: 'Analgesia e sintomáticos' },
+    { id: 'omeprazol', k: 'losec ibp protetor gastrico', n: 'Omeprazol 80 mg EV', d: 'inibidor de bomba de prótons', c: 'Analgesia e sintomáticos' },
+    { id: 'lidocaina', k: 'xylocaina anestesico anestesia bloqueio', n: 'Lidocaína 2% sem vasoconstritor', d: 'infiltração ou bloqueio anestésico local', c: 'Analgesia e sintomáticos' },
+    { id: 'aas', k: 'aspirina acido acetilsalicilico', n: 'AAS 300 mg mastigado', d: 'antiagregante plaquetário', c: 'Cardiovascular' },
+    { id: 'clopidogrel', k: 'plavix', n: 'Clopidogrel 300 mg VO', d: 'antiagregante, dose de ataque', c: 'Cardiovascular' },
+    { id: 'enoxaparina', k: 'clexane heparina anticoagulante', n: 'Enoxaparina 1 mg/kg SC', d: 'anticoagulante', c: 'Cardiovascular' },
+    { id: 'nitrato', k: 'isordil isossorbida', n: 'Dinitrato de isossorbida 5 mg SL', d: 'nitrato, vasodilatador', c: 'Cardiovascular' },
+    { id: 'furosemida', k: 'lasix diuretico', n: 'Furosemida 40 mg EV', d: 'diurético de alça', c: 'Cardiovascular' },
+    { id: 'antihip', k: 'captopril capoten', n: 'Captopril 25 mg VO', d: 'anti-hipertensivo oral', c: 'Cardiovascular' },
+    { id: 'nifedipino', k: 'adalat', n: 'Nifedipino 10 mg sublingual', d: 'bloqueador de canal de cálcio', c: 'Cardiovascular' },
+    { id: 'noradrenalina', k: 'nora vasopressor droga vasoativa', n: 'Noradrenalina em bomba de infusão', d: 'vasopressor', c: 'Cardiovascular' },
+    { id: 'hidralazina', k: 'apresolina', n: 'Hidralazina 5 mg EV', d: 'vasodilatador, crise hipertensiva na gestação', c: 'Cardiovascular' },
+    { id: 'adenosina', k: 'adenocard', n: 'Adenosina 6 mg EV em bolus rápido', d: 'antiarrítmico, seguida de flush de soro', c: 'Cardiovascular' },
+    { id: 'atropina', k: 'atropina', n: 'Atropina 1 mg EV', d: 'anticolinérgico; repetir conforme a resposta', c: 'Cardiovascular' },
+    { id: 'salbutamol', k: 'aerolin berotec bombinha nebulizacao', n: 'Salbutamol inalatório', d: 'β2-agonista: spray com espaçador ou nebulização', c: 'Respiratório e alergia' },
+    { id: 'ipratropio', k: 'atrovent', n: 'Brometo de ipratrópio inalatório', d: 'anticolinérgico', c: 'Respiratório e alergia' },
+    { id: 'corticoide', k: 'hidrocortisona prednisona metilprednisolona solu-cortef', n: 'Corticoide sistêmico', d: 'hidrocortisona EV ou prednisona VO', c: 'Respiratório e alergia' },
+    { id: 'magnesio', k: 'sulfato de magnesio mgso4', n: 'Sulfato de magnésio EV', d: 'asma grave: 2 g; pré-eclâmpsia: ataque de 4–6 g', c: 'Respiratório e alergia' },
+    { id: 'adrenalina', k: 'epinefrina', n: 'Adrenalina 0,5 mg IM', d: 'no vasto lateral da coxa', c: 'Respiratório e alergia' },
+    { id: 'antihist', k: 'fenergan prometazina', n: 'Prometazina 50 mg IM', d: 'anti-histamínico H1', c: 'Respiratório e alergia' },
+    { id: 'loratadina', k: 'claritin anti-histaminico alergia', n: 'Loratadina 10 mg VO', d: 'anti-histamínico não sedante, receita para 7 dias', c: 'Respiratório e alergia' },
+    { id: 'ceftriaxona', k: 'rocefin', n: 'Ceftriaxona 1–2 g EV', d: 'cefalosporina de 3ª geração', c: 'Anti-infecciosos' },
+    { id: 'amoxicilina', k: 'amoxil', n: 'Amoxicilina 500 mg 8/8 h VO', d: 'receita para 7 dias', c: 'Anti-infecciosos' },
+    { id: 'ciprofloxacino', k: 'cipro quinolona', n: 'Ciprofloxacino 500 mg 12/12 h VO', d: 'receita para 7 dias', c: 'Anti-infecciosos' },
+    { id: 'amoxclav', k: 'clavulin clavulanato', n: 'Amoxicilina + clavulanato 875/125 mg 12/12 h VO', d: 'receita para 5 a 7 dias', c: 'Anti-infecciosos' },
+    { id: 'cefalexina', k: 'keflex', n: 'Cefalexina 500 mg 6/6 h VO', d: 'receita para 7 dias', c: 'Anti-infecciosos' },
+    { id: 'benzetacil', k: 'penicilina benzatina', n: 'Penicilina G benzatina 1.200.000 UI IM', d: 'dose única', c: 'Anti-infecciosos' },
+    { id: 'fosfomicina', k: 'monuril', n: 'Fosfomicina 3 g VO', d: 'dose única', c: 'Anti-infecciosos' },
+    { id: 'nitrofurantoina', k: 'macrodantina', n: 'Nitrofurantoína 100 mg 6/6 h VO', d: 'receita para 5 dias', c: 'Anti-infecciosos' },
+    { id: 'metronidazol', k: 'flagyl', n: 'Metronidazol 500 mg EV', d: 'cobertura de anaeróbios', c: 'Anti-infecciosos' },
+    { id: 'dt', k: 'antitetanica tetano vacina', n: 'Vacina dT', d: 'profilaxia antitetânica', c: 'Anti-infecciosos' },
+    { id: 'insulina', k: 'insulina regular', n: 'Insulina regular EV', d: 'CAD: 0,1 U/kg/h em bomba; hipercalemia: 10 U com glicose', c: 'Metabólico' },
+    { id: 'glicose', k: 'glicose hipertonica g50 dextrose', n: 'Glicose 50% 40–60 mL EV', d: 'em bolus', c: 'Metabólico' },
+    { id: 'potassio', k: 'kcl potassio', n: 'Cloreto de potássio EV', d: 'reposição de potássio', c: 'Metabólico' },
+    { id: 'bicarbonato', k: 'bic', n: 'Bicarbonato de sódio 8,4% EV', d: 'alcalinizante', c: 'Metabólico' },
+    { id: 'calcio', k: 'gluconato de calcio', n: 'Gluconato de cálcio 10% 10 mL EV', d: 'estabiliza a membrana do miocárdio', c: 'Metabólico' },
+    { id: 'diazepam', k: 'valium benzodiazepinico', n: 'Diazepam 10 mg EV', d: 'benzodiazepínico', c: 'Neurológico' },
+    { id: 'fenitoina', k: 'hidantal', n: 'Fenitoína 20 mg/kg EV', d: 'anticonvulsivante, dose de ataque', c: 'Neurológico' },
+    { id: 'sutura', k: 'ponto', t: 8, n: 'Limpeza e sutura', d: 'SF, lidocaína 2% e fio de náilon', c: 'Procedimentos' },
+    { id: 'tala', k: 'gesso imobilizacao ortese', t: 6, n: 'Imobilização com tala gessada', d: 'tala ou órtese, com elevação do membro', c: 'Procedimentos' },
+    { id: 'sng', k: 'sonda nasogastrica', t: 5, n: 'Sonda nasogástrica aberta', d: 'descompressão gástrica', c: 'Procedimentos' },
+    { id: 'drenagem', k: 'dreno toracico', t: 10, n: 'Drenagem torácica em selo d’água', d: 'dreno no 5º espaço intercostal, linha axilar média', c: 'Procedimentos' },
+    { id: 'vagal', k: 'valsalva', t: 1, n: 'Manobra vagal modificada', d: 'Valsalva com elevação das pernas', c: 'Procedimentos' },
+    { id: 'marcapasso', k: 'marca-passo transcutaneo mp', t: 4, n: 'Marca-passo transcutâneo', d: 'pás no tórax, com analgesia e sedação', c: 'Procedimentos' }
   ];
 
   const NOMES = {
@@ -257,7 +299,8 @@ window.UPA_DADOS = (() => {
       ex: {
         rx: 'Consolidação em lobo inferior direito com broncograma aéreo. Sem derrame pleural.',
         hemo: 'Hb 14,2 g/dL · Leucócitos 15.600/mm³ com 8% de bastões · Plaquetas 268.000/mm³',
-        bioq: 'Ureia 32 mg/dL · Creatinina 0,9 mg/dL · Na 138 mEq/L · K 4,0 mEq/L'
+        bioq: 'Ureia 32 mg/dL · Creatinina 0,9 mg/dL · Na 138 mEq/L · K 4,0 mEq/L',
+        pocus: 'Consolidação subpleural com broncograma aéreo dinâmico na base direita. Sem derrame pleural. Coração sem alterações.'
       },
       dx: 'Pneumonia adquirida na comunidade (CURB-65 = 0)',
       ddx: ['Bronquite aguda', 'Tuberculose pulmonar', 'Tromboembolismo pulmonar', 'Insuficiência cardíaca descompensada', 'Derrame pleural neoplásico'],
@@ -266,7 +309,7 @@ window.UPA_DADOS = (() => {
         corticoide: [-4, 'corticoide não traz benefício na pneumonia leve.'],
         ciprofloxacino: [-5, 'ciprofloxacino tem cobertura ruim para pneumococo.']
       },
-      essEx: ['rx'], uteis: ['hemo', 'bioq'],
+      essEx: ['rx'], uteis: ['hemo', 'bioq', 'pocus'],
       destino: { alta: 20, obs: 8, transf: -5 },
       perola: 'CURB-65 (Confusão, Ureia > 50 mg/dL, FR ≥ 30, PAS < 90 ou PAD ≤ 60, idade ≥ 65): 0–1 permite tratamento ambulatorial; 2, considerar internação; 3 ou mais, internar. Adulto hígido: amoxicilina ou macrolídeo por 5 a 7 dias, com reavaliação em 48–72 h. O raio-X confirma o diagnóstico.'
     },
@@ -284,7 +327,8 @@ window.UPA_DADOS = (() => {
         eas: 'Leucócitos > 100/campo · Nitrito positivo · Bactérias +++ · Hemácias 10/campo',
         hemo: 'Hb 12,9 g/dL · Leucócitos 16.200/mm³ com 6% de bastões · Plaquetas 230.000/mm³',
         bioq: 'Ureia 30 mg/dL · Creatinina 0,8 mg/dL · Na 138 · K 3,9',
-        lactato: 'Lactato 1,4 mmol/L.'
+        lactato: 'Lactato 1,4 mmol/L.',
+        usg_abd: 'Rins de dimensões normais, sem hidronefrose e sem cálculos. Bexiga sem alterações.'
       },
       dx: 'Pielonefrite aguda não complicada',
       ddx: ['Cistite aguda', 'Cólica nefrética', 'Doença inflamatória pélvica', 'Apendicite aguda', 'Gravidez ectópica'],
@@ -292,7 +336,7 @@ window.UPA_DADOS = (() => {
       ruim: {
         amoxicilina: [-6, 'amoxicilina tem alta resistência entre os uropatógenos e não serve para pielonefrite empírica.']
       },
-      essEx: ['eas'], uteis: ['hemo', 'bhcg', 'bioq', 'lactato', 'hemoc'],
+      essEx: ['eas'], uteis: ['hemo', 'bhcg', 'bioq', 'lactato', 'hemoc', 'usg_abd'],
       destino: { alta: 20, obs: 14, transf: 0 },
       perola: 'Pielonefrite sem sepse, sem obstrução e tolerando a via oral pode ser tratada em casa: dose inicial de ceftriaxona EV e depois antibiótico oral (por exemplo, ciprofloxacino por 7 dias, conforme o perfil local), com urocultura antes do antibiótico e retorno em 48–72 h. Em mulher em idade fértil, descarte gestação.'
     },
@@ -335,7 +379,9 @@ window.UPA_DADOS = (() => {
       },
       ex: {
         hemo: 'Hb 14,6 g/dL · Leucócitos 14.800/mm³ com 7% de bastões · Plaquetas 250.000/mm³',
-        eas: 'Leucócitos 6/campo · Nitrito negativo · Sem hematúria.'
+        eas: 'Leucócitos 6/campo · Nitrito negativo · Sem hematúria.',
+        usg_abd: 'Apêndice cecal não compressível, com 10 mm de diâmetro, parede espessada e densificação da gordura adjacente. Sem líquido livre.',
+        tc_abd: 'Apêndice espessado (11 mm), com densificação da gordura periapendicular e apendicolito. Sem abscesso e sem pneumoperitônio.'
       },
       dx: 'Apendicite aguda',
       ddx: ['Gastroenterite aguda', 'Cólica nefrética direita', 'Adenite mesentérica', 'Diverticulite', 'Doença de Crohn'],
@@ -343,7 +389,7 @@ window.UPA_DADOS = (() => {
       ruim: {
         amoxicilina: [-6, 'antibiótico oral com alta atrasa o tratamento cirúrgico.']
       },
-      essEx: [], uteis: ['hemo', 'eas', 'bioq'],
+      essEx: [], uteis: ['hemo', 'eas', 'bioq', 'usg_abd', 'tc_abd'],
       destino: { transf: 20, obs: 0, alta: -30 },
       perola: 'Escore de Alvarado: migração da dor, anorexia, náuseas ou vômitos, dor em FID, descompressão dolorosa, febre, leucocitose e desvio à esquerda. Analgesia adequada, inclusive com opioide, não mascara o diagnóstico. Conduta: dieta zero, hidratação, analgesia e avaliação do cirurgião, que na UPA é feita via regulação.'
     },
@@ -383,7 +429,9 @@ window.UPA_DADOS = (() => {
       },
       ex: {
         eas: 'Hemácias 45/campo · Leucócitos 4/campo · Nitrito negativo · Sem bactérias.',
-        bioq: 'Ureia 30 mg/dL · Creatinina 1,0 mg/dL · Na 140 · K 4,2'
+        bioq: 'Ureia 30 mg/dL · Creatinina 1,0 mg/dL · Na 140 · K 4,2',
+        usg_abd: 'Hidronefrose leve à esquerda. Cálculo de 6 mm na junção ureterovesical esquerda, com sombra acústica posterior. Rim direito normal.',
+        tc_abd: 'TC sem contraste: cálculo de 6 mm no ureter distal esquerdo, com hidronefrose leve a montante.'
       },
       dx: 'Cólica nefrética (urolitíase)',
       ddx: ['Pielonefrite aguda', 'Aneurisma de aorta abdominal', 'Apendicite aguda', 'Lombalgia mecânica', 'Torção testicular'],
@@ -391,7 +439,7 @@ window.UPA_DADOS = (() => {
       ruim: {
         ceftriaxona: [-6, 'sem febre ou sinais de infecção urinária, antibiótico não está indicado.']
       },
-      essEx: ['eas'], uteis: ['bioq', 'hemo'],
+      essEx: ['eas'], uteis: ['bioq', 'hemo', 'usg_abd', 'tc_abd'],
       destino: { alta: 20, obs: 12, transf: -5 },
       perola: 'AINE é a analgesia de primeira linha na cólica renal (com função renal normal), podendo associar dipirona; opioide fica para dor refratária. Cálculos distais de 5 a 10 mm podem receber terapia expulsiva com tansulosina. Encaminhe com urgência se houver febre (rim obstruído e infectado), rim único ou anúria, insuficiência renal ou dor refratária.'
     },
@@ -412,7 +460,9 @@ window.UPA_DADOS = (() => {
         hemo: 'Hb 15,8 g/dL · Ht 49% (Ht prévio: 38%) · Leucócitos 2.900/mm³ · Plaquetas 38.000/mm³',
         pl: 'Prova do laço positiva (28 petéquias em 2,5 cm²).',
         rx: 'Pequeno derrame pleural à direita.',
-        bioq: 'Ureia 40 mg/dL · Creatinina 0,9 mg/dL · Na 136 · K 3,6'
+        bioq: 'Ureia 40 mg/dL · Creatinina 0,9 mg/dL · Na 136 · K 3,6',
+        usg_abd: 'Espessamento difuso da parede da vesícula biliar, pequena quantidade de líquido livre na pelve e derrame pleural à direita.',
+        pocus: 'Veia cava inferior fina, com colapso inspiratório maior que 50%. Pequeno derrame pleural à direita e líquido livre na pelve.'
       },
       dx: 'Dengue com sinais de alarme (grupo C)',
       ddx: ['Dengue sem sinais de alarme (grupo B)', 'Chikungunya', 'Leptospirose', 'Apendicite aguda', 'Gastroenterite aguda'],
@@ -423,7 +473,7 @@ window.UPA_DADOS = (() => {
         enoxaparina: [-15, 'anticoagulante com plaquetopenia e risco de sangramento.'],
         corticoide: [-5, 'corticoide não traz benefício na dengue.']
       },
-      essEx: ['hemo'], uteis: ['rx', 'bioq', 'pl', 'bhcg'],
+      essEx: ['hemo'], uteis: ['rx', 'bioq', 'pl', 'bhcg', 'usg_abd', 'pocus'],
       destino: { transf: 20, obs: 12, alta: -25 },
       pos: { sv: { pa: '108x72', fc: 96 }, ef: { geral: 'Após hidratação: mais disposta, diurese presente, vômitos cessaram.' } },
       perola: 'Os sinais de alarme costumam surgir quando a febre cede: dor abdominal intensa e contínua, vômitos persistentes, acúmulo de líquidos, hipotensão postural, hepatomegalia > 2 cm, sangramento de mucosa, letargia e hematócrito subindo. Grupo C: hidratação venosa imediata (SF 10 mL/kg na 1ª hora), reavaliação clínica e do hematócrito, e internação. Nunca AAS ou AINE.'
@@ -553,7 +603,8 @@ window.UPA_DADOS = (() => {
         ecg: 'Ritmo sinusal, FC 100 bpm. Supradesnivelamento do segmento ST de 3–4 mm em V1–V4, com infradesnivelamento recíproco em DII, DIII e aVF.',
         trop: 'Troponina I ultrassensível: 2.840 ng/L (VR < 34).',
         rx: 'Área cardíaca normal, sem congestão, mediastino de aspecto habitual.',
-        bioq: 'Ureia 40 mg/dL · Creatinina 1,0 mg/dL · Na 139 · K 4,4'
+        bioq: 'Ureia 40 mg/dL · Creatinina 1,0 mg/dL · Na 139 · K 4,4',
+        pocus: 'Hipocinesia das paredes anterior e septal do VE, sem derrame pericárdico. Linhas A bilaterais.'
       },
       dx: 'IAM com supradesnivelamento do ST (parede anterior)',
       ddx: ['IAM sem supra ou angina instável', 'Dissecção aguda de aorta', 'Tromboembolismo pulmonar', 'Pericardite aguda', 'Espasmo esofágico'],
@@ -563,7 +614,7 @@ window.UPA_DADOS = (() => {
         nifedipino: [-12, 'nifedipino de ação rápida aumenta a mortalidade na síndrome coronariana.'],
         o2: [-2, 'O₂ de rotina com SpO₂ ≥ 90% não traz benefício no infarto.']
       },
-      essEx: ['ecg'], uteis: ['trop', 'rx', 'hemo', 'bioq', 'hgt'],
+      essEx: ['ecg'], uteis: ['trop', 'rx', 'hemo', 'bioq', 'hgt', 'pocus', 'coag'],
       destino: { transf: 20, obs: -15, alta: -40 },
       pos: { sv: { fc: 92, pa: '138x86' }, ef: { geral: 'Após medicações: dor menor (4/10), ainda sudoreico.' } },
       perola: 'Dor torácica pede ECG em até 10 min. IAM com supra de ST precisa de reperfusão o quanto antes: angioplastia primária (porta-balão ≤ 90 min, ou ≤ 120 min contando a transferência) ou fibrinólise (porta-agulha ≤ 30 min) quando a hemodinâmica não estiver disponível a tempo. Na UPA, acione a regulação já. Dupla antiagregação (AAS + clopidogrel) e anticoagulação. O₂ só se SpO₂ < 90%. Não espere a troponina.'
@@ -581,7 +632,9 @@ window.UPA_DADOS = (() => {
         cv: 'Ritmo irregularmente irregular, sem sopros.'
       },
       ex: {
-        ecg: 'Fibrilação atrial com resposta ventricular de cerca de 95 bpm. Sem supra de ST.'
+        ecg: 'Fibrilação atrial com resposta ventricular de cerca de 95 bpm. Sem supra de ST.',
+        tc_cranio: 'Sem sangramento intracraniano. Artéria cerebral média esquerda hiperdensa, sem área extensa de isquemia estabelecida (ASPECTS 9).',
+        coag: 'TAP 94% · INR 1,1 · TTPa 31 s (sem efeito da varfarina suspensa).'
       },
       dx: 'AVC agudo dentro da janela para trombólise',
       ddx: ['Hipoglicemia', 'Paralisia de Bell', 'Crise convulsiva com paralisia de Todd', 'Enxaqueca com aura', 'Encefalopatia hipertensiva'],
@@ -594,7 +647,7 @@ window.UPA_DADOS = (() => {
         glicose: [-8, 'com glicemia normal, glicose hipertônica piora o prognóstico do AVC.'],
         diazepam: [-6, 'sedação atrapalha a avaliação neurológica.']
       },
-      essEx: ['hgt'], uteis: ['ecg', 'hemo', 'bioq', 'tc'],
+      essEx: ['hgt'], uteis: ['ecg', 'hemo', 'bioq', 'tc_cranio', 'coag'],
       destino: { transf: 20, obs: -20, alta: -40 },
       perola: 'Déficit neurológico súbito é AVC até prova em contrário, e o horário em que foi visto bem pela última vez define o tratamento. Cheque a glicemia capilar (hipoglicemia imita AVC). Trombólise EV até 4,5 h; trombectomia em oclusão de grande vaso até 24 h em casos selecionados. Na UPA: ABC, glicemia, tratar PA só se > 220x120 (ou > 185x110 se candidato a trombólise), nada de antiagregante ou anticoagulante antes da TC e regulação imediata para um centro de AVC. Paralisia facial central poupa a testa; a de Bell, não.'
     },
@@ -617,7 +670,7 @@ window.UPA_DADOS = (() => {
       ruim: {
         morfina: [-8, 'opioide não tem papel na crise convulsiva e deprime a respiração.']
       },
-      essEx: ['hgt'], uteis: ['bioq', 'hemo', 'gaso', 'ecg'],
+      essEx: ['hgt'], uteis: ['bioq', 'hemo', 'gaso', 'ecg', 'tc_cranio'],
       destino: { transf: 20, obs: -5, alta: -30 },
       pos: { sv: { fc: 108, sat: 95 }, ef: { neuro: 'Após benzodiazepínico: crise cessou. Sonolento (pós-ictal), Glasgow 10, sem déficit focal evidente.' } },
       perola: 'Crise com mais de 5 min, ou crises sem recuperação entre elas, é estado de mal: trate já. ABC, O₂, decúbito lateral, glicemia capilar e benzodiazepínico (diazepam 10 mg EV ou midazolam 10 mg IM), que pode ser repetido uma vez. Se persistir, fenitoína 20 mg/kg EV ou outra droga de segunda linha. Refratário a duas drogas: intubação e UTI. Em etilistas, tiamina.'
@@ -640,7 +693,8 @@ window.UPA_DADOS = (() => {
         ecg: 'Taquicardia sinusal, sobrecarga ventricular esquerda. Sem supra de ST.',
         trop: 'Troponina 40 ng/L (VR < 34), estável na segunda dosagem.',
         gaso: 'pH 7,30 · pCO₂ 46 mmHg · pO₂ 52 mmHg · HCO₃ 22 mEq/L',
-        bioq: 'Ureia 62 mg/dL · Creatinina 1,3 mg/dL · Na 134 · K 4,6'
+        bioq: 'Ureia 62 mg/dL · Creatinina 1,3 mg/dL · Na 134 · K 4,6',
+        pocus: 'Linhas B difusas e bilaterais. VE dilatado, com contratilidade globalmente reduzida. Veia cava inferior pletórica, sem variação respiratória.'
       },
       dx: 'Edema agudo de pulmão hipertensivo (IC descompensada)',
       ddx: ['Pneumonia grave', 'Crise de asma', 'DPOC exacerbado', 'Tromboembolismo pulmonar', 'Síndrome do desconforto respiratório agudo'],
@@ -650,7 +704,7 @@ window.UPA_DADOS = (() => {
         nifedipino: [-10, 'nifedipino sublingual causa queda imprevisível da PA.'],
         morfina: [-4, 'morfina no edema agudo de pulmão se associa a pior desfecho; evite de rotina.']
       },
-      essEx: ['ecg'], uteis: ['rx', 'trop', 'gaso', 'bioq', 'hemo'],
+      essEx: ['ecg'], uteis: ['rx', 'trop', 'gaso', 'bioq', 'hemo', 'pocus'],
       destino: { transf: 20, obs: 0, alta: -35 },
       pos: { sv: { pa: '158x90', fc: 100, fr: 24, sat: 94 }, ef: { resp: 'Após tratamento: crepitações em bases, menos esforço respiratório.' } },
       perola: 'Edema agudo de pulmão hipertensivo: sente o paciente, dê O₂ e VNI (CPAP ou BiPAP reduzem intubação), vasodilatador em dose alta (nitrato SL ou EV, a principal droga quando a PA está alta) e diurético de alça EV. Nada de volume. ECG para procurar síndrome coronariana ou arritmia como gatilho. Interne.'
@@ -674,7 +728,8 @@ window.UPA_DADOS = (() => {
         rx: 'Consolidação em base esquerda.',
         bioq: 'Ureia 88 mg/dL · Creatinina 1,9 mg/dL · Na 146 · K 4,0',
         gaso: 'pH 7,29 · pCO₂ 30 mmHg · pO₂ 55 mmHg · HCO₃ 15 mEq/L',
-        hemoc: 'Coletadas antes do antibiótico. Resultado em 48–72 h.'
+        hemoc: 'Coletadas antes do antibiótico. Resultado em 48–72 h.',
+        pocus: 'VE hiperdinâmico. Veia cava inferior fina, com colapso maior que 50%. Consolidação com broncograma aéreo na base esquerda.'
       },
       dx: 'Choque séptico de foco pulmonar',
       ddx: ['Pneumonia sem disfunção orgânica', 'Insuficiência cardíaca descompensada', 'Novo AVC', 'Desidratação por baixa ingesta', 'Tromboembolismo pulmonar'],
@@ -684,7 +739,7 @@ window.UPA_DADOS = (() => {
         nifedipino: [-12, 'anti-hipertensivo em paciente chocado.']
       },
       antes: { ceftriaxona: { ex: 'hemoc', pronto: false, pts: -3, msg: 'colete hemoculturas antes do antibiótico, sem atrasá-lo.' } },
-      essEx: ['lactato', 'hemoc'], uteis: ['hemo', 'rx', 'bioq', 'gaso', 'eas', 'hgt'],
+      essEx: ['lactato', 'hemoc'], uteis: ['hemo', 'rx', 'bioq', 'gaso', 'eas', 'hgt', 'pocus', 'coag'],
       destino: { transf: 20, obs: -10, alta: -40 },
       pos: { sv: { pa: '102x60 (PAM 74)', fc: 104, sat: 94 }, ef: { cv: 'Após volume: enchimento capilar de 3 s, pulsos mais cheios.' } },
       perola: 'Pacote da 1ª hora: lactato, hemoculturas antes do antibiótico, antibiótico de amplo espectro em até 1 h, cristaloide 30 mL/kg se hipotensão ou lactato ≥ 4 mmol/L e noradrenalina se a PAM seguir < 65 mmHg apesar do volume. O qSOFA (FR ≥ 22, alteração mental, PAS ≤ 100) é alerta, não diagnóstico. Choque séptico vai para UTI.'
@@ -706,7 +761,8 @@ window.UPA_DADOS = (() => {
         ecg: 'Taquicardia sinusal. Supradesnivelamento do ST em DII, DIII e aVF (IAM inferior).',
         trop: 'Troponina I ultrassensível: 1.120 ng/L (VR < 34).',
         gaso: 'pH 7,18 · pCO₂ 48 mmHg · pO₂ 70 mmHg · HCO₃ 17 · lactato 6,2',
-        bioq: 'Ureia 36 · Creatinina 1,1 · Na 140 · K 4,1'
+        bioq: 'Ureia 36 · Creatinina 1,1 · Na 140 · K 4,1',
+        pocus: 'Após o RCE: acinesia da parede inferior do VE, sem derrame pericárdico, VD de tamanho normal, deslizamento pleural bilateral.'
       },
       dx: 'PCR em FV por provável IAM, pós-RCE',
       ddx: ['PCR por hipóxia', 'Tromboembolismo pulmonar maciço', 'Tamponamento cardíaco', 'Hipercalemia', 'Pneumotórax hipertensivo'],
@@ -715,9 +771,653 @@ window.UPA_DADOS = (() => {
         glicose: [-6, 'hiperglicemia piora o prognóstico neurológico pós-parada.'],
         nifedipino: [-12, 'anti-hipertensivo num paciente instável pós-parada.']
       },
-      essEx: ['ecg'], uteis: ['trop', 'gaso', 'bioq', 'hgt', 'hemo', 'rx'],
+      essEx: ['ecg'], uteis: ['trop', 'gaso', 'bioq', 'hgt', 'hemo', 'rx', 'pocus'],
       destino: { transf: 20, obs: -20, alta: -40 },
       perola: 'FV ou TV sem pulso: choque o mais rápido possível, RCP de alta qualidade (100 a 120 por minuto, 5 a 6 cm, retorno total do tórax, mínimas interrupções), adrenalina 1 mg a cada 3–5 min a partir do 2º choque e amiodarona 300 mg após o 3º (segunda dose de 150 mg). Depois do RCE: ECG de 12 derivações (supra leva à hemodinâmica), SpO₂ de 92 a 98%, PAS ≥ 90 ou PAM ≥ 65, controle de temperatura e UTI.'
+    },
+    // ---------------- NOVOS: AZUL / VERDE ----------------
+    {
+      id: 'odontalgia', via: 'porta', cor: 'azul', sexo: 'M', idade: [20, 45], facil: true,
+      fala: 'Doutor, esse dente tá me matando desde ontem. Dói mais de noite e quando bebo coisa gelada.',
+      hda: 'Dor latejante no primeiro molar inferior direito há 2 dias, pior à noite e com frio ou calor, persistindo depois do estímulo. Sem febre, sem inchaço no rosto, sem dificuldade para engolir ou abrir a boca. Sabe que tem cárie nesse dente há meses.',
+      ant: 'Hígido.', uso: 'Ibuprofeno em casa, com alívio parcial.', alergia: 'Nega.',
+      sv: { pa: '128x80', fc: 82, fr: 16, sat: 99, t: 36.6 },
+      ef: {
+        cp: 'Cárie extensa no primeiro molar inferior direito, dor à percussão vertical. Sem edema facial, sem flutuação, sem trismo. Assoalho da boca livre. Sem linfonodomegalia.'
+      },
+      ex: {},
+      dx: 'Pulpite aguda (dor de origem dentária), sem abscesso',
+      ddx: ['Abscesso dentário com celulite facial', 'Angina de Ludwig', 'Sinusite maxilar', 'Neuralgia do trigêmeo', 'Disfunção temporomandibular'],
+      req: [['dipirona', 'paracetamol', 'cetoprofeno']], bom: ['cetoprofeno', 'dipirona'],
+      ruim: {
+        amoxicilina: [-6, 'pulpite sem abscesso, febre ou celulite não melhora com antibiótico: o tratamento é odontológico.'],
+        amoxclav: [-6, 'antibiótico sem sinais de infecção disseminada não trata a dor de origem pulpar.'],
+        morfina: [-5, 'opioide não é necessário para dor dentária que cede com analgesia simples.']
+      },
+      essEx: [], uteis: [],
+      destino: { alta: 20, obs: -5, transf: -15 },
+      perola: 'A dor da pulpite vem da polpa inflamada e só se resolve com tratamento odontológico (pulpotomia, canal ou extração). Na UPA: analgesia (AINE, com ou sem dipirona) e encaminhamento ao dentista da UBS ou ao Centro de Especialidades Odontológicas. Antibiótico só se houver abscesso com celulite, febre, trismo ou disseminação. Edema no assoalho da boca com dificuldade para engolir sugere angina de Ludwig: emergência de via aérea.'
+    },
+    {
+      id: 'faringite', via: 'porta', cor: 'verde', sexo: 'F', idade: [18, 35], facil: true,
+      fala: 'Minha garganta tá doendo muito pra engolir e tô com febre desde ontem.',
+      hda: 'Dor de garganta intensa há 2 dias, febre de até 38,7 °C e dor para engolir. Sem tosse e sem coriza. Consegue engolir líquidos e a própria saliva. Voz normal.',
+      ant: 'Hígida.', uso: 'Paracetamol.', alergia: 'Nega alergia a penicilina.',
+      sv: { pa: '112x72', fc: 102, fr: 16, sat: 99, t: 38.6 },
+      ef: {
+        geral: 'Regular estado geral, febril, hidratada.',
+        cp: 'Amígdalas hiperemiadas e aumentadas, com exsudato branco bilateral e petéquias em palato. Linfonodos cervicais anteriores aumentados e dolorosos. Úvula centrada, sem abaulamento periamigdaliano. Sem rigidez de nuca.'
+      },
+      ex: {},
+      dx: 'Faringoamigdalite estreptocócica (Centor 4)',
+      ddx: ['Resfriado comum (IVAS viral)', 'Mononucleose infecciosa', 'Abscesso periamigdaliano', 'Difteria', 'Gonorreia faríngea'],
+      req: [['benzetacil', 'amoxicilina']], bom: ['dipirona', 'paracetamol'],
+      ruim: {
+        ceftriaxona: [-6, 'antibiótico de amplo espectro EV sem necessidade: penicilina resolve.'],
+        ciprofloxacino: [-6, 'quinolona não é indicada na faringite estreptocócica.'],
+        corticoide: [-3, 'corticoide não é rotina na faringite.']
+      },
+      essEx: [], uteis: [],
+      destino: { alta: 20, obs: -5, transf: -15 },
+      perola: 'Critérios de Centor: febre acima de 38 °C, ausência de tosse, linfonodo cervical anterior doloroso e exsudato amigdaliano (na versão de McIsaac, idade de 3 a 14 anos soma um ponto e acima de 45 subtrai). Pontuação alta sugere estreptococo: penicilina G benzatina IM em dose única ou amoxicilina por 10 dias, que aliviam os sintomas e previnem a febre reumática. Trismo, voz abafada e desvio da úvula sugerem abscesso periamigdaliano.'
+    },
+    {
+      id: 'cistite', via: 'porta', cor: 'verde', sexo: 'F', idade: [20, 45], facil: true,
+      fala: 'Tô com uma ardência horrível pra fazer xixi e vontade de ir ao banheiro toda hora.',
+      hda: 'Ardência para urinar, urgência e aumento da frequência urinária há 2 dias, com dor leve no "pé da barriga". Sem febre, sem dor nas costas e sem corrimento. Usa DIU de cobre e a menstruação está em dia. Teve um episódio igual há 1 ano.',
+      ant: 'Hígida.', uso: 'Nenhum.', alergia: 'Nega.',
+      sv: { pa: '118x74', fc: 80, fr: 16, sat: 99, t: 36.8 },
+      ef: {
+        abd: 'Dor leve à palpação do hipogástrio. Punho-percussão lombar (Giordano) negativa bilateralmente.'
+      },
+      ex: {
+        eas: 'Leucócitos 40/campo · Nitrito positivo · Bactérias ++ · Hemácias 8/campo'
+      },
+      dx: 'Cistite aguda não complicada',
+      ddx: ['Pielonefrite aguda', 'Uretrite por IST', 'Vulvovaginite', 'Cólica nefrética', 'Bexiga hiperativa'],
+      req: [['fosfomicina', 'nitrofurantoina']], bom: [],
+      ruim: {
+        ciprofloxacino: [-5, 'quinolona deve ser poupada na cistite simples (efeitos adversos e resistência).'],
+        ceftriaxona: [-8, 'antibiótico parenteral sem indicação na cistite.'],
+        amoxicilina: [-5, 'amoxicilina tem alta resistência entre os uropatógenos.']
+      },
+      essEx: [], uteis: ['eas'],
+      destino: { alta: 20, obs: -5, transf: -15 },
+      perola: 'Cistite em mulher não grávida, sem febre e sem dor lombar, dispensa exames: o diagnóstico é clínico. Primeira linha: fosfomicina 3 g em dose única ou nitrofurantoína por 5 dias. Quinolonas ficam para infecções mais graves. Febre, calafrios ou Giordano positivo sugerem pielonefrite. Em gestantes, homens e recorrências, peça urocultura.'
+    },
+    {
+      id: 'entorse', via: 'porta', cor: 'verde', sexo: 'F', idade: [18, 40], facil: true,
+      fala: 'Torci o pé descendo do ônibus. Ouvi um estalo e não consigo pisar direito.',
+      hda: 'Entorse em inversão do tornozelo direito há 2 h. Dor e inchaço na face lateral. Não consegue dar quatro passos apoiando o pé. Nega outros traumas.',
+      ant: 'Hígida.', uso: 'Nenhum.', alergia: 'Nega.',
+      sv: { pa: '120x78', fc: 88, fr: 16, sat: 99, t: 36.5 },
+      ef: {
+        pele: 'Edema e equimose na face lateral do tornozelo direito. Dor à palpação da borda posterior do maléolo lateral. Base do 5º metatarso, navicular e maléolo medial indolores. Pulsos pediosos presentes, sensibilidade preservada.'
+      },
+      ex: {
+        rx_ext: 'Tornozelo direito (frente, perfil e mortise): sem fraturas, mortise preservada. Aumento de partes moles na face lateral.'
+      },
+      dx: 'Entorse de tornozelo, sem fratura',
+      ddx: ['Fratura de maléolo lateral', 'Fratura da base do 5º metatarso', 'Lesão da sindesmose', 'Ruptura do tendão de Aquiles', 'Gota aguda'],
+      req: [['dipirona', 'paracetamol', 'cetoprofeno']], bom: ['tala', 'cetoprofeno'],
+      ruim: {
+        morfina: [-4, 'opioide não é necessário numa entorse que cede com analgesia simples.']
+      },
+      essEx: ['rx_ext'], uteis: [],
+      destino: { alta: 20, obs: -5, transf: -12 },
+      perola: 'Regras de Ottawa: faça RX do tornozelo se houver dor maleolar com dor à palpação da borda posterior ou da ponta de um dos maléolos, ou incapacidade de dar quatro passos (logo após o trauma e na sala de atendimento). Sem esses achados, o RX é dispensável. Entorse: analgesia, gelo, elevação, compressão e proteção (órtese ou tala por poucos dias), com volta precoce à carga conforme a dor.'
+    },
+    {
+      id: 'urticaria', via: 'porta', cor: 'verde', sexo: 'M', idade: [18, 45], facil: true,
+      fala: 'Apareceram umas placas vermelhas que coçam muito no corpo todo, depois que tomei um remédio pra dor.',
+      hda: 'Há 3 h, placas avermelhadas, elevadas e migratórias que coçam muito, no tronco e nos braços, cerca de 1 h depois de tomar ibuprofeno para dor de dente. Nega falta de ar, rouquidão, inchaço de lábios ou língua, tontura, vômitos ou dor abdominal.',
+      ant: 'Hígido.', uso: 'Ibuprofeno (um comprimido hoje).', alergia: 'Nenhuma conhecida até hoje.',
+      sv: { pa: '124x80', fc: 86, fr: 16, sat: 99, t: 36.7 },
+      ef: {
+        geral: 'Bom estado geral, coçando-se, sem desconforto respiratório.',
+        cp: 'Orofaringe sem edema, voz normal.',
+        resp: 'Murmúrio vesicular presente, sem sibilos e sem estridor.',
+        pele: 'Urticas eritematosas e edematosas de tamanhos variados em tronco e membros superiores. Sem angioedema de lábios, língua ou pálpebras.'
+      },
+      ex: {},
+      dx: 'Urticária aguda (provável reação ao ibuprofeno), sem anafilaxia',
+      ddx: ['Anafilaxia', 'Angioedema hereditário', 'Eritema multiforme', 'Síndrome de Stevens-Johnson', 'Picada de inseto'],
+      req: [['loratadina', 'antihist']], bom: ['loratadina', 'corticoide'],
+      ruim: {
+        adrenalina: [-8, 'sem acometimento respiratório, cardiovascular ou gastrointestinal não é anafilaxia: adrenalina não está indicada.'],
+        cetoprofeno: [-10, 'outro AINE pode repetir ou piorar a reação.']
+      },
+      essEx: [], uteis: [],
+      destino: { alta: 20, obs: 6, transf: -15 },
+      perola: 'Urticária só de pele, sem sinais de anafilaxia: anti-histamínico H1 de segunda geração (loratadina, cetirizina, fexofenadina), que seda menos que a prometazina. Corticoide oral por poucos dias ajuda nos casos extensos. Suspenda o gatilho provável (o AINE) e oriente sinais de alarme: falta de ar, rouquidão, inchaço de língua, tontura ou vômitos pedem retorno imediato.'
+    },
+    {
+      id: 'escorpiao', via: 'porta', cor: 'verde', sexo: 'M', idade: [25, 55],
+      fala: 'Um escorpião amarelo me picou no dedo quando fui calçar a bota. Tá doendo demais e formigando.',
+      hda: 'Picada no indicador esquerdo há 40 min. Dor local intensa, em queimação, com formigamento que sobe para a mão. Trouxe o escorpião num pote: amarelo, com serrilha na cauda. Nega vômitos, sudorese, salivação ou falta de ar.',
+      ant: 'Hígido.', uso: 'Nenhum.', alergia: 'Nega.',
+      sv: { pa: '138x86', fc: 96, fr: 18, sat: 99, t: 36.6 },
+      ef: {
+        geral: 'Bom estado geral, com muita dor no dedo, sem sudorese e sem palidez.',
+        cv: 'Ritmo regular, sem arritmias.',
+        pele: 'Ponto de picada no indicador esquerdo, com eritema discreto, dor intensa à palpação e parestesia local. Sem edema importante.'
+      },
+      ex: {},
+      dx: 'Escorpionismo leve (escorpião-amarelo)',
+      ddx: ['Escorpionismo moderado', 'Acidente por aranha-marrom', 'Acidente por aranha-armadeira', 'Celulite de mão', 'Picada de abelha'],
+      req: [['lidocaina', 'dipirona']], bom: ['lidocaina', 'dipirona'],
+      ruim: {
+        corticoide: [-3, 'corticoide não tem papel no escorpionismo.'],
+        antihist: [-3, 'a reação não é alérgica: anti-histamínico não ajuda.']
+      },
+      essEx: [], uteis: [],
+      destino: { obs: 20, alta: 10, transf: -15 },
+      pos: { ef: { pele: 'Após o bloqueio anestésico: dor bem controlada, parestesia leve.' } },
+      perola: 'No Brasil, o escorpião-amarelo (Tityus serrulatus) é o mais perigoso. Casos leves, só com dor e parestesia locais, são tratados com analgesia, de preferência infiltração ou bloqueio com lidocaína sem vasoconstritor, e compressa morna. Observe por 4 a 6 horas, sobretudo crianças: vômitos, sudorese, salivação, agitação, taquicardia ou hipertensão indicam envenenamento moderado ou grave, que pede soro antiescorpiônico e monitorização.'
+    },
+    {
+      id: 'celulite', via: 'porta', cor: 'verde', sexo: 'F', idade: [40, 65], facil: true,
+      fala: 'Minha perna tá vermelha, quente e doendo. Começou com uma feridinha entre os dedos do pé.',
+      hda: 'Há 3 dias, vermelhidão, calor e dor na perna direita, que começou perto de uma frieira entre os dedos e foi subindo. Febre baixa ontem. Sem bolhas, sem áreas escuras e sem pus.',
+      ant: 'Hipertensa.', uso: 'Losartana.', alergia: 'Nega.',
+      sv: { pa: '132x82', fc: 90, fr: 16, sat: 98, t: 37.6 },
+      ef: {
+        geral: 'Bom estado geral, lúcida, sem toxemia.',
+        pele: 'Eritema mal delimitado, quente, edemaciado e doloroso no terço inferior da perna direita, sem flutuação, bolhas, necrose ou crepitação. Intertrigo com fissura entre o 4º e o 5º dedos. Pulsos presentes.'
+      },
+      ex: {
+        hemo: 'Hb 13,1 g/dL · Leucócitos 11.800/mm³ · Plaquetas 250.000/mm³'
+      },
+      dx: 'Celulite não purulenta de membro inferior (porta de entrada: intertrigo)',
+      ddx: ['Trombose venosa profunda', 'Erisipela bolhosa', 'Fasciite necrosante', 'Dermatite de estase', 'Gota aguda'],
+      req: [['cefalexina', 'amoxclav', 'amoxicilina']], bom: ['dipirona', 'paracetamol'],
+      ruim: {
+        ciprofloxacino: [-5, 'quinolona cobre mal o estreptococo, principal agente da celulite.'],
+        ceftriaxona: [-3, 'sem toxemia, o tratamento oral é suficiente.'],
+        corticoide: [-3, 'corticoide não é rotina na celulite.']
+      },
+      essEx: [], uteis: ['hemo', 'doppler'],
+      destino: { alta: 20, obs: 6, transf: -8 },
+      perola: 'Celulite não purulenta é estreptocócica na maioria das vezes: cefalexina (ou amoxicilina, com ou sem clavulanato) por 5 a 7 dias, elevação do membro, demarcação da borda do eritema e tratamento da porta de entrada (micose entre os dedos). Dor desproporcional, bolhas hemorrágicas, necrose, crepitação ou toxemia sugerem fasciite necrosante, uma emergência cirúrgica.'
+    },
+    // ---------------- NOVOS: AMARELO ----------------
+    {
+      id: 'fratura', via: 'porta', cor: 'amarelo', sexo: 'F', idade: [62, 82],
+      fala: 'Escorreguei no banheiro e caí com a mão no chão. O punho ficou torto e dói muito.',
+      hda: 'Queda da própria altura há 1 h, apoiando-se na mão direita estendida. Dor intensa e deformidade no punho direito. Nega batida na cabeça, desmaio antes da queda ou outras dores.',
+      ant: 'Hipertensa, osteopenia.', uso: 'Losartana.', alergia: 'Nega.',
+      sv: { pa: '148x86', fc: 92, fr: 16, sat: 97, t: 36.4 },
+      ef: {
+        geral: 'Lúcida e orientada, com dor, segurando o braço.',
+        neuro: 'Glasgow 15, sem déficits focais.',
+        pele: 'Deformidade em "dorso de garfo" no punho direito, com edema e dor à palpação do rádio distal. Pele íntegra. Pulso radial presente, enchimento capilar normal e sensibilidade preservada nos dedos.'
+      },
+      ex: {
+        rx_ext: 'Punho direito: fratura extra-articular do rádio distal com desvio e angulação dorsal (fratura de Colles), com fratura do estiloide ulnar associada.'
+      },
+      dx: 'Fratura de rádio distal (Colles) desviada, fechada',
+      ddx: ['Entorse de punho', 'Fratura de escafoide', 'Luxação do semilunar', 'Fratura de Smith', 'Contusão de partes moles'],
+      req: [['dipirona', 'morfina', 'paracetamol'], 'tala'], bom: ['morfina', 'dipirona'],
+      ruim: {},
+      essEx: ['rx_ext'], uteis: [],
+      destino: { transf: 20, alta: 8, obs: -5 },
+      perola: 'Queda sobre a mão estendida em idosa sugere fratura do rádio distal; o desvio dorsal caracteriza a fratura de Colles. Examine e registre pulso, perfusão e sensibilidade (nervo mediano) antes e depois da imobilização. Na UPA: analgesia, tala gessada provisória, elevação do membro e encaminhamento ao ortopedista (pela regulação quando há desvio que pode exigir redução ou cirurgia). Fratura por queda da própria altura após os 50 anos sugere osteoporose.'
+    },
+    {
+      id: 'colecistite', via: 'porta', cor: 'amarelo', sexo: 'F', idade: [38, 60],
+      fala: 'Comecei com uma dor forte do lado direito da barriga depois do almoço e agora tô com febre.',
+      hda: 'Dor em hipocôndrio direito há 18 h, contínua, iniciada depois de uma feijoada, irradiada para a escápula direita, com náuseas e vômitos. Febre de 38,3 °C desde a manhã. Já teve cólicas parecidas que passavam em poucas horas. Nega olhos amarelos, urina escura ou fezes claras.',
+      ant: 'Obesidade. Pedras na vesícula conhecidas, aguardando cirurgia eletiva.', uso: 'Nenhum.', alergia: 'Nega.',
+      sv: { pa: '132x84', fc: 104, fr: 18, sat: 98, t: 38.2 },
+      ef: {
+        geral: 'Regular estado geral, febril, anictérica.',
+        abd: 'Dor à palpação do hipocôndrio direito, com parada da inspiração profunda à palpação (sinal de Murphy positivo). Defesa localizada, sem peritonite difusa.'
+      },
+      ex: {
+        usg_abd: 'Vesícula distendida, com parede espessada (6 mm) e edemaciada, cálculo de 2 cm impactado no infundíbulo, líquido perivesicular e Murphy ultrassonográfico positivo. Vias biliares sem dilatação.',
+        hemo: 'Hb 13,8 g/dL · Leucócitos 15.400/mm³ com 5% de bastões · Plaquetas 280.000/mm³',
+        hepat: 'TGO 38 U/L · TGP 42 U/L · Bilirrubina total 1,0 mg/dL · FA 110 U/L · GGT 70 U/L',
+        tc_abd: 'Vesícula distendida, com parede espessada, densificação da gordura adjacente e cálculo no infundíbulo. Sem perfuração.'
+      },
+      dx: 'Colecistite aguda calculosa',
+      ddx: ['Cólica biliar simples', 'Colangite aguda', 'Pancreatite aguda biliar', 'Hepatite aguda', 'Pielonefrite à direita'],
+      req: ['jejum', ['dipirona', 'morfina', 'cetoprofeno'], 'ceftriaxona'], bom: ['metronidazol', 'sf', 'ondansetrona'],
+      ruim: {
+        amoxicilina: [-5, 'antibiótico oral com alta não resolve colecistite: ela precisa de cirurgia.']
+      },
+      essEx: ['usg_abd'], uteis: ['hemo', 'hepat', 'lipase', 'bioq', 'tc_abd', 'eas', 'bhcg', 'pocus'],
+      destino: { transf: 20, obs: -2, alta: -25 },
+      perola: 'Dor em hipocôndrio direito por mais de 6 horas, febre e sinal de Murphy sugerem colecistite aguda. O ultrassom é o exame de escolha: parede espessada, cálculo impactado, líquido perivesicular e Murphy ultrassonográfico. Conduta: dieta zero, hidratação, analgesia (AINE, dipirona ou opioide), antibiótico e avaliação cirúrgica para colecistectomia precoce. Febre com icterícia e dor sugere colangite (tríade de Charcot), que é mais grave.'
+    },
+    {
+      id: 'tvp', via: 'porta', cor: 'amarelo', sexo: 'M', idade: [45, 70],
+      fala: 'Minha perna esquerda inchou e tá doendo na batata da perna. Voltei de uma viagem de ônibus faz três dias.',
+      hda: 'Dor e inchaço progressivos na panturrilha esquerda há 3 dias, depois de uma viagem de 30 h de ônibus. Nega trauma. Nega falta de ar, dor no peito, tosse com sangue ou desmaio.',
+      ant: 'Obesidade. Ex-tabagista.', uso: 'Nenhum.', alergia: 'Nega.',
+      sv: { pa: '136x84', fc: 88, fr: 16, sat: 98, t: 37.1 },
+      ef: {
+        cv: 'Ritmo regular, sem sopros.',
+        resp: 'Murmúrio vesicular presente, sem ruídos adventícios.',
+        pele: 'Edema de toda a perna esquerda até a raiz da coxa (panturrilha 4 cm mais grossa que a direita), com cacifo, empastamento e dor à palpação do trajeto venoso profundo. Sem eritema quente localizado. Pulsos presentes.'
+      },
+      ex: {
+        doppler: 'Trombose venosa profunda aguda nas veias femoral comum, femoral e poplítea esquerdas: veias não compressíveis, com material ecogênico e sem fluxo.',
+        ddimero: 'D-dímero 3.200 ng/mL (VR < 500).',
+        hemo: 'Hb 14,4 g/dL · Leucócitos 8.200/mm³ · Plaquetas 230.000/mm³'
+      },
+      dx: 'Trombose venosa profunda proximal (femoropoplítea)',
+      ddx: ['Celulite', 'Cisto de Baker roto', 'Ruptura muscular da panturrilha', 'Insuficiência venosa crônica', 'Linfedema'],
+      req: ['enoxaparina'], bom: ['dipirona', 'paracetamol'],
+      ruim: {
+        cetoprofeno: [-4, 'AINE junto com anticoagulação aumenta o risco de sangramento.'],
+        aas: [-4, 'AAS não trata trombose venosa profunda.'],
+        cefalexina: [-4, 'não é celulite: antibiótico sem indicação.'],
+        ceftriaxona: [-5, 'não há infecção: antibiótico sem indicação.']
+      },
+      essEx: ['doppler'], uteis: ['ddimero', 'hemo', 'bioq', 'coag', 'pocus'],
+      destino: { alta: 20, transf: 16, obs: 8 },
+      perola: 'Probabilidade clínica alta (Wells: edema de toda a perna, assimetria maior que 3 cm, dor no trajeto venoso, imobilização) vai direto para o Doppler; o D-dímero serve para excluir quando a probabilidade é baixa. TVP proximal: anticoagulação plena imediata (enoxaparina 1 mg/kg de 12/12 h, depois anticoagulante oral) por no mínimo 3 meses. Paciente estável, sem sinais de TEP, sem alto risco de sangramento e com acesso ao remédio e ao seguimento pode tratar em casa. Falta de ar ou dor torácica súbitas sugerem TEP.'
+    },
+    {
+      id: 'pancreatite', via: 'porta', cor: 'amarelo', sexo: 'M', idade: [35, 55],
+      fala: 'Tô com uma dor muito forte no estômago que vai pras costas, igual uma faixa. Não paro de vomitar.',
+      hda: 'Dor epigástrica intensa há 10 h, contínua, irradiada para as costas em faixa, com vômitos repetidos, depois de um fim de semana bebendo muito. Melhora um pouco sentado e inclinado para a frente.',
+      ant: 'Etilista (cerca de 10 latas de cerveja por dia).', uso: 'Nenhum.', alergia: 'Nega.',
+      sv: { pa: '134x86', fc: 108, fr: 20, sat: 96, t: 37.6 },
+      ef: {
+        geral: 'Regular estado geral, desidratado +/4+, anictérico.',
+        abd: 'Distendido, doloroso em epigástrio e mesogástrio, com defesa voluntária e ruídos hidroaéreos diminuídos. Sem equimoses em flancos ou periumbilicais.'
+      },
+      ex: {
+        lipase: 'Amilase 980 U/L · Lipase 2.640 U/L (mais de 3 vezes o limite superior).',
+        hemo: 'Hb 15,6 g/dL · Ht 46% · Leucócitos 13.900/mm³ · Plaquetas 210.000/mm³',
+        bioq: 'Ureia 36 mg/dL · Creatinina 1,0 mg/dL · Na 137 · K 3,8 · Cálcio 8,9 mg/dL',
+        hepat: 'TGO 88 U/L · TGP 52 U/L · Bilirrubina total 1,1 mg/dL · FA 96 U/L · GGT 310 U/L',
+        usg_abd: 'Pâncreas aumentado e hipoecoico, com pequena quantidade de líquido peripancreático. Vesícula sem cálculos, vias biliares sem dilatação. Esteatose hepática.',
+        tc_abd: 'Pâncreas edemaciado, com densificação da gordura peripancreática e sem necrose (a TC precoce subestima a gravidade).'
+      },
+      dx: 'Pancreatite aguda alcoólica',
+      ddx: ['Úlcera péptica perfurada', 'Colecistite aguda', 'IAM de parede inferior', 'Dissecção de aorta', 'Isquemia mesentérica'],
+      req: ['sf', ['morfina', 'dipirona']], bom: ['ondansetrona', 'mov'],
+      ruim: {
+        ceftriaxona: [-6, 'antibiótico profilático não é indicado na pancreatite aguda sem infecção.'],
+        metronidazol: [-4, 'antibiótico profilático não é indicado na pancreatite aguda.']
+      },
+      essEx: ['lipase'], uteis: ['hemo', 'bioq', 'hepat', 'usg_abd', 'tc_abd', 'ecg', 'gaso', 'lactato', 'hgt', 'trop'],
+      destino: { transf: 20, obs: 0, alta: -25 },
+      pos: { sv: { fc: 94 }, ef: { abd: 'Após hidratação e analgesia: dor menor, abdome ainda doloroso em epigástrio.' } },
+      perola: 'O diagnóstico pede 2 de 3 critérios: dor típica (epigástrica, em faixa), amilase ou lipase acima de 3 vezes o normal e imagem compatível. Com quadro típico e lipase alta, a TC inicial é dispensável; o ultrassom procura cálculo biliar, a outra grande causa. Tratamento: cristaloide sem exagero, analgesia adequada (inclusive opioide), antiemético e dieta oral assim que tolerar. Antibiótico profilático não é indicado. Interne.'
+    },
+    {
+      id: 'obstrucao', via: 'porta', cor: 'amarelo', sexo: 'F', idade: [65, 85], quem: 'Filha',
+      fala: 'Minha mãe tá com a barriga inchada, vomitando e não faz cocô nem solta gases há dois dias.',
+      hda: 'Distensão abdominal progressiva há 2 dias, com cólicas e vômitos que hoje ficaram escuros e com cheiro de fezes. Não evacua nem elimina gases desde então. Operou o útero há 20 anos.',
+      ant: 'Histerectomia há 20 anos. Hipertensa.', uso: 'Hidroclorotiazida.', alergia: 'Nega.',
+      sv: { pa: '108x66', fc: 112, fr: 20, sat: 96, t: 37.4 },
+      ef: {
+        geral: 'Regular estado geral, desidratada ++/4+.',
+        abd: 'Muito distendido e timpânico, cicatriz infraumbilical, ruídos hidroaéreos aumentados com timbre metálico, dor difusa sem peritonite. Sem hérnias palpáveis. Toque retal: ampola vazia.'
+      },
+      ex: {
+        rx_abd: 'Distensão de alças de intestino delgado (até 4 cm), com múltiplos níveis hidroaéreos em escada. Pouco gás no cólon e ausência de gás no reto. Sem pneumoperitônio.',
+        hemo: 'Hb 15,0 g/dL · Ht 45% · Leucócitos 12.600/mm³ · Plaquetas 300.000/mm³',
+        bioq: 'Ureia 74 mg/dL · Creatinina 1,4 mg/dL · Na 133 · K 3,1',
+        lactato: 'Lactato 1,8 mmol/L.',
+        tc_abd: 'Obstrução de delgado com ponto de transição no íleo, sugestiva de brida. Sem sinais de sofrimento de alça.'
+      },
+      dx: 'Obstrução intestinal por brida (abdome agudo obstrutivo)',
+      ddx: ['Íleo paralítico por hipocalemia', 'Volvo de sigmoide', 'Neoplasia de cólon', 'Hérnia encarcerada', 'Gastroenterite aguda'],
+      req: ['jejum', 'sng', 'sf'], bom: ['ondansetrona', 'dipirona', 'potassio'],
+      ruim: {
+        sro: [-8, 'via oral é contraindicada na obstrução intestinal.']
+      },
+      essEx: ['rx_abd'], uteis: ['hemo', 'bioq', 'lactato', 'tc_abd', 'gaso', 'ecg', 'usg_abd'],
+      destino: { transf: 20, obs: -5, alta: -30 },
+      pos: { ef: { abd: 'Após a sonda: drenou 900 mL de conteúdo esverdeado, abdome menos tenso.' } },
+      perola: 'Cólica, distensão, vômitos (que se tornam fecaloides) e parada de fezes e gases sugerem obstrução intestinal; em quem já operou o abdome, a brida é a causa mais comum. Na rotina de abdome agudo: alças distendidas com níveis hidroaéreos em escada. Conduta: dieta zero, sonda nasogástrica aberta, hidratação, correção de eletrólitos (o potássio costuma estar baixo) e cirurgião. Febre, dor contínua, peritonite ou lactato alto sugerem sofrimento de alça.'
+    },
+    // ---------------- NOVOS: LARANJA / VERMELHO pela porta ----------------
+    {
+      id: 'ectopica', via: 'porta', cor: 'vermelho', sexo: 'F', idade: [22, 35],
+      fala: 'Minha menstruação tá atrasada e hoje comecei com uma dor forte no pé da barriga, do lado direito, e um sangramento. Tô tonta.',
+      hda: 'Atraso menstrual de 7 semanas. Há 4 h, dor súbita na fossa ilíaca direita, com pequeno sangramento vaginal escuro. Há 1 h, tontura ao levantar e dor no ombro direito. Não fez teste de gravidez.',
+      ant: 'Doença inflamatória pélvica tratada há 3 anos.', uso: 'Nenhum.', alergia: 'Nega.',
+      sv: { pa: '96x60', fc: 116, fr: 20, sat: 98, t: 36.6 },
+      ef: {
+        geral: 'Pálida ++/4+, sudoreica, ansiosa.',
+        cv: 'Taquicárdica, pulsos finos.',
+        abd: 'Dor na fossa ilíaca direita e no hipogástrio, com descompressão brusca dolorosa. Sem massas palpáveis.',
+        pele: 'Extremidades frias, enchimento capilar de 3 s.'
+      },
+      ex: {
+        bhcg: 'Beta-hCG positivo: 3.800 mUI/mL.',
+        usg_pelv: 'Útero sem saco gestacional. Massa anexial complexa de 3 cm à direita, com sinal do anel tubário. Líquido livre com debris no fundo de saco e na goteira parietocólica direita.',
+        pocus: 'FAST positivo: líquido livre no espaço hepatorrenal (Morison) e na pelve. Útero sem saco gestacional visível.',
+        hemo: 'Hb 9,1 g/dL · Ht 27% · Leucócitos 11.000/mm³ · Plaquetas 220.000/mm³'
+      },
+      dx: 'Gravidez ectópica rota com hemoperitônio',
+      ddx: ['Abortamento incompleto', 'Cisto de corpo lúteo roto', 'Torção de ovário', 'Apendicite aguda', 'Doença inflamatória pélvica'],
+      req: ['mov', 'sf', 'jejum'], bom: ['o2', 'dipirona'],
+      ruim: {
+        cetoprofeno: [-4, 'AINE numa paciente com sangramento ativo.'],
+        enoxaparina: [-15, 'anticoagular uma hemorragia ativa é um erro grave.']
+      },
+      essEx: ['bhcg', ['usg_pelv', 'pocus']], uteis: ['hemo', 'coag', 'eas', 'bioq'],
+      destino: { transf: 20, obs: -15, alta: -40 },
+      pos: { sv: { pa: '104x66', fc: 104 }, ef: { geral: 'Após volume: um pouco menos taquicárdica, ainda pálida.' } },
+      perola: 'Mulher em idade fértil com dor abdominal ou sangramento: beta-hCG sempre. Beta-hCG positivo com útero vazio ao ultrassom é gravidez ectópica até prova em contrário, e o FAST à beira-leito mostra hemoperitônio em minutos. Com instabilidade: dois acessos calibrosos, cristaloide com cautela até chegar o sangue, dieta zero e cirurgia imediata; na UPA, acione a regulação na hora. Dor no ombro indica irritação do diafragma pelo sangue.'
+    },
+    {
+      id: 'tep', via: 'porta', cor: 'laranja', sexo: 'F', idade: [25, 40],
+      fala: 'Do nada me deu uma falta de ar e uma dor do lado do peito que piora quando eu respiro. Meu coração tá disparado.',
+      hda: 'Falta de ar súbita há 3 h, com dor torácica à direita que piora ao respirar e palpitação. Há 1 semana, dor na panturrilha direita. Usa anticoncepcional oral combinado e fuma. Nega febre ou tosse com catarro.',
+      ant: 'Tabagista.', uso: 'Anticoncepcional oral combinado.', alergia: 'Nega.',
+      sv: { pa: '112x74', fc: 118, fr: 26, sat: 90, t: 37.2 },
+      ef: {
+        geral: 'Ansiosa, taquipneica, corada.',
+        cv: 'Taquicárdica, segunda bulha hiperfonética no foco pulmonar.',
+        resp: 'Murmúrio vesicular presente bilateralmente, sem ruídos adventícios.',
+        pele: 'Panturrilha direita edemaciada e dolorosa à palpação.'
+      },
+      ex: {
+        ecg: 'Taquicardia sinusal, FC 116 bpm. Padrão S1Q3T3 e inversão de onda T de V1 a V3.',
+        pocus: 'VD dilatado (VD/VE > 1), com sinal de McConnell e septo retificado. Veia cava inferior pletórica. À compressão, veia poplítea direita não compressível, com trombo.',
+        ddimero: 'D-dímero 4.600 ng/mL (VR < 500).',
+        gaso: 'pH 7,48 · pCO₂ 29 mmHg · pO₂ 58 mmHg · HCO₃ 22 mEq/L',
+        rx: 'Sem consolidações e sem derrame. Área cardíaca normal.',
+        trop: 'Troponina I ultrassensível: 62 ng/L (VR < 34).',
+        doppler: 'TVP aguda nas veias poplítea e tibiais posteriores direitas.',
+        bhcg: 'Beta-hCG negativo.'
+      },
+      dx: 'Tromboembolismo pulmonar agudo (risco intermediário)',
+      ddx: ['Pneumotórax espontâneo', 'Pneumonia adquirida na comunidade', 'Ataque de pânico', 'Pericardite aguda', 'Síndrome coronariana aguda'],
+      req: ['o2', 'enoxaparina'], bom: ['mov', 'dipirona'],
+      ruim: {
+        diazepam: [-6, 'tratar como ansiedade sem afastar TEP é um erro perigoso.'],
+        furosemida: [-8, 'diurético reduz a pré-carga do VD sobrecarregado e pode precipitar choque.'],
+        amoxicilina: [-4, 'não há infecção: antibiótico sem indicação.']
+      },
+      essEx: ['ecg'], uteis: ['pocus', 'ddimero', 'gaso', 'rx', 'trop', 'doppler', 'bhcg', 'hemo', 'bioq', 'coag'],
+      destino: { transf: 20, obs: -10, alta: -35 },
+      pos: { sv: { sat: 95, fr: 20, fc: 104 } },
+      perola: 'Falta de ar súbita, dor pleurítica, taquicardia e hipoxemia com fator de risco (estrogênio, tabagismo, imobilização, TVP) pedem TEP na cabeça. Probabilidade alta dispensa o D-dímero e vai para a angiotomografia; sem ela à mão, o POCUS com VD dilatado e a TVP à compressão sustentam o diagnóstico. Com PA normal: anticoagulação já (enoxaparina 1 mg/kg de 12/12 h) e internação. VD dilatado com troponina alta é risco intermediário-alto; hipotensão (TEP maciço) pede trombólise.'
+    },
+    {
+      id: 'pneumotorax', via: 'porta', cor: 'laranja', sexo: 'M', idade: [18, 30],
+      fala: 'Senti uma pontada forte no peito do lado direito e agora tô com falta de ar.',
+      hda: 'Dor torácica súbita à direita há 5 h, em repouso, com falta de ar progressiva. Nega trauma. Fuma desde os 15 anos.',
+      ant: 'Tabagista.', uso: 'Nenhum.', alergia: 'Nega.',
+      sv: { pa: '124x78', fc: 112, fr: 26, sat: 91, t: 36.6 },
+      ef: {
+        geral: 'Alto e magro, dispneico, fala frases completas.',
+        cv: 'Taquicárdico, sem turgência jugular, PA normal.',
+        resp: 'Expansibilidade reduzida à direita, murmúrio vesicular abolido e hipertimpanismo à percussão no hemitórax direito. Traqueia centrada.'
+      },
+      ex: {
+        rx: 'Pneumotórax à direita, com linha pleural a 4 cm do ápice (grande volume). Mediastino centrado.',
+        pocus: 'Sem deslizamento pleural e sem linhas B no hemitórax direito, com ponto pulmonar na linha axilar média. Lado esquerdo normal.',
+        gaso: 'pH 7,46 · pCO₂ 32 mmHg · pO₂ 62 mmHg · HCO₃ 23 mEq/L'
+      },
+      dx: 'Pneumotórax espontâneo primário de grande volume',
+      ddx: ['Tromboembolismo pulmonar', 'Pneumotórax hipertensivo', 'Pneumonia com derrame pleural', 'Crise de asma', 'Pericardite aguda'],
+      req: ['o2', 'drenagem'], bom: ['dipirona', 'morfina', 'mov'],
+      ruim: {
+        vni: [-12, 'pressão positiva num pneumotórax não drenado pode torná-lo hipertensivo.'],
+        salbutamol: [-4, 'não há broncoespasmo.']
+      },
+      essEx: [['rx', 'pocus']], uteis: ['gaso', 'ecg'],
+      destino: { transf: 20, obs: 4, alta: -25 },
+      pos: { sv: { sat: 97, fr: 18, fc: 92 }, ef: { resp: 'Após a drenagem: murmúrio vesicular presente bilateralmente, dreno oscilando.' } },
+      perola: 'Jovem longilíneo e tabagista com dor torácica e falta de ar súbitas: pneumotórax espontâneo primário. Murmúrio abolido e hipertimpanismo do mesmo lado; o POCUS (sem deslizamento pleural, com ponto pulmonar) confirma à beira-leito. Grande e sintomático: aspiração por agulha ou drenagem torácica; pequeno e assintomático pode ser só observado. Traqueia desviada, hipotensão e turgência jugular indicam pneumotórax hipertensivo: descompressão imediata, sem esperar o RX.'
+    },
+    {
+      id: 'tsv', via: 'porta', cor: 'laranja', sexo: 'F', idade: [22, 40],
+      fala: 'Meu coração disparou de repente e não para. Tô sentindo ele batendo no pescoço.',
+      hda: 'Palpitação regular de início súbito há 40 min, quando se abaixou. Já teve episódios curtos que passavam sozinhos. Tontura leve, sem dor no peito, sem desmaio e sem falta de ar importante.',
+      ant: 'Hígida.', uso: 'Nenhum.', alergia: 'Nega.',
+      sv: { pa: '108x70', fc: 186, fr: 20, sat: 98, t: 36.6 },
+      ef: {
+        geral: 'Ansiosa, corada, bem perfundida.',
+        cv: 'Taquicardia regular de 186 bpm, pulsos cheios, sem sopros. Pulsação visível no pescoço.'
+      },
+      ex: {
+        ecg: 'Taquicardia regular de QRS estreito, FC 186 bpm, sem ondas P visíveis (pseudo-r′ em V1). Compatível com taquicardia por reentrada nodal.',
+        bioq: 'Ureia 26 mg/dL · Creatinina 0,7 mg/dL · Na 140 · K 4,0 · Mg 2,0'
+      },
+      dx: 'Taquicardia supraventricular paroxística (reentrada nodal)',
+      ddx: ['Fibrilação atrial de alta resposta', 'Flutter atrial', 'Taquicardia sinusal', 'Taquicardia ventricular', 'Ataque de pânico'],
+      req: ['mov', ['vagal', 'adenosina']], bom: ['vagal', 'adenosina'],
+      ruim: {
+        diazepam: [-5, 'tratar como ansiedade sem reverter a arritmia.'],
+        atropina: [-10, 'atropina acelera ainda mais o coração.']
+      },
+      essEx: ['ecg'], uteis: ['bioq', 'hgt', 'trop', 'pocus'],
+      destino: { alta: 20, obs: 12, transf: -10 },
+      pos: { sv: { fc: 82, pa: '116x74' }, ef: { cv: 'Após a reversão: ritmo regular, 82 bpm.' } },
+      perola: 'Taquicardia regular de QRS estreito com paciente estável: ECG de 12 derivações e, monitorizado, manobra vagal modificada (Valsalva sentado por 15 s, depois deitar e elevar as pernas), que reverte cerca de 4 em cada 10 casos. Sem sucesso: adenosina 6 mg EV em bolus rápido com flush (12 mg se necessário), avisando do mal-estar passageiro. Instabilidade (hipotensão, choque, dor torácica, rebaixamento) pede cardioversão elétrica sincronizada. Revertida, alta com encaminhamento ao cardiologista.'
+    },
+    {
+      id: 'bavt', via: 'porta', cor: 'laranja', sexo: 'M', idade: [70, 88],
+      fala: 'Desmaiei duas vezes hoje, do nada. Tô fraco e tonto.',
+      hda: 'Dois episódios de perda súbita da consciência hoje, de poucos segundos, sem aviso e sem convulsão. Tontura e cansaço aos mínimos esforços há 3 dias. Nega dor no peito.',
+      ant: 'Hipertenso, diabético.', uso: 'Losartana, metformina e atenolol.', alergia: 'Nega.',
+      sv: { pa: '98x56', fc: 34, fr: 18, sat: 95, t: 36.2, hgt: 148 },
+      ef: {
+        geral: 'Pálido, sonolento mas orientado, lento para responder.',
+        cv: 'Bradicardia regular de 34 bpm. Ondas "a em canhão" no pulso jugular. Enchimento capilar de 3 s.',
+        neuro: 'Glasgow 14 (confuso), sem déficits focais.'
+      },
+      ex: {
+        ecg: 'Bloqueio atrioventricular total: ondas P a 88 bpm sem relação com os QRS; escape ventricular de QRS largo a 34 bpm.',
+        bioq: 'Ureia 52 mg/dL · Creatinina 1,3 mg/dL · Na 138 · K 4,8',
+        trop: 'Troponina I ultrassensível: 18 ng/L (VR < 34). Negativa.'
+      },
+      dx: 'Bloqueio atrioventricular total sintomático',
+      ddx: ['Bradicardia sinusal por betabloqueador', 'Hipercalemia', 'IAM de parede inferior', 'Síncope vasovagal', 'Hipotireoidismo'],
+      req: ['mov', 'marcapasso'], bom: ['atropina'],
+      ruim: {
+        adenosina: [-15, 'adenosina bloqueia o nó AV: contraindicada na bradicardia.'],
+        diazepam: [-6, 'sedar um paciente hipoperfundido sem marca-passo.'],
+        nifedipino: [-10, 'hipotensor num paciente já hipotenso e bradicárdico.']
+      },
+      essEx: ['ecg'], uteis: ['bioq', 'trop', 'hgt', 'hemo', 'gaso'],
+      destino: { transf: 20, obs: -15, alta: -40 },
+      pos: { sv: { fc: 70, pa: '124x70' }, ef: { cv: 'Com o marca-passo transcutâneo: captura elétrica e mecânica a 70 bpm, pulsos mais cheios.', neuro: 'Mais desperto, Glasgow 15.' } },
+      perola: 'Bradicardia com instabilidade (hipotensão, síncope, confusão, choque, dor torácica): monitorize, faça ECG de 12 derivações e tente atropina 1 mg EV (a cada 3–5 min, até 3 mg), que costuma falhar no BAV total com QRS largo. Sem resposta: marca-passo transcutâneo com analgesia e sedação, ou infusão de adrenalina ou dopamina, até o marca-passo transvenoso. Procure causas reversíveis: hipercalemia, isquemia e drogas (betabloqueador, bloqueador de canal de cálcio, digoxina).'
+    },
+    {
+      id: 'preeclampsia', via: 'porta', cor: 'laranja', sexo: 'F', idade: [20, 36],
+      fala: 'Tô grávida de 34 semanas. Desde a tarde tenho uma dor de cabeça muito forte e tô vendo uns pontinhos brilhando.',
+      hda: 'Primeira gestação, 34 semanas. Cefaleia frontal intensa há 6 h, pontos brilhantes na visão e dor na "boca do estômago". Inchaço no rosto e nas mãos há 1 semana. Bebê mexendo.',
+      ant: 'Primigesta, pré-natal na UBS com PA normal até a última consulta, há 3 semanas.', uso: 'Sulfato ferroso e ácido fólico.', alergia: 'Nega.',
+      sv: { pa: '172x114', fc: 96, fr: 18, sat: 98, t: 36.7 },
+      ef: {
+        geral: 'Lúcida, incomodada com a luz, edema de face e mãos.',
+        abd: 'Útero gravídico com altura uterina de 32 cm, sem contrações. Dor à palpação do epigástrio e do hipocôndrio direito. Batimentos cardíacos fetais de 142 bpm.',
+        neuro: 'Glasgow 15, reflexos patelares vivos, sem déficits focais e sem rigidez de nuca.'
+      },
+      ex: {
+        eas: 'Proteínas +++ · sem leucocitúria · sem hematúria',
+        hemo: 'Hb 12,1 g/dL · Leucócitos 9.800/mm³ · Plaquetas 168.000/mm³',
+        hepat: 'TGO 46 U/L · TGP 38 U/L · Bilirrubina total 0,8 mg/dL · DHL 410 U/L',
+        bioq: 'Ureia 30 mg/dL · Creatinina 0,9 mg/dL · Na 136 · K 4,2',
+        usg_pelv: 'Gestação única tópica, feto vivo, cefálico, biometria compatível com 33 semanas, líquido amniótico normal, placenta sem sinais de descolamento.'
+      },
+      dx: 'Pré-eclâmpsia com sinais de gravidade (iminência de eclâmpsia)',
+      ddx: ['Hipertensão gestacional sem gravidade', 'Enxaqueca', 'Trombose venosa cerebral', 'Esteatose hepática aguda da gestação', 'Hemorragia subaracnóidea'],
+      req: ['magnesio', 'hidralazina'], bom: ['mov'],
+      ruim: {
+        antihip: [-10, 'captopril (IECA) é contraindicado na gestação.'],
+        furosemida: [-8, 'diurético não trata a pré-eclâmpsia e piora a perfusão da placenta.'],
+        diazepam: [-6, 'o sulfato de magnésio é superior ao diazepam para prevenir e tratar a eclâmpsia.'],
+        nifedipino: [-3, 'na gestação o nifedipino é dado por via oral, nunca sublingual.']
+      },
+      essEx: [], uteis: ['eas', 'hemo', 'hepat', 'bioq', 'coag', 'usg_pelv', 'hgt'],
+      destino: { transf: 20, obs: -15, alta: -40 },
+      pos: { sv: { pa: '148x96' }, ef: { neuro: 'Após o sulfato de magnésio: cefaleia menor, sem escotomas, reflexos presentes.' } },
+      perola: 'PA ≥ 140x90 depois de 20 semanas com proteinúria ou lesão de órgão-alvo é pré-eclâmpsia; PA ≥ 160x110, cefaleia, escotomas e dor epigástrica são sinais de gravidade (iminência de eclâmpsia). Conduta: sulfato de magnésio (ataque de 4 g EV, ou o esquema de Pritchard, e manutenção), anti-hipertensivo se PA ≥ 160x110 (hidralazina EV ou nifedipino oral), monitorização materno-fetal e transferência para maternidade de alto risco. Peça hemograma, função hepática, DHL e creatinina para afastar HELLP. Vigie reflexos, diurese e FR pela toxicidade do magnésio; o antídoto é o gluconato de cálcio.'
+    },
+    {
+      id: 'hda', via: 'porta', cor: 'laranja', sexo: 'M', idade: [45, 65],
+      fala: 'Vomitei sangue vivo duas vezes e as fezes tão pretas desde ontem. Tô muito fraco.',
+      hda: 'Fezes pretas, pastosas e fétidas desde ontem. Hoje, dois vômitos com sangue vivo e coágulos. Tontura ao levantar. Toma diclofenaco por conta própria há 3 semanas por dor no joelho. Bebe socialmente.',
+      ant: 'Hipertenso.', uso: 'Losartana; diclofenaco 50 mg de 8/8 h há 3 semanas.', alergia: 'Nega.',
+      sv: { pa: '102x64 (em pé: 84x52)', fc: 114, fr: 20, sat: 97, t: 36.4 },
+      ef: {
+        geral: 'Pálido +++/4+, sudoreico, lúcido.',
+        cv: 'Taquicárdico, pulsos finos.',
+        abd: 'Flácido, dor leve no epigástrio, sem peritonite, sem ascite e sem circulação colateral. Toque retal: fezes enegrecidas (melena).',
+        pele: 'Sem aranhas vasculares nem eritema palmar. Extremidades frias.'
+      },
+      ex: {
+        hemo: 'Hb 7,4 g/dL · Ht 22% · Leucócitos 10.900/mm³ · Plaquetas 260.000/mm³',
+        bioq: 'Ureia 98 mg/dL · Creatinina 1,1 mg/dL · Na 138 · K 4,3',
+        lactato: 'Lactato 2,6 mmol/L.'
+      },
+      dx: 'Hemorragia digestiva alta não varicosa (provável úlcera péptica por AINE)',
+      ddx: ['Hemorragia digestiva alta varicosa', 'Síndrome de Mallory-Weiss', 'Hemorragia digestiva baixa', 'Neoplasia gástrica', 'Epistaxe deglutida'],
+      req: ['mov', 'sf', 'omeprazol'], bom: ['jejum', 'ondansetrona'],
+      ruim: {
+        cetoprofeno: [-12, 'AINE numa úlcera que está sangrando.'],
+        aas: [-12, 'antiagregante num sangramento digestivo ativo.'],
+        enoxaparina: [-15, 'anticoagular uma hemorragia ativa é um erro grave.']
+      },
+      essEx: ['hemo'], uteis: ['bioq', 'coag', 'hepat', 'lactato', 'ecg', 'gaso'],
+      destino: { transf: 20, obs: -10, alta: -40 },
+      pos: { sv: { pa: '112x70', fc: 100 } },
+      perola: 'Hematêmese e melena com instabilidade: dois acessos calibrosos, cristaloide e transfusão com alvo de Hb de 7 g/dL (8 em coronariopatas), dieta zero, omeprazol 80 mg EV e endoscopia em até 24 h (antes se instável). O escore de Glasgow-Blatchford estima o risco; ureia alta com creatinina normal sugere sangue no tubo digestivo. Em cirróticos, pense em varizes: terlipressina e antibiótico. Suspenda AINE e antiagregantes. Sem endoscopia na UPA: regulação.'
+    },
+    {
+      id: 'dpoc', via: 'porta', cor: 'laranja', sexo: 'M', idade: [60, 80],
+      fala: 'Meu fôlego piorou muito desde ontem e o catarro ficou verde. A bombinha não tá resolvendo.',
+      hda: 'Há 3 dias, piora da falta de ar, mais catarro e mudança da cor para esverdeado. Hoje cansa até para falar frases longas. Nega dor torácica ou febre alta.',
+      ant: 'DPOC (ex-tabagista de 60 maços-ano), hipertenso.', uso: 'Tiotrópio e formoterol inalatórios, losartana.', alergia: 'Nega.',
+      sv: { pa: '148x88', fc: 108, fr: 28, sat: 84, t: 37.6 },
+      ef: {
+        geral: 'Dispneico, usa musculatura acessória, expira com lábios semicerrados, sonolento entre as frases.',
+        cv: 'Taquicárdico, bulhas abafadas, sem edema de membros inferiores.',
+        resp: 'Tórax em tonel, murmúrio vesicular difusamente reduzido, sibilos e roncos difusos, expiração prolongada.'
+      },
+      ex: {
+        gaso: 'pH 7,30 · pCO₂ 62 mmHg · pO₂ 50 mmHg · HCO₃ 30 mEq/L',
+        rx: 'Hiperinsuflação pulmonar, sem consolidações e sem pneumotórax.',
+        hemo: 'Hb 15,8 g/dL · Leucócitos 12.400/mm³ · Plaquetas 240.000/mm³',
+        ecg: 'Taquicardia sinusal, sobrecarga atrial direita. Sem alterações isquêmicas.',
+        pocus: 'Deslizamento pleural presente bilateralmente, linhas A, sem consolidações. VD de tamanho normal.'
+      },
+      dx: 'DPOC exacerbado com acidose respiratória',
+      ddx: ['Pneumonia adquirida na comunidade', 'Insuficiência cardíaca descompensada', 'Tromboembolismo pulmonar', 'Pneumotórax espontâneo secundário', 'Crise de asma'],
+      req: ['o2', ['salbutamol', 'ipratropio'], 'corticoide', 'vni'], bom: ['ipratropio', 'salbutamol', 'amoxclav', 'mov'],
+      ruim: {
+        diazepam: [-12, 'sedativo num paciente que retém CO₂ pode levar à parada respiratória.'],
+        morfina: [-10, 'opioide deprime o drive respiratório na hipercapnia.'],
+        furosemida: [-4, 'sem congestão, diurético não tem papel.']
+      },
+      essEx: ['gaso'], uteis: ['rx', 'hemo', 'ecg', 'pocus', 'bioq', 'trop'],
+      destino: { transf: 20, obs: 6, alta: -30 },
+      pos: { sv: { sat: 90, fr: 22, fc: 98 }, ef: { geral: 'Mais desperto.', resp: 'Após broncodilatador e VNI: menos esforço, sibilos esparsos.' } },
+      perola: 'Exacerbação de DPOC: broncodilatador de curta ação (salbutamol com ou sem ipratrópio), corticoide sistêmico por 5 dias e antibiótico quando o escarro fica purulento ou quando há necessidade de ventilação. O₂ controlado com alvo de SpO₂ entre 88 e 92%: oxigênio em excesso piora a hipercapnia. Acidose respiratória (pH < 7,35 com pCO₂ > 45 mmHg) indica VNI, que reduz intubação e mortalidade. Evite sedativos.'
+    },
+    // ---------------- NOVOS: SAMU ----------------
+    {
+      id: 'trauma', via: 'samu', cor: 'vermelho', sexo: 'M', idade: [18, 35], resumo: 'motociclista após colisão, com dor abdominal e pressão caindo',
+      ritmo: 'aesp', quem: 'Equipe do SAMU',
+      fala: 'Motociclista, colisão com carro a uns 60 por hora. Com capacete, consciente, mas a pressão vem caindo. Dor do lado esquerdo da barriga.',
+      hda: 'Colisão de moto com carro há 35 min. Arremessado ao solo, com capacete. Consciente o tempo todo. Dor no hipocôndrio esquerdo e no ombro esquerdo. Chega imobilizado em prancha, com colar cervical.',
+      ant: 'Hígido.', uso: 'Nenhum.', alergia: 'Nega.',
+      sv: { pa: '86x54', fc: 132, fr: 26, sat: 95, t: 35.9 },
+      ef: {
+        geral: 'Pálido, sudoreico, agitado, em prancha com colar cervical.',
+        cv: 'Taquicárdico, pulsos radiais finos, enchimento capilar de 4 s. Pelve estável à compressão.',
+        resp: 'Murmúrio vesicular presente e simétrico, sem enfisema subcutâneo, tórax estável.',
+        abd: 'Escoriações no flanco esquerdo, dor e defesa no hipocôndrio esquerdo.',
+        neuro: 'Glasgow 15, pupilas isocóricas, move os quatro membros.',
+        pele: 'Extremidades frias. Escoriações nos membros.'
+      },
+      ex: {
+        pocus: 'FAST positivo: líquido livre no espaço esplenorrenal e na pelve. Pericárdio sem derrame. Deslizamento pleural presente bilateralmente (sem pneumotórax).',
+        rx: 'Sem pneumotórax ou hemotórax. Fraturas do 9º e do 10º arcos costais à esquerda.',
+        hemo: 'Hb 10,2 g/dL · Ht 30% · Leucócitos 14.000/mm³ · Plaquetas 210.000/mm³',
+        lactato: 'Lactato 4,8 mmol/L.',
+        gaso: 'pH 7,28 · pCO₂ 32 mmHg · HCO₃ 16 mEq/L · BE −9',
+        coag: 'TAP 78% · INR 1,2 · TTPa 34 s',
+        tc_abd: 'Laceração esplênica grau IV com hemoperitônio volumoso.'
+      },
+      dx: 'Trauma abdominal fechado com choque hemorrágico (lesão de baço)',
+      ddx: ['Pneumotórax hipertensivo', 'Tamponamento cardíaco', 'Choque neurogênico', 'Fratura de pelve', 'Lesão renal isolada'],
+      req: ['mov', 'o2', 'sf', 'tranexamico'], bom: ['jejum'],
+      ruim: {
+        enoxaparina: [-15, 'anticoagular uma hemorragia ativa é um erro grave.'],
+        noradrenalina: [-8, 'no choque hemorrágico o problema é volume e controle do sangramento, não vasopressor.'],
+        cetoprofeno: [-6, 'AINE num paciente que está sangrando.']
+      },
+      essEx: ['pocus'], uteis: ['rx', 'hemo', 'lactato', 'gaso', 'coag', 'tc_abd', 'ecg', 'hgt', 'eas', 'rx_ext'],
+      destino: { transf: 20, obs: -20, alta: -40 },
+      pos: { sv: { pa: '96x60', fc: 118 }, ef: { geral: 'Após a reposição inicial: menos agitado, ainda taquicárdico.' } },
+      perola: 'No trauma grave: X (hemorragia exsanguinante), A com proteção cervical, B, C, D e E. Choque no trauma é hemorrágico até prova em contrário, e o FAST à beira-leito acha sangue no abdome em minutos. Dois acessos calibrosos, cristaloide aquecido limitado (até 1 L) e sangue cedo, hipotensão permissiva (PAS em torno de 90 mmHg até o controle do sangramento), ácido tranexâmico em até 3 h e aquecimento. Instável com FAST positivo vai para a laparotomia, não para a TC: na UPA, regulação imediata para o centro de trauma.'
+    },
+    {
+      id: 'intox', via: 'samu', cor: 'vermelho', sexo: 'M', idade: [18, 35], resumo: 'jovem que ingeriu chumbinho, babando e com falta de ar',
+      ritmo: 'aesp', quem: 'Equipe do SAMU',
+      fala: 'Ingeriu chumbinho há mais ou menos uma hora, depois de uma briga em casa. Muita secreção, pupila puntiforme e a saturação caindo.',
+      hda: 'Ingestão intencional de "chumbinho" (raticida ilegal, em geral um carbamato ou organofosforado) há cerca de 1 h. Vômitos, diarreia, suor intenso, salivação, falta de ar e tremores musculares.',
+      ant: 'Depressão, sem tratamento.', uso: 'Nenhum.', alergia: 'Nega.',
+      sv: { pa: '92x58', fc: 46, fr: 30, sat: 86, t: 36.2 },
+      ef: {
+        geral: 'Sonolento (Glasgow 12), sudorese profusa, salivação, lacrimejamento, incontinência urinária.',
+        cp: 'Pupilas puntiformes (miose), pouco reativas.',
+        cv: 'Bradicardia regular.',
+        resp: 'Broncorreia, estertores e sibilos difusos.',
+        abd: 'Ruídos hidroaéreos aumentados.',
+        neuro: 'Fasciculações em face e membros, fraqueza muscular.'
+      },
+      ex: {
+        ecg: 'Bradicardia sinusal, 46 bpm, QTc de 490 ms.',
+        gaso: 'pH 7,30 · pCO₂ 50 mmHg · pO₂ 54 mmHg · HCO₃ 24 mEq/L',
+        bioq: 'Ureia 30 mg/dL · Creatinina 0,9 mg/dL · Na 140 · K 3,7'
+      },
+      dx: 'Intoxicação por inibidor da colinesterase (chumbinho): síndrome colinérgica',
+      ddx: ['Intoxicação por opioide', 'Intoxicação por benzodiazepínico', 'Intoxicação por antidepressivo tricíclico', 'Crise de asma', 'AVC de tronco'],
+      req: ['o2', 'atropina', 'mov'], bom: ['sf'],
+      ruim: {
+        furosemida: [-8, 'a secreção pulmonar é colinérgica, não congestão: trata-se com atropina.'],
+        vni: [-6, 'com broncorreia e rebaixamento, VNI não protege a via aérea.']
+      },
+      essEx: [], uteis: ['ecg', 'gaso', 'bioq', 'hgt', 'hemo', 'rx'],
+      destino: { transf: 20, obs: -15, alta: -40 },
+      pos: { sv: { fc: 96, sat: 93, fr: 22, pa: '108x66' }, ef: { resp: 'Após atropinização: secreções secando, menos sibilos.', cp: 'Pupilas ainda mióticas, menos salivação.' } },
+      perola: 'Síndrome colinérgica (salivação, lacrimejamento, diarreia, broncorreia, broncoespasmo, bradicardia, miose e fasciculações): pense em organofosforado ou carbamato, como o chumbinho. A atropina é o antídoto dos efeitos muscarínicos: 1 a 2 mg EV, dobrando a dose a cada 5 min até secar a árvore brônquica (o alvo é a secreção, não a pupila). Oxigênio, via aérea (intubação se necessário, evitando succinilcolina) e descontaminação da pele. Tentativa de suicídio exige avaliação psiquiátrica. Disque-Intoxicação: 0800 722 6001.'
+    },
+    {
+      id: 'hipercalemia', via: 'samu', cor: 'vermelho', sexo: 'M', idade: [50, 70], resumo: 'renal crônico que faltou à hemodiálise, muito fraco e com pulso lento',
+      ritmo: 'aesp', quem: 'Esposa',
+      fala: 'Ele faz hemodiálise e faltou às duas últimas sessões. Hoje amanheceu muito fraco, mal consegue levantar as pernas.',
+      hda: 'Doença renal crônica em hemodiálise três vezes por semana; faltou às duas últimas sessões. Fraqueza progressiva nas pernas desde ontem, náuseas e palpitações. Comeu bastante banana e feijão no fim de semana. Quase não urina.',
+      ant: 'Doença renal crônica dialítica por hipertensão e diabetes.', uso: 'Anlodipino, insulina NPH e eritropoetina.', alergia: 'Nega.',
+      sv: { pa: '168x96', fc: 48, fr: 20, sat: 95, t: 36.3, hgt: 164 },
+      ef: {
+        geral: 'Prostrado, com edema de face e membros inferiores.',
+        cv: 'Bradicardia de ritmo regular. Fístula arteriovenosa no braço esquerdo, com frêmito.',
+        resp: 'Estertores discretos nas bases.',
+        neuro: 'Fraqueza simétrica nos membros inferiores (força grau 3), reflexos diminuídos, sensibilidade preservada.'
+      },
+      ex: {
+        ecg: 'Ondas T apiculadas e simétricas de V2 a V5, onda P achatada, QRS alargado (140 ms), FC 48 bpm.',
+        bioq: 'Ureia 212 mg/dL · Creatinina 11,4 mg/dL · Na 134 · K 7,6 mEq/L',
+        gaso: 'pH 7,24 · pCO₂ 30 mmHg · HCO₃ 13 mEq/L',
+        hemo: 'Hb 9,4 g/dL · Leucócitos 7.200/mm³ · Plaquetas 190.000/mm³'
+      },
+      dx: 'Hipercalemia grave em paciente dialítico, com alterações no ECG',
+      ddx: ['BAV total por doença do sistema de condução', 'Síndrome de Guillain-Barré', 'IAM com bradiarritmia', 'Intoxicação por betabloqueador', 'Hipocalemia'],
+      req: ['mov', 'calcio', 'insulina', 'glicose'], bom: ['salbutamol'],
+      ruim: {
+        potassio: [-25, 'repor potássio num paciente com K de 7,6 é um erro potencialmente fatal.'],
+        furosemida: [-3, 'paciente anúrico em diálise: diurético não vai eliminar potássio.']
+      },
+      essEx: ['ecg', 'bioq'], uteis: ['gaso', 'hemo', 'hgt', 'trop'],
+      destino: { transf: 20, obs: -15, alta: -40 },
+      pos: { sv: { fc: 72 }, ef: { cv: 'Após o cálcio e a insulina com glicose: QRS mais estreito, FC 72 bpm.' } },
+      perola: 'Hipercalemia com alteração no ECG (T apiculada, P achatada, QRS largo) é emergência: 1) estabilizar a membrana com gluconato de cálcio 10% EV, que age em minutos e pode ser repetido; 2) deslocar o potássio para dentro das células com insulina regular 10 U + glicose 25 g e salbutamol inalatório; 3) retirar o potássio do corpo: diálise de urgência no paciente dialítico. Monitorize glicemia e ECG. Com ECG típico, não espere o resultado do potássio.'
     }
   ];
 

@@ -9,13 +9,28 @@
   const RT = (U.RT = U.RT || {});
 
   // ---------------------------------------------------------------- estado novo e agenda
+  // Casos já vistos em plantões anteriores (guardados no navegador) vão para o fim do baralho.
+  const vistos = () => new Set(U.guarda.ler('upa-vistos', []));
+  const marcaVisto = id => {
+    let v = U.guarda.ler('upa-vistos', []);
+    if (v.includes(id)) return;
+    v.push(id);
+    const via = U.CASO[id].via;
+    const total = D.CASOS.filter(c => c.via === via).length;
+    if (v.filter(x => U.CASO[x] && U.CASO[x].via === via).length >= total) v = v.filter(x => U.CASO[x] && U.CASO[x].via !== via).concat(id);
+    U.guarda.gravar('upa-vistos', v);
+  };
+  const baralho = ids => {
+    const vs = vistos();
+    return U.embaralha(ids.filter(id => !vs.has(id))).concat(U.embaralha(ids.filter(id => vs.has(id))));
+  };
   U.geraAgenda = dur => {
-    const porta = D.CASOS.filter(c => c.via === 'porta');
-    const samu = U.embaralha(D.CASOS.filter(c => c.via === 'samu'));
-    if (samu[0].chegaEmPCR) samu.push(samu.shift());
+    const porta = D.CASOS.filter(c => c.via === 'porta').map(c => c.id);
+    const samu = baralho(D.CASOS.filter(c => c.via === 'samu').map(c => c.id));
+    if (U.CASO[samu[0]].chegaEmPCR) samu.push(samu.shift());
     let deck = [];
     const tira = filtro => {
-      if (!deck.length) deck = U.embaralha(porta.map(c => c.id));
+      if (!deck.length) deck = baralho(porta);
       let i = filtro ? deck.findIndex(id => filtro(U.CASO[id])) : 0;
       if (i < 0) i = 0;
       return deck.splice(i, 1)[0];
@@ -23,13 +38,13 @@
     const ag = [{ t: 1.5, caso: tira(c => c.facil) }];
     let t = 1.5, n = 1;
     for (;;) {
-      t += U.rint(15, 30);
+      t += n === 1 ? U.rint(16, 24) : U.rint(30, 52);
       if (t > dur - 35) break;
       ag.push({ t, caso: tira(n < 3 ? c => c.facil || c.cor === 'verde' || c.cor === 'azul' : null) });
       n++;
     }
-    const nS = dur >= 720 ? 4 : 2;
-    for (let i = 0; i < nS; i++) ag.push({ t: Math.round(42 + (i * (dur - 110)) / nS + U.rint(0, 22)), caso: samu[i % samu.length].id });
+    const nS = dur >= 720 ? 3 : 2;
+    for (let i = 0; i < nS; i++) ag.push({ t: Math.round(48 + (i * (dur - 110)) / nS + U.rint(0, 22)), caso: samu[i % samu.length] });
     ag.sort((a, b) => a.t - b.t);
     return ag;
   };
@@ -54,8 +69,12 @@
     const c = U.CASO[casoId], s = S();
     const idade = U.rint(c.idade[0], c.idade[1]);
     let nome;
-    do nome = `${U.pick(D.NOMES[c.sexo])} ${U.pick(D.NOMES.S)}${Math.random() < 0.4 ? ' ' + U.pick(D.NOMES.S) : ''}`;
-    while (s.pac.some(q => q.nome.split(' ')[0] === nome.split(' ')[0] || q.nome === nome));
+    do {
+      const s1 = U.pick(D.NOMES.S);
+      let s2 = '';
+      if (Math.random() < 0.4) do s2 = U.pick(D.NOMES.S); while (s2 === s1);
+      nome = `${U.pick(D.NOMES[c.sexo])} ${s1}${s2 ? ' ' + s2 : ''}`;
+    } while (s.pac.some(q => q.nome.split(' ')[0] === nome.split(' ')[0] || q.nome === nome));
     const p = {
       id: s.prox++, caso: casoId, nome, idade, sexo: c.sexo, cor: null, via: c.via, ap: U.aparencia(c.sexo, idade),
       x: 0, z: 0, ry: 0, fase: '', postura: 'pe', transp: false, seat: null, alvo: null, depois: null, tm: s.t,
@@ -65,6 +84,7 @@
       ambPedida: false, criado: s.t, antesErro: [], convulsiona: !!c.convulsiona, rcpPts: null
     };
     s.pac.push(p);
+    marcaVisto(casoId);
     return p;
   };
 
@@ -101,6 +121,9 @@
     p.fase = p.depois;
     p.depois = null;
     p.tm = S().t;
+    // O relógio da espera (meta da cor) só começa quando o paciente chega ao local
+    // de atendimento: cadeira da espera, leito da sala vermelha, corredor ou observação.
+    if (p.fase === 'aguarda' && p.cor && p.chegada == null) p.chegada = S().t;
     aoChegar(p);
   };
   const aoChegar = p => {
@@ -141,7 +164,7 @@
       p.z = 15.4;
       p.ry = Math.PI;
       p.transp = true;
-      p.chegada = S().t;
+      p.chegada = null;
       p.atendidoEm = null;
       p.stab = 70;
       const s = livres('sv')[0] || livres('corr')[0] || livres('obs')[0];
@@ -162,7 +185,7 @@
   const classifica = p => {
     const c = caso(p), s = S();
     p.cor = c.cor;
-    p.chegada = s.t;
+    p.chegada = null;
     p.stab = p.cor === 'vermelho' ? 72 : p.cor === 'laranja' ? 80 : 90;
     let seat = null;
     if (p.cor === 'vermelho') seat = livres('sv')[0] || livres('corr')[0] || livres('obs')[0];
@@ -451,7 +474,8 @@
     if (id === 'hgt') return `Glicemia capilar: ${vitais(p).hgt} mg/dL.`;
     if (c.ex[id]) return c.ex[id];
     if (id === 'ecg') return `Ritmo sinusal, FC ${vitais(p).fc} bpm, eixo normal, sem alterações de repolarização.`;
-    return D.NORMAL_EX[id];
+    const n = D.NORMAL_EX[id];
+    return typeof n === 'function' ? n(p) : n;
   };
 
   // ---------------------------------------------------------------- avaliação
@@ -472,11 +496,14 @@
       }
     }
     if (c.essEx.length) {
-      const feitos = c.essEx.filter(id => p.ex[id]);
-      const v = Math.round((10 * feitos.length) / c.essEx.length);
+      // Cada item de essEx é um exame ou uma lista de alternativas (qualquer uma vale).
+      const grupos = c.essEx.map(g => [].concat(g));
+      const feito = g => g.some(id => p.ex[id]);
+      const v = Math.round((10 * grupos.filter(feito).length) / grupos.length);
       n += v;
-      const falta = c.essEx.filter(id => !p.ex[id]).map(id => U.EXA[id].n);
-      add(falta.length ? `Exame essencial não pedido: ${falta.join(', ')}` : `Pediu os exames essenciais (${c.essEx.map(id => U.EXA[id].n).join(', ')})`, v, falta.length ? 'erro' : 'ok');
+      const falta = grupos.filter(g => !feito(g)).map(g => g.map(id => U.EXA[id].n).join(' ou '));
+      const ok = grupos.map(g => g.filter(id => p.ex[id]).map(id => U.EXA[id].n).join(' e '));
+      add(falta.length ? `Exame essencial não pedido: ${falta.join('; ')}` : `Pediu os exames essenciais (${ok.join(', ')})`, v, falta.length ? 'erro' : 'ok');
     } else { n += 10; add('Nenhum exame era essencial', 10); }
     const dv = c.destino[p.dest] ?? 0;
     n += dv;
@@ -488,7 +515,7 @@
     for (const id of p.antesErro) { const a = c.antes[id]; n += a.pts; add(a.msg[0].toUpperCase() + a.msg.slice(1), a.pts); }
     if (c.bonus && c.bonus.ecg10 && p.ex.ecg && p.ex.ecg.pedido - p.chegada <= 10) { n += 5; add('ECG em até 10 minutos da chegada', 5); }
     if (c.bonus && c.bonus.atb60 && p.rx.ceftriaxona && p.rx.ceftriaxona.presc - p.chegada <= 60) { n += 5; add('Antibiótico na primeira hora', 5); }
-    const uteis = new Set([...c.essEx, ...c.uteis]);
+    const uteis = new Set([...c.essEx.flat(), ...c.uteis]);
     const desn = Object.keys(p.ex).filter(id => !uteis.has(id));
     if (desn.length) { const v = -Math.min(8, desn.length * 2); n += v; add(`Exames sem indicação: ${desn.map(id => U.EXA[id].n).join(', ')}`, v); }
     const cor = CORES[p.cor], tol = Math.max(8, cor.meta * 0.25);
@@ -550,14 +577,31 @@
   };
 
   // ---------------------------------------------------------------- ficha (prontuário)
-  let fichaP = null, aba = 'anamnese', busca = '';
+  let fichaP = null, aba = 'anamnese';
+  const busca = { exames: '', prescricao: '' };
+  const catAbertas = new Set();
+  // Busca sem acento, por início de palavra, em nome, descrição, sinônimos e nomes comerciais.
+  const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const termos = q => norm(q).split(/[^a-z0-9]+/).filter(Boolean);
+  const casa = (qs, t) => {
+    if (!qs.length) return true;
+    const ps = norm(t).split(/[^a-z0-9]+/);
+    return qs.every(q => ps.some(w => w.startsWith(q)));
+  };
+  const textoMed = m => `${m.n} ${m.d} ${m.k || ''} ${m.id} ${m.c}`;
+  const textoEx = e => `${e.n} ${e.d || ''} ${e.k || ''} ${e.id} ${e.c}`;
+  const campoBusca = (qual, ph) => `<div class="busca-fixa"><input type="search" class="busca" id="f-busca" data-qual="${qual}" placeholder="${ph}" aria-label="${ph}" value="${esc(busca[qual])}" autocomplete="off" spellcheck="false" enterkeyhint="done"></div>`;
+  const focaBusca = () => {
+    if (document.body.classList.contains('toque')) return;
+    setTimeout(() => { const i = $('#f-busca'); if (i) { i.focus({ preventScroll: true }); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (e) { /* sem seleção */ } } }, 30);
+  };
   U.fichaAtual = () => fichaP;
   U.abreFicha = p => {
     fichaP = p;
     S().fichaDe = p.id;
     if (p.atendidoEm == null) p.atendidoEm = S().t;
     aba = p.fin ? 'conduta' : 'anamnese';
-    busca = '';
+    busca.exames = busca.prescricao = '';
     $('#ficha').hidden = false;
     document.body.classList.add('ficha-aberta');
     renderTudo();
@@ -585,7 +629,12 @@
     }
     $('#cena').focus();
   };
-  U.abaFicha = a => { if (fichaP) { aba = a; renderTudo(); } };
+  U.abaFicha = a => {
+    if (!fichaP) return;
+    aba = a;
+    renderTudo();
+    if (a === 'prescricao' || a === 'exames') focaBusca();
+  };
 
   const renderCab = () => {
     const p = fichaP, c = caso(p), s = S(), cor = p.cor ? CORES[p.cor] : null;
@@ -597,7 +646,7 @@
     cab.innerHTML = `<div class="linha1"><div><h2>${esc(p.nome)}</h2>
       <div class="meta">${p.idade} anos · ${p.sexo === 'F' ? 'feminino' : 'masculino'} · ${esc(U.local(p))}</div></div>
       ${cor ? `<span class="tag${p.cor === 'amarelo' ? ' escuro' : ''}">${cor.n} · ${cor.s}</span>` : ''}</div>
-      <div class="meta">${p.via === 'samu' ? 'Trazido pelo SAMU' : 'Classificado'} às ${U.hora(p.chegada ?? s.t)} · esperou ${esp} min pelo atendimento${cor ? ` (meta ${cor.meta ? cor.meta + ' min' : 'imediato'})` : ''}${p.fin ? ' · atendimento finalizado' : ''}</div>
+      <div class="meta">${p.via === 'samu' ? 'Trazido pelo SAMU' : 'Aguardando'} desde ${U.hora(p.chegada ?? s.t)} · esperou ${esp} min pelo atendimento${cor ? ` (meta ${cor.meta ? cor.meta + ' min' : 'imediato'})` : ''}${p.fin ? ' · atendimento finalizado' : ''}</div>
       <div class="barra" role="img" aria-label="Estabilidade ${Math.round(st)}%"><i style="width:${Math.max(3, st)}%;background:${corB}"></i></div>
       <div class="estado"><span>Estado: ${estado}</span><span>${p.melhorou ? 'Melhorando após o tratamento' : c.req.length && !p.posPCR ? 'Sem o tratamento necessário' : ''}</span></div>`;
     const novos = Object.keys(p.ex).filter(id => s.t >= p.ex[id].pronto && !p.exVisto[id]).length;
@@ -610,6 +659,22 @@
     });
   };
 
+  const itemExame = (p, e) => {
+    const r = p.ex[e.id], s = S();
+    const info = `${e.d ? esc(e.d) + ' · ' : ''}`;
+    if (!r) return `<div class="item"><div><b>${e.n}</b><small>${info}resultado em ~${e.t} min</small></div><button type="button" class="acao" data-ex="${e.id}">Solicitar</button></div>`;
+    if (s.t < r.pronto) return `<div class="item"><div><b>${e.n}</b><small>Pedido às ${U.hora(r.pedido)}</small></div><span class="status">Em andamento · ${Math.ceil(r.pronto - s.t)} min</span></div>`;
+    const novo = !p.exVisto[e.id];
+    p.exVisto[e.id] = true;
+    return `<div class="item"><div><b>${e.n}</b><small>Liberado às ${U.hora(r.pronto)}</small></div><span class="status ok">Pronto</span><div class="res${novo ? ' novo' : ''}">${esc(resultadoExame(p, e.id))}</div></div>`;
+  };
+  const itemMed = (p, m, comGrupo) => {
+    const r = p.rx[m.id], s = S();
+    const st = !r ? `<button type="button" class="acao" data-rx="${m.id}">Prescrever</button>`
+      : p.aplic[m.id] != null ? `<span class="status ok">Feito às ${U.hora(p.aplic[m.id])}</span>`
+        : `<span class="status">Enfermagem: ${Math.max(1, Math.ceil(r.adm - s.t))} min</span>`;
+    return `<div class="item"><div><b>${esc(m.n)}</b><small>${esc(m.d)}${comGrupo ? ' · ' + esc(m.c) : ''}</small></div>${st}</div>`;
+  };
   const renderCorpo = () => {
     const p = fichaP, c = caso(p), s = S(), corpo = $('#f-corpo');
     corpo.style.setProperty('--cor', p.cor ? CORES[p.cor].hex : '#888');
@@ -633,38 +698,36 @@
         : `<div class="item"><div><b>${n}</b></div><button type="button" class="acao" data-ef="${k}">Examinar</button></div>`).join('');
       if (p.ef.length < D.SISTEMAS.length) h += `<div class="botoes"><button type="button" class="secundario" data-ef="*">Examinar todos os sistemas</button></div>`;
     } else if (aba === 'exames') {
-      h += '<h3>Exames da UPA</h3><p class="pend-aviso">Os resultados saem com o tempo do plantão. Peça só o que muda a conduta: exames sem indicação tiram pontos.</p>';
-      for (const e of D.EXAMES) {
-        const r = p.ex[e.id];
-        if (e.indisp) { h += `<div class="item"><div><b>${e.n}</b><small>Indisponível na UPA</small></div><span class="status">—</span><div class="res">${esc(D.NORMAL_EX.tc)}</div></div>`; continue; }
-        if (!r) h += `<div class="item"><div><b>${e.n}</b><small>Resultado em ~${e.t} min</small></div><button type="button" class="acao" data-ex="${e.id}">Solicitar</button></div>`;
-        else if (s.t < r.pronto) h += `<div class="item"><div><b>${e.n}</b><small>Pedido às ${U.hora(r.pedido)}</small></div><span class="status">Em andamento · ${Math.ceil(r.pronto - s.t)} min</span></div>`;
-        else {
-          const novo = !p.exVisto[e.id];
-          p.exVisto[e.id] = true;
-          h += `<div class="item"><div><b>${e.n}</b><small>Liberado às ${U.hora(r.pronto)}</small></div><span class="status ok">Pronto</span><div class="res${novo ? ' novo' : ''}">${esc(resultadoExame(p, e.id))}</div></div>`;
+      h += campoBusca('exames', 'Buscar exame: ultrassom, raio-x, ECG, troponina…');
+      const qs = termos(busca.exames);
+      if (!qs.length) h += '<p class="pend-aviso">Os resultados saem com o tempo do plantão. Peça só o que muda a conduta: exames sem indicação tiram pontos.</p>';
+      let algum = false;
+      for (const grupo of ['Beira-leito', 'Laboratório', 'Imagem']) {
+        const es = D.EXAMES.filter(e => e.c === grupo && casa(qs, textoEx(e)));
+        if (!es.length) continue;
+        algum = true;
+        h += `<h3>${grupo}</h3>` + es.map(e => itemExame(p, e)).join('');
+      }
+      if (!algum) h += '<p class="pend-aviso">Nenhum exame com esse nome. Tente “ultrassom”, “raio” ou “tomografia”.</p>';
+    } else if (aba === 'prescricao') {
+      h += campoBusca('prescricao', 'Buscar remédio ou procedimento: dipirona, soro, tala…');
+      const qs = termos(busca.prescricao);
+      if (qs.length) {
+        const ms = D.MEDS.filter(m => casa(qs, textoMed(m)));
+        const livres = ms.filter(m => !p.rx[m.id]).length;
+        h += ms.length
+          ? `<p class="dica-busca">${ms.length} resultado${ms.length > 1 ? 's' : ''}${livres === 1 ? ' · Enter prescreve' : ''}</p>` + ms.map(m => itemMed(p, m, true)).join('')
+          : '<p class="pend-aviso">Nada encontrado. Tente o princípio ativo, o nome comercial ou parte dele.</p>';
+      } else {
+        const feitas = D.MEDS.filter(m => p.rx[m.id]);
+        if (feitas.length) h += '<h3>Prescrito neste atendimento</h3>' + feitas.map(m => itemMed(p, m)).join('');
+        h += `<h3>Por grupo</h3>`;
+        for (const cat of [...new Set(D.MEDS.map(m => m.c))]) {
+          const ms = D.MEDS.filter(m => m.c === cat);
+          const n = ms.filter(m => p.rx[m.id]).length;
+          h += `<details class="grupo" data-cat="${esc(cat)}"${catAbertas.has(cat) ? ' open' : ''}><summary><b>${esc(cat)}</b><span>${ms.length} itens${n ? ` · ${n} prescrito${n > 1 ? 's' : ''}` : ''}</span></summary>${ms.map(m => itemMed(p, m)).join('')}</details>`;
         }
       }
-    } else if (aba === 'prescricao') {
-      h += `<input type="search" class="busca" id="f-busca" placeholder="Buscar medicação ou procedimento…" aria-label="Buscar na prescrição" value="${esc(busca)}">`;
-      const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      const qs = norm(busca).split(/[^a-z0-9]+/).filter(Boolean);
-      const casa = t => { const ps = norm(t).split(/[^a-z0-9]+/); return qs.every(q => ps.some(w => w.startsWith(q))); };
-      const cats = [...new Set(D.MEDS.map(m => m.c))];
-      let algum = false;
-      for (const cat of cats) {
-        const ms = D.MEDS.filter(m => m.c === cat && (!qs.length || casa(m.n + ' ' + m.d + ' ' + m.id)));
-        if (!ms.length) continue;
-        algum = true;
-        h += `<h3>${cat}</h3>` + ms.map(m => {
-          const r = p.rx[m.id];
-          const st = !r ? `<button type="button" class="acao" data-rx="${m.id}">Prescrever</button>`
-            : p.aplic[m.id] != null ? `<span class="status ok">Feito às ${U.hora(p.aplic[m.id])}</span>`
-              : `<span class="status">Enfermagem: ${Math.max(1, Math.ceil(r.adm - s.t))} min</span>`;
-          return `<div class="item"><div><b>${esc(m.n)}</b><small>${esc(m.d)}</small></div>${st}</div>`;
-        }).join('');
-      }
-      if (!algum) h += '<p class="pend-aviso">Nada encontrado com esse nome.</p>';
     } else if (aba === 'conduta') {
       if (p.fin) {
         h += `<h3>Atendimento finalizado</h3><p>Diagnóstico: <b>${esc(p.dx)}</b><br>Destino: <b>${esc(D.DESTINOS[p.dest])}</b></p>`;
@@ -681,15 +744,36 @@
       }
     }
     corpo.innerHTML = h;
-    if (aba === 'prescricao') {
-      const inp = $('#f-busca');
+    const inp = $('#f-busca');
+    if (inp) {
+      const qual = inp.dataset.qual;
       inp.addEventListener('input', () => {
-        busca = inp.value;
+        busca[qual] = inp.value;
         const pos = inp.selectionStart;
+        corpo.scrollTop = 0;
         renderCorpo();
         const i2 = $('#f-busca');
-        i2.focus();
+        i2.focus({ preventScroll: true });
         try { i2.setSelectionRange(pos, pos); } catch (e) { /* campo de busca sem seleção */ }
+      });
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && inp.value) {
+          e.preventDefault();
+          e.stopPropagation();
+          inp.value = '';
+          inp.dispatchEvent(new Event('input'));
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          // Com um único item ainda não pedido na busca, Enter pede esse item.
+          const bs = corpo.querySelectorAll(qual === 'prescricao' ? '[data-rx]' : '[data-ex]');
+          if (bs.length === 1 && inp.value.trim()) {
+            bs[0].click();
+            // pronto para a próxima busca
+            busca[qual] = '';
+            renderCorpo();
+            $('#f-busca').focus({ preventScroll: true });
+          } else if (inp.value.trim()) U.Som.falha();
+        }
       });
     }
   };
@@ -700,7 +784,7 @@
     if (!fichaP) return;
     if (!S().pac.includes(fichaP)) { U.fechaFicha(true); return; }
     renderCab();
-    if (aba === 'exames' || aba === 'sinais' || (aba === 'prescricao' && document.activeElement !== $('#f-busca'))) {
+    if ((aba === 'exames' || aba === 'sinais' || aba === 'prescricao') && document.activeElement !== $('#f-busca')) {
       const y = $('#f-corpo').scrollTop;
       renderCorpo();
       $('#f-corpo').scrollTop = y;
@@ -709,8 +793,14 @@
 
   $('#f-abas').addEventListener('click', e => {
     const b = e.target.closest('[data-aba]');
-    if (b) { aba = b.dataset.aba; renderTudo(); Som.clique(); }
+    if (b) { U.abaFicha(b.dataset.aba); Som.clique(); }
   });
+  // Lembra quais grupos da prescrição estão abertos (o evento toggle não borbulha).
+  $('#f-corpo').addEventListener('toggle', e => {
+    const d = e.target;
+    if (!d.dataset || !d.dataset.cat) return;
+    if (d.open) catAbertas.add(d.dataset.cat); else catAbertas.delete(d.dataset.cat);
+  }, true);
   $('#f-abas').addEventListener('keydown', e => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     const bs = [...document.querySelectorAll('#f-abas [data-aba]')];
@@ -744,7 +834,7 @@
       Som.clique();
     } else if (b.dataset.rx) {
       const id = b.dataset.rx, c = caso(p);
-      p.rx[id] = { presc: s.t, adm: s.t + (id === 'sutura' ? 8 : 3) };
+      p.rx[id] = { presc: s.t, adm: s.t + (U.MED[id].t ?? 3) };
       const a = c.antes && c.antes[id];
       if (a) {
         const ex = p.ex[a.ex];

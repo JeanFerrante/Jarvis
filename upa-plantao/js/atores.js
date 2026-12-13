@@ -32,14 +32,14 @@
     delete RT[id];
   };
   U.limpaAtores = () => Object.keys(RT).forEach(U.removeAtor);
-  const DISPNEIA = new Set(['asma', 'eap', 'anafilaxia', 'pac', 'sepse']);
+  const DISPNEIA = new Set(['asma', 'eap', 'anafilaxia', 'pac', 'sepse', 'tep', 'pneumotorax', 'dpoc', 'intox', 'trauma']);
 
   const marcaDe = (p, s) => {
     if (p.fase === 'pcr') return 'rcp';
     if (!p.cor || p.fase === 'obito' || p.fase === 'embarque' || (p.fase === 'movendo' && p.depois === 'saindo')) return null;
+    // A cor da classificação aparece na etiqueta com nome e idade (jogo.js); aqui só os alertas.
     if (Object.keys(p.ex).some(id => s.t >= p.ex[id].pronto && !p.exVisto[id])) return 'pronto';
-    if (p.fin) return null;
-    return p.cor;
+    return null;
   };
 
   U.atualizaPacientes = (dt, tReal, fator) => {
