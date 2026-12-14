@@ -40,19 +40,30 @@ sinônimo e sem acento, como "novalgina" ou "ultrassom"); Enter prescreve
 quando sobra um resultado só. Os exames incluem laboratório, ECG, raio X,
 ultrassom (POCUS/FAST, abdome, pélvico, doppler) e tomografia.
 
-O plantão tem 46 casos. Os que você ainda não atendeu têm prioridade no
+O plantão tem 47 casos. Os que você ainda não atendeu têm prioridade no
 sorteio, então os casos se repetem pouco até você passar por todos.
 
-A prescrição tem 93 itens: soros (SF 0,9%, Ringer lactato, SG 5%), analgesia,
+A prescrição tem 95 itens: soros (SF 0,9%, Ringer lactato, SG 5%), analgesia,
 cardiovascular, antibióticos (amoxicilina, azitromicina, claritromicina,
 levofloxacino, cefalexina, ceftriaxona e outros), metabólico, neurológico,
 drogas de intubação (etomidato, cetamina, propofol, midazolam, fentanil,
 succinilcolina, rocurônio) e procedimentos.
 
+Na **sala vermelha** a equipe está no leito: o botão vira **Dar agora** e a
+medicação entra na hora. Nas outras salas a enfermagem leva poucos minutos.
+Cada item aplicado tem resposta imediata conforme o quadro: o paciente melhora,
+melhora em parte, não muda ou piora (por exemplo, ventilação não invasiva num
+pneumotórax hipertensivo derruba a pressão). A resposta aparece embaixo do
+item, com os sinais antes e depois. Os leitos da sala vermelha e da observação
+têm monitor ao vivo, e a ficha mostra PA, FC, SpO₂ e FR no cabeçalho.
+
 ## Procedimentos guiados em 3D
 
-A sutura e a intubação têm, na prescrição, o botão **Fazer você** (o
-**Pedir à equipe** continua lá). O procedimento abre uma cena 3D própria com o
+Procedimentos do médico (sutura, intubação, drenagem torácica, punção de
+alívio, cardioversão, manobra vagal, marcapasso) são feitos por você, não pela
+enfermagem. Na prescrição eles têm **Fazer em 3D** (quando há versão guiada) e
+**Fazer direto**, que conclui na hora e avança o relógio pelo tempo do
+procedimento. O procedimento em 3D abre uma cena própria com o
 relógio do plantão parado. Você escolhe o próximo passo numa bandeja de ações,
 que inclui condutas erradas de propósito, e faz a parte manual na cena. No
 fim, uma nota de acerto entra na avaliação do caso e o relógio avança o tempo
@@ -70,12 +81,22 @@ do procedimento.
   com monitor (W/S avança e recua a lâmina, A/D centraliza, Espaço levanta, V
   ventila se a saturação cair, clique na glote), confirmação pela capnografia e
   pela ausculta, fixação, ventilação protetora e sedação.
+- **Drenagem torácica** (no próprio leito ou na sala de procedimentos, 15 min):
+  no pneumotórax hipertensivo, punção de alívio antes (4º ou 5º espaço na linha
+  axilar média, ou 2º espaço na hemiclavicular). Depois: material e calibre do
+  dreno, braço acima da cabeça, triângulo de segurança no 5º espaço intercostal
+  (entre as linhas axilares anterior e média, clicando no espaço e não sobre a
+  costela), antissepsia, campos, anestesia por planos até a pleura, incisão sobre
+  a costela de baixo, dissecção romba rente à borda superior dela, dedo na
+  cavidade, dreno rumo ao ápice (ar) ou posterior (sangue), selo d’água abaixo
+  do tórax, fixação e RX. O monitor responde a cada etapa.
 - **Apendicectomia aberta** (só no treino, porque a UPA não opera): time-out,
   antibiótico, antissepsia, ponto de McBurney, incisão, abertura por planos,
   ceco, mesoapêndice, ligadura da base, secção, coto e fechamento.
 
-Os três ficam também em **Treino de procedimentos**, na tela inicial e na
-pausa (Esc), com pacientes e cenários sorteados.
+Os quatro ficam também em **Treino de procedimentos**, na tela inicial e na
+pausa (Esc), com pacientes e cenários sorteados (a drenagem sorteia
+pneumotórax hipertensivo, pneumotórax espontâneo ou hemotórax).
 
 Pacientes graves pioram com o tempo e podem parar. A parada abre o minijogo de
 reanimação: compressões no ritmo (Espaço), análise de ritmo a cada ciclo,
@@ -86,13 +107,13 @@ choque, adrenalina e amiodarona.
 | Arquivo | Conteúdo |
 | --- | --- |
 | `index.html` | Página, HUD, ficha, modais e estilos |
-| `js/casos.js` | 46 casos clínicos, 24 exames (inclusive imagem), 93 medicações e procedimentos e protocolo de Manchester |
+| `js/casos.js` | 47 casos clínicos, 24 exames (inclusive imagem), 95 medicações e procedimentos e protocolo de Manchester |
 | `js/base.js` | Utilidades, som sintetizado (WebAudio), renderizador, mapa em grade, colisão e caminho (A*) |
 | `js/mundo.js` | Prédio, mobília, rua, comércio, céu, letreiros e mapa do radar |
 | `js/pessoas.js` | Personagens articulados, poses, marcadores e veículos |
-| `js/clinica.js` | Fluxo dos pacientes, piora, ficha, avaliação e pontuação |
+| `js/clinica.js` | Fluxo dos pacientes, piora, resposta imediata ao tratamento, ficha, avaliação e pontuação |
 | `js/rcp.js` | Minijogo de RCP |
-| `js/procedimentos.js` | Procedimentos guiados em 3D: sutura, intubação e apendicectomia |
+| `js/procedimentos.js` | Procedimentos guiados em 3D: sutura, intubação, drenagem torácica e apendicectomia |
 | `js/atores.js` | Pacientes e equipe em 3D, ambulância com sirene e trânsito |
 | `js/jogo.js` | Laço principal, câmera, controles, HUD e telas |
 | `vendor/three.min.js` | three.js 0.149.0 (MIT), ver `vendor/VERSIONS.txt` |

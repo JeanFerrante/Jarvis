@@ -94,8 +94,8 @@ window.UPA_DADOS = (() => {
   };
 
   const MEDS = [
-    { id: 'mov', k: 'monitor acesso venoso veia', t: 2, n: 'Monitorização + acesso venoso', d: 'monitor multiparamétrico, acesso venoso calibroso', c: 'Suporte' },
-    { id: 'o2', k: 'oxigenio cateter mascara', t: 1, n: 'Oxigênio suplementar', d: 'cateter nasal ou máscara', c: 'Suporte' },
+    { id: 'mov', k: 'monitor acesso venoso veia', t: 1, n: 'Monitorização + acesso venoso', d: 'monitor multiparamétrico, acesso venoso calibroso', c: 'Suporte' },
+    { id: 'o2', k: 'oxigenio cateter mascara', t: 0.5, n: 'Oxigênio suplementar', d: 'cateter nasal ou máscara', c: 'Suporte' },
     { id: 'vni', k: 'cpap bipap ventilacao', n: 'Ventilação não invasiva', d: 'CPAP ou BiPAP', c: 'Suporte' },
     { id: 'sf', k: 'soro fisiologico sf 0,9 salina volume hidratacao cristaloide', n: 'Soro fisiológico 0,9% EV', d: 'expansão volêmica ou hidratação venosa', c: 'Suporte' },
     { id: 'ringer', k: 'soro ringer lactato rl cristaloide volume hidratacao', n: 'Ringer lactato EV', d: 'cristaloide balanceado para expansão volêmica', c: 'Suporte' },
@@ -180,13 +180,15 @@ window.UPA_DADOS = (() => {
     { id: 'fentanil', k: 'fentanila fentanest opioide sedacao analgesia', n: 'Fentanil 1–3 mcg/kg EV', d: 'opioide potente, analgesia e sedação', c: 'Via aérea e sedação' },
     { id: 'succinilcolina', k: 'suxametonio quelicin bloqueador neuromuscular despolarizante', n: 'Succinilcolina 1,5 mg/kg EV', d: 'bloqueador neuromuscular de ação rápida e curta', c: 'Via aérea e sedação' },
     { id: 'rocuronio', k: 'esmeron bloqueador neuromuscular', n: 'Rocurônio 1,2 mg/kg EV', d: 'bloqueador neuromuscular não despolarizante', c: 'Via aérea e sedação' },
-    { id: 'iot', k: 'intubacao orotraqueal entubar via aerea definitiva sequencia rapida tubo', t: 6, g: 'iot', n: 'Intubação orotraqueal (sequência rápida)', d: 'via aérea definitiva com ventilação mecânica', c: 'Via aérea e sedação' },
-    { id: 'sutura', k: 'ponto suturar fio corte laceracao', t: 8, g: 'sutura', n: 'Limpeza e sutura', d: 'SF, lidocaína 2% e fio de náilon', c: 'Procedimentos' },
-    { id: 'tala', k: 'gesso imobilizacao ortese', t: 6, n: 'Imobilização com tala gessada', d: 'tala ou órtese, com elevação do membro', c: 'Procedimentos' },
-    { id: 'sng', k: 'sonda nasogastrica', t: 5, n: 'Sonda nasogástrica aberta', d: 'descompressão gástrica', c: 'Procedimentos' },
-    { id: 'drenagem', k: 'dreno toracico', t: 10, n: 'Drenagem torácica em selo d’água', d: 'dreno no 5º espaço intercostal, linha axilar média', c: 'Procedimentos' },
-    { id: 'vagal', k: 'valsalva', t: 1, n: 'Manobra vagal modificada', d: 'Valsalva com elevação das pernas', c: 'Procedimentos' },
-    { id: 'marcapasso', k: 'marca-passo transcutaneo mp', t: 4, n: 'Marca-passo transcutâneo', d: 'pás no tórax, com analgesia e sedação', c: 'Procedimentos' }
+    { id: 'iot', k: 'intubacao orotraqueal entubar via aerea definitiva sequencia rapida tubo', t: 6, g: 'iot', quem: 'med', n: 'Intubação orotraqueal (sequência rápida)', d: 'via aérea definitiva com ventilação mecânica', c: 'Via aérea e sedação' },
+    { id: 'sutura', k: 'ponto suturar fio corte laceracao', t: 8, g: 'sutura', quem: 'med', n: 'Limpeza e sutura', d: 'SF, lidocaína 2% e fio de náilon', c: 'Procedimentos' },
+    { id: 'tala', k: 'gesso imobilizacao ortese', t: 4, n: 'Imobilização com tala gessada', d: 'tala ou órtese, com elevação do membro', c: 'Procedimentos' },
+    { id: 'sng', k: 'sonda nasogastrica', t: 3, n: 'Sonda nasogástrica aberta', d: 'descompressão gástrica', c: 'Procedimentos' },
+    { id: 'drenagem', k: 'dreno toracico drenar torax selo dagua toracostomia hemotorax pneumotorax', t: 10, g: 'dreno', quem: 'med', n: 'Drenagem torácica em selo d’água', d: 'dreno no 5º espaço intercostal, entre as linhas axilares anterior e média', c: 'Procedimentos' },
+    { id: 'descompressao', k: 'puncao de alivio agulha descompressao toracocentese pneumotorax hipertensivo jelco', t: 1, quem: 'med', n: 'Punção de alívio (descompressão por agulha)', d: 'cateter 14G no 4º–5º espaço intercostal, linha axilar média', c: 'Procedimentos' },
+    { id: 'vagal', k: 'valsalva', t: 1, quem: 'med', n: 'Manobra vagal modificada', d: 'Valsalva com elevação das pernas', c: 'Procedimentos' },
+    { id: 'marcapasso', k: 'marca-passo transcutaneo mp', t: 4, quem: 'med', n: 'Marca-passo transcutâneo', d: 'pás no tórax, com analgesia e sedação', c: 'Procedimentos' },
+    { id: 'cardioversao', k: 'cardioversao eletrica sincronizada choque cve', t: 3, quem: 'med', n: 'Cardioversão elétrica sincronizada', d: 'sob sedação, carga conforme o ritmo', c: 'Procedimentos' }
   ];
 
   const NOMES = {
@@ -1227,7 +1229,8 @@ window.UPA_DADOS = (() => {
       req: ['mov', ['vagal', 'adenosina']], bom: ['vagal', 'adenosina'],
       ruim: {
         diazepam: [-5, 'tratar como ansiedade sem reverter a arritmia.'],
-        atropina: [-10, 'atropina acelera ainda mais o coração.']
+        atropina: [-10, 'atropina acelera ainda mais o coração.'],
+        cardioversao: [-8, 'paciente estável: a cardioversão elétrica fica para quem tem hipotensão, dor torácica, rebaixamento ou choque.']
       },
       essEx: ['ecg'], uteis: ['bioq', 'hgt', 'trop', 'pocus'],
       destino: { alta: 20, obs: 12, transf: -10 },
@@ -1492,6 +1495,42 @@ window.UPA_DADOS = (() => {
       destino: { transf: 20, obs: -15, alta: -40 },
       pos: { sv: { fc: 72 }, ef: { cv: 'Após o cálcio e a insulina com glicose: QRS mais estreito, FC 72 bpm.' } },
       perola: 'Hipercalemia com alteração no ECG (T apiculada, P achatada, QRS largo) é emergência: 1) estabilizar a membrana com gluconato de cálcio 10% EV, que age em minutos e pode ser repetido; 2) deslocar o potássio para dentro das células com insulina regular 10 U + glicose 25 g e salbutamol inalatório; 3) retirar o potássio do corpo: diálise de urgência no paciente dialítico. Monitorize glicemia e ECG. Com ECG típico, não espere o resultado do potássio.'
+    },
+    {
+      id: 'pnxhiper', via: 'samu', cor: 'vermelho', sexo: 'M', idade: [20, 45], resumo: 'ciclista atropelado, com falta de ar intensa e pressão caindo',
+      ritmo: 'aesp', quem: 'Equipe do SAMU',
+      fala: 'Ciclista atropelado por carro, bateu o lado esquerdo do peito no capô. A saturação foi caindo no caminho e agora a pressão também.',
+      hda: 'Atropelamento há 25 min, com trauma no hemitórax esquerdo. Dor torácica e falta de ar progressivas. Chega em prancha, com colar cervical e máscara com reservatório a 15 L/min.',
+      ant: 'Hígido.', uso: 'Nenhum.', alergia: 'Nega.',
+      sv: { pa: '78x50', fc: 138, fr: 34, sat: 82, t: 36.2 },
+      ef: {
+        geral: 'Agitado, cianótico, com dispneia intensa; fala palavras soltas.',
+        cv: 'Turgência jugular, pulsos finos, taquicárdico. Bulhas abafadas à esquerda.',
+        resp: 'Hemitórax esquerdo hiperexpandido e pouco móvel, murmúrio vesicular abolido e hipertimpanismo à esquerda. Traqueia desviada para a direita. Enfisema subcutâneo na parede torácica esquerda.',
+        abd: 'Flácido e indolor.',
+        neuro: 'Glasgow 14 (confuso), pupilas isocóricas, move os quatro membros.',
+        pele: 'Escoriações no hemitórax esquerdo. Extremidades frias.'
+      },
+      ex: {
+        pocus: 'Sem deslizamento pleural e sem pulso pulmonar no hemitórax esquerdo (sinal do código de barras no modo M). Direita normal. Sem derrame pericárdico; veia cava inferior pletórica.',
+        rx: 'Pneumotórax hipertensivo à esquerda: pulmão colapsado, mediastino desviado para a direita e cúpula diafragmática rebaixada. Este RX não deveria esperar a descompressão.',
+        gaso: 'pH 7,24 · pCO₂ 52 mmHg · pO₂ 54 mmHg · HCO₃ 21 mEq/L',
+        hemo: 'Hb 13,1 g/dL · Ht 39% · Leucócitos 12.000/mm³ · Plaquetas 250.000/mm³',
+        ecg: 'Taquicardia sinusal, FC 138 bpm, baixa voltagem.'
+      },
+      dx: 'Pneumotórax hipertensivo traumático à esquerda',
+      ddx: ['Tamponamento cardíaco', 'Hemotórax maciço', 'Choque hemorrágico abdominal', 'Contusão pulmonar', 'Tórax instável'],
+      req: ['o2', 'mov', 'descompressao', 'drenagem'], bom: ['sf', 'ringer', 'fentanil', 'morfina'],
+      ruim: {
+        vni: [-15, 'pressão positiva num pneumotórax hipertensivo não descomprimido piora o colapso circulatório.'],
+        iot: [-8, 'intubar e ventilar com pressão positiva antes de descomprimir pode levar à parada.'],
+        noradrenalina: [-8, 'o choque é obstrutivo: resolve com a descompressão, não com vasopressor.'],
+        furosemida: [-10, 'a turgência jugular vem da obstrução ao retorno venoso, não de congestão.']
+      },
+      essEx: [], uteis: ['pocus', 'gaso', 'hemo', 'ecg', 'rx'],
+      destino: { transf: 20, obs: -20, alta: -40 },
+      pos: { sv: { pa: '112x70', fc: 104, fr: 22, sat: 95 }, ef: { geral: 'Mais calmo, fala frases completas.', cv: 'Após a descompressão: jugulares planas, pulsos cheios.', resp: 'Após a drenagem: murmúrio vesicular presente à esquerda, dreno oscilando e borbulhando.' } },
+      perola: 'Pneumotórax hipertensivo é diagnóstico clínico: dispneia, hipotensão, turgência jugular, murmúrio abolido e hipertimpanismo, com desvio da traqueia como sinal tardio. Não espere o RX: descompressão imediata com cateter longo (no adulto, o ATLS 10ª edição indica o 4º ou 5º espaço intercostal, entre as linhas axilares anterior e média; o 2º espaço na linha hemiclavicular continua aceito, sobretudo em crianças), seguida de drenagem torácica no triângulo de segurança: 5º espaço intercostal, entre as linhas axilares anterior e média, passando sobre a borda superior da costela de baixo.'
     }
   ];
 

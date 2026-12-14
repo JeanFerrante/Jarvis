@@ -185,11 +185,7 @@
   };
 
   // ---------------------------------------------------------------- monitores, relógio, painel, TV
-  const monC = U.tela(256, 128), monG = monC.getContext('2d');
-  U.texMonitor = U.texDe(monC);
-  let monX = 0, monFase = 0;
-  monG.fillStyle = '#020604';
-  monG.fillRect(0, 0, 256, 128);
+  // Cada leito monitorizado tem o seu monitor, com os sinais do paciente que está nele.
   const ecg = f => {
     f %= 1;
     if (f < 0.1) return Math.sin(f / 0.1 * PI) * 0.08;
@@ -201,35 +197,78 @@
     if (f < 0.5) return Math.sin((f - 0.36) / 0.14 * PI) * 0.2;
     return 0;
   };
-  let monUltY = 64;
-  U.atualizaMonitores = dt => {
+  const MONS = [];
+  const novoMonitor = seat => {
+    const c = U.tela(256, 128), g = c.getContext('2d');
+    const m = { seat, g, tex: U.texDe(c), x: 0, fase: 0, ultY: 44, chave: null };
+    g.fillStyle = '#020604';
+    g.fillRect(0, 0, 256, 128);
+    MONS.push(m);
+    return m;
+  };
+  const pacNoLeito = seat => {
+    const s = U.S;
+    if (!s || !s.pac) return null;
+    return s.pac.find(p => p.seat === seat && p.fase !== 'movendo' && p.fase !== 'saindo' && p.fase !== 'embarque') || null;
+  };
+  const alarme = (k, v) => (k === 'sat' ? v < 90 : k === 'fc' ? v > 130 || v < 45 : k === 'pa' ? parseInt(v, 10) < 90 : false);
+  const desenhaMon = (m, dt) => {
+    const g = m.g, p = pacNoLeito(m.seat);
+    if (!p) {
+      if (m.chave === 'vazio') return;
+      m.chave = 'vazio';
+      g.fillStyle = '#020604';
+      g.fillRect(0, 0, 256, 128);
+      g.fillStyle = '#1d3a28';
+      g.fillRect(0, 44, 256, 2);
+      g.font = `600 28px ${U.HUDF}`;
+      g.fillStyle = '#2c5a3c';
+      g.fillText('FC --   SpO₂ --   PA --', 8, 118, 240);
+      m.tex.needsUpdate = true;
+      return;
+    }
+    if (m.chave !== p.id) { m.chave = p.id; g.fillStyle = '#020604'; g.fillRect(0, 0, 256, 128); m.x = 0; }
+    const parada = p.fase === 'pcr' || p.fase === 'obito';
+    const ritmo = p.fase === 'pcr' ? ((U.CASO[p.caso] && U.CASO[p.caso].ritmo) || 'fv') : 'nada';
+    const sv = parada ? null : U.vitaisDe(p);
+    const fc = parada ? (ritmo === 'aesp' ? 40 : 0) : typeof sv.fc === 'number' ? sv.fc : 80;
     const passos = Math.max(1, Math.round(dt * 120));
     for (let i = 0; i < passos; i++) {
-      monFase += 1 / 90;
-      monG.fillStyle = '#020604';
-      monG.fillRect(monX, 0, 8, 80);
-      const y = 44 - ecg(monFase) * 34;
-      monG.strokeStyle = '#38ff7a';
-      monG.lineWidth = 2;
-      monG.beginPath();
-      monG.moveTo(monX - 1, monUltY);
-      monG.lineTo(monX, y);
-      monG.stroke();
-      monUltY = y;
-      monX = (monX + 1) % 256;
-      if (monX === 0) monUltY = y;
+      m.fase += fc / 60 / 120;
+      g.fillStyle = '#020604';
+      g.fillRect(m.x, 0, 8, 80);
+      let y;
+      if (parada && ritmo === 'fv') y = 44 + Math.sin(m.x * 0.42 + m.fase) * 11 + Math.sin(m.x * 0.17) * 7;
+      else if (parada && ritmo !== 'aesp') y = 44 + (Math.random() - 0.5) * 1.5;
+      else y = 44 - ecg(m.fase) * (parada ? 20 : 34);
+      g.strokeStyle = parada ? '#ff5263' : '#38ff7a';
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(m.x - 1, m.ultY);
+      g.lineTo(m.x, y);
+      g.stroke();
+      m.ultY = y;
+      m.x = (m.x + 1) % 256;
+      if (m.x === 0) m.ultY = y;
     }
-    monG.fillStyle = '#020604';
-    monG.fillRect(0, 84, 256, 44);
-    monG.font = `600 30px ${U.HUDF}`;
-    monG.fillStyle = '#38ff7a';
-    monG.fillText('FC 84', 8, 118);
-    monG.fillStyle = '#5ee8ff';
-    monG.fillText('SpO₂ 97', 96, 118);
-    monG.fillStyle = '#ffd34d';
-    monG.fillText('PA 124/78', 192, 118, 62);
-    U.texMonitor.needsUpdate = true;
+    g.fillStyle = '#020604';
+    g.fillRect(0, 84, 256, 44);
+    g.font = `600 30px ${U.HUDF}`;
+    if (parada) {
+      g.fillStyle = (Date.now() % 800) < 400 ? '#ff5263' : '#7a1a22';
+      g.fillText(p.fase === 'obito' ? 'ASSISTOLIA' : 'ALARME · SEM PULSO', 8, 118, 240);
+    } else {
+      const pisca = (Date.now() % 700) < 350;
+      g.fillStyle = alarme('fc', sv.fc) && pisca ? '#ff5263' : '#38ff7a';
+      g.fillText(`FC ${sv.fc}`, 6, 118, 86);
+      g.fillStyle = alarme('sat', sv.sat) && pisca ? '#ff5263' : '#5ee8ff';
+      g.fillText(`SpO₂ ${sv.sat}`, 94, 118, 92);
+      g.fillStyle = alarme('pa', sv.pa) && pisca ? '#ff5263' : '#ffd34d';
+      g.fillText(String(sv.pa).replace('x', '/'), 190, 118, 62);
+    }
+    m.tex.needsUpdate = true;
   };
+  U.atualizaMonitores = dt => { for (const m of MONS) desenhaMon(m, dt); };
 
   const relC = U.tela(128, 128), relG = relC.getContext('2d');
   U.texRelogio = U.texDe(relC);
@@ -591,11 +630,11 @@
     desenhaTV();
     LI.base(27.92, 1.75, 18.6, 0.1, 0.8, 1.35, COR.escuro);
     placaV(U.texTV, 1.25, 0.72, 27.86, 2.15, 18.6, -PI / 2);
-    U.atualizaMonitores(0.5);
-    for (const [x, z, ry] of [[32.5, 3.04, 0], [37.5, 3.04, 0], [30.5, 24.96, PI], [33.5, 24.96, PI], [36.5, 24.96, PI], [39.5, 24.96, PI], [31.5, 15.04, 0], [38.5, 15.04, 0]]) {
+    for (const [x, z, ry, seat] of [[32.5, 3.04, 0, 'sv1'], [37.5, 3.04, 0, 'sv2'], [30.5, 24.96, PI, 'o1'], [33.5, 24.96, PI, 'o2'], [36.5, 24.96, PI, 'o3'], [39.5, 24.96, PI, 'o4'], [31.5, 15.04, 0, 'o5'], [38.5, 15.04, 0, 'o6']]) {
       LI.caixa(x + (ry ? -0.6 : 0.6), 1.85, z + (ry ? 0.04 : -0.02), 0.62, 0.42, 0.06, COR.escuro);
-      placaV(U.texMonitor, 0.54, 0.34, x + (ry ? -0.6 : 0.6), 1.85, z + (ry ? -0.01 : 0.02), ry);
+      placaV(novoMonitor(seat).tex, 0.54, 0.34, x + (ry ? -0.6 : 0.6), 1.85, z + (ry ? -0.01 : 0.02), ry);
     }
+    U.atualizaMonitores(0.5);
 
     // -------- exterior
     // marquise da entrada

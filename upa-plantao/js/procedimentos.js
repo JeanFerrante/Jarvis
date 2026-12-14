@@ -2212,4 +2212,839 @@
       perola: 'Apendicectomia aberta: time-out, antibiótico profilático (cefazolina + metronidazol), incisão no ponto de McBurney (1/3 da EIAS ao umbigo), abertura por planos (pele, subcutâneo, aponeurose do oblíquo externo, divulsão do oblíquo interno e transverso, peritônio), ceco localizado pelas tênias, ligadura do mesoapêndice (artéria apendicular) antes da base, secção entre ligaduras, peça sempre para anatomopatológico e fechamento por planos. Hoje a via laparoscópica é a preferida quando disponível. Na UPA, o papel do plantonista é suspeitar, analgesiar, deixar em jejum e regular a vaga cirúrgica.'
     };
   };
+
+  // ================================================================ DRENAGEM TORÁCICA
+  // Paciente em decúbito dorsal, visto do lado que será drenado (sempre +x na cena).
+  // A parede do tórax é um cilindro elíptico com textura de canvas, parametrizado por
+  // (θ, s): θ = 0 no esterno e π/2 na linha axilar média; s em cm, positivo para a
+  // cabeça, com s = 0 no 5º espaço intercostal. O lado esquerdo fica com a cabeça em −z.
+  FAB.dreno = ctx => {
+    const p = ctx.p, caso = p.caso || '';
+    const peso = pesoDe(p), F = p.sexo === 'F';
+    const cen = caso === 'pnxhiper' ? 'hiper' : caso === 'hemotorax' ? 'hemo' : 'espontaneo';
+    const hiper = cen === 'hiper', hemo = cen === 'hemo';
+    const lado = hiper ? 'E' : 'D', ladoTxt = lado === 'E' ? 'esquerdo' : 'direito';
+    const sz = lado === 'E' ? -1 : 1;
+    const jaDesc = !!(p.aplic && p.aplic.descompressao != null);
+    const sv0 = (U.vitaisDe && U.CASO[caso] && U.vitaisDe(p)) || (hemo ? { pa: '94x58', fc: 124, sat: 91, fr: 28 } : {});
+    const pa0 = typeof sv0.pa === 'string' ? sv0.pa : '118x74';
+    const s0 = typeof sv0.sat === 'number' ? sv0.sat : 92;
+    const desc = hiper ? `pneumotórax hipertensivo à esquerda` : hemo ? 'hemotórax à direita' : 'pneumotórax à direita';
+    const st = { desc: jaDesc, mark: null, inc: null, furo: 0, blebs: [], tubo: false, selo: false, fix: false, jato: 0, jatoCor: 0xffffff, guia: 0, alvoPA: null, alvoSat: s0, alvoFC: sv0.fc || 110, sangue: 0 };
+    const o = {};
+    // geometria do tórax
+    const A = 17, B = 11, YC = 11;
+    const T0 = -2.6, T1 = 2.6, S0 = -24, S1 = 21;
+    const P = 3.2;
+    const LHC = 0.42, LAA = 1.12, LAM = 1.57;
+    const costela = k => (5.5 - k) * P;
+    const eic = k => (5 - k) * P;
+    const ufrac = th => (th - T0) / (T1 - T0), vfrac = s => (s - S0) / (S1 - S0);
+    const nrm = th => { const nx = Math.sin(th) / A, ny = Math.cos(th) / B, l = Math.hypot(nx, ny); return V3(nx / l, ny / l, 0); };
+    const pos = (th, s, off = 0) => nrm(th).multiplyScalar(off).add(V3(A * Math.sin(th), YC + B * Math.cos(th), sz * s));
+    const metr = th => Math.hypot(A * Math.cos(th), B * Math.sin(th)); // cm por radiano de θ
+    const dist = (a, b) => Math.hypot((a.th - b.th) * metr((a.th + b.th) / 2), a.s - b.s);
+    // em qual espaço intercostal (ou costela) cai a altura s
+    const ondeS = s => {
+      const k = Math.round(5.5 - s / P);
+      const dc = Math.abs(s - costela(k));
+      if (dc < 0.55) return { costela: k };
+      return { eic: Math.floor(5 - s / P + 0.5) };
+    };
+    // câmeras
+    const Z = s => sz * s;
+    const VISTA = { p: V3(84, 54, Z(-4)), a: V3(6, 6, Z(4)) };
+    const LADO = { p: V3(60, 26, Z(1)), a: V3(14, 10, Z(2.5)) };
+    const SELO = { p: V3(100, -20, Z(-42)), a: V3(44, -79, Z(-16)) };
+    let PERTO = LADO;
+    const corPele = corPeleDe(p);
+
+    // ---- pele do tórax (canvas): base, tinta (antissepsia) e desenhos por cima
+    const CW = 1024, CH = 768;
+    const cv = U.tela(CW, CH), g = cv.getContext('2d');
+    const tinta = U.tela(CW, CH), gt = tinta.getContext('2d');
+    const base = U.tela(CW, CH), gb = base.getContext('2d');
+    const px = (th, s) => [ufrac(th) * CW, (1 - vfrac(s)) * CH];
+    const pxCm = CH / (S1 - S0), pxRad = CW / (T1 - T0);
+    const elipse = (gg, th, s, r, cor, ry) => {
+      const [x, y] = px(th, s);
+      gg.fillStyle = cor;
+      gg.beginPath();
+      gg.ellipse(x, y, (r * pxRad) / metr(th), (ry ?? r) * pxCm, 0, 0, 2 * PI);
+      gg.fill();
+    };
+    const traco = (gg, pts, cor, larg, tracejado) => {
+      gg.strokeStyle = cor;
+      gg.lineWidth = larg;
+      gg.setLineDash(tracejado ? [10, 8] : []);
+      gg.beginPath();
+      pts.forEach(([th, s], i) => { const [x, y] = px(th, s); if (i) gg.lineTo(x, y); else gg.moveTo(x, y); });
+      gg.stroke();
+      gg.setLineDash([]);
+    };
+    const desenhaBase = () => {
+      gb.fillStyle = corPele;
+      gb.fillRect(0, 0, CW, CH);
+      for (let i = 0; i < 2600; i++) {
+        gb.fillStyle = Math.random() < 0.5 ? 'rgba(0,0,0,.03)' : 'rgba(255,255,255,.03)';
+        gb.fillRect(Math.random() * CW, Math.random() * CH, 2 + Math.random() * 4, 2 + Math.random() * 4);
+      }
+      // costelas (levemente salientes) e espaços intercostais
+      for (let k = 2; k <= 10; k++) {
+        const sc = costela(k), lim = k > 7 ? 1.5 : 2.45;
+        gb.lineCap = 'round';
+        traco(gb, [[0.15, sc], [lim, sc]], 'rgba(255,240,225,.075)', 0.95 * pxCm);
+        traco(gb, [[0.15, sc - P / 2], [lim, sc - P / 2]], 'rgba(60,30,20,.06)', 0.8 * pxCm);
+      }
+      // rebordo costal
+      traco(gb, [[0.05, -9.5], [0.6, -11], [1.2, -9], [1.7, -8], [2.2, -9]], 'rgba(70,40,30,.14)', 5);
+      // borda do peitoral maior (prega axilar anterior) e do grande dorsal (prega posterior)
+      traco(gb, [[1.0, 14], [1.06, 9], [1.08, 4], [1.0, 0.5], [0.75, -2.5]], 'rgba(70,35,25,.20)', 7);
+      traco(gb, [[1.66, 13], [1.7, 6], [1.74, 0], [1.8, -8]], 'rgba(70,35,25,.18)', 7);
+      // axila
+      elipse(gb, 1.56, 15.5, 3.2, 'rgba(70,40,30,.22)', 3.2);
+      if (!F) for (let i = 0; i < 90; i++) {
+        const a = Math.random() * 2 * PI, r = Math.random() * 2.4;
+        const [x, y] = px(1.56 + (Math.cos(a) * r) / metr(1.56), 15.5 + Math.sin(a) * r);
+        gb.fillStyle = 'rgba(40,25,18,.35)';
+        gb.fillRect(x, y, 2, 5);
+      }
+      // mamilo (no homem, na altura do 5º espaço na lateral) ou sulco mamário
+      if (F) {
+        traco(gb, [[0.05, -1.8], [0.4, -2.6], [0.8, -2], [1.0, 0.5]], 'rgba(70,35,25,.22)', 6);
+        elipse(gb, 0.45, 2.4, 1.6, 'rgba(120,60,45,.45)');
+        elipse(gb, 0.45, 2.4, 0.5, 'rgba(90,40,30,.7)');
+      } else {
+        elipse(gb, LHC, 0.6, 1.3, 'rgba(120,60,45,.45)');
+        elipse(gb, LHC, 0.6, 0.45, 'rgba(90,40,30,.7)');
+      }
+      // esterno
+      traco(gb, [[0, 18], [0, -9]], 'rgba(70,40,30,.10)', 6);
+      // escoriações do trauma
+      if (hiper || hemo) for (let i = 0; i < 9; i++) elipse(gb, 0.9 + Math.random() * 0.8, -4 + Math.random() * 12, 0.5 + Math.random() * 0.8, 'rgba(150,40,35,.28)', 0.25);
+    };
+    const triangulo = () => [[1.4, 13.4], [LAA - 0.04, eic(5) - 1.1], [LAM + 0.14, eic(5) - 1.1]];
+    const desenhaTopo = () => {
+      if (st.guia) {
+        // triângulo de segurança: borda do peitoral, borda do grande dorsal, linha do mamilo
+        g.fillStyle = 'rgba(63,179,162,.22)';
+        g.beginPath();
+        triangulo().forEach(([th, s], i) => { const [x, y] = px(th, s); if (i) g.lineTo(x, y); else g.moveTo(x, y); });
+        g.closePath();
+        g.fill();
+        traco(g, [[LAA, 15], [LAA, -6]], 'rgba(40,120,220,.85)', 3, true);
+        traco(g, [[LAM, 15], [LAM, -6]], 'rgba(30,150,80,.9)', 3, true);
+        traco(g, [[0.2, eic(5)], [2.2, eic(5)]], 'rgba(230,180,0,.9)', 3, true);
+        if (hiper && !st.desc) traco(g, [[0.1, eic(2)], [0.8, eic(2)]], 'rgba(230,180,0,.9)', 3, true);
+      }
+      for (const b of st.blebs) elipse(g, b.th, b.s, 0.5, 'rgba(255,250,240,.55)');
+      if (st.puncao) { elipse(g, st.puncao.th, st.puncao.s, 0.35, 'rgba(140,20,25,.9)'); }
+      if (st.mark && !st.inc) {
+        const m = st.mark, d = 0.7;
+        traco(g, [[m.th - d / metr(m.th), m.s - d], [m.th + d / metr(m.th), m.s + d]], 'rgba(110,30,140,.9)', 5);
+        traco(g, [[m.th - d / metr(m.th), m.s + d], [m.th + d / metr(m.th), m.s - d]], 'rgba(110,30,140,.9)', 5);
+      }
+      if (st.previa) traco(g, st.previa, 'rgba(120,10,20,.75)', 4);
+      if (st.inc) {
+        const [a, b] = st.inc;
+        traco(g, [[a.th, a.s], [b.th, b.s]], '#6e1218', 4 + st.furo * 7);
+        if (st.furo > 0.4) elipse(g, (a.th + b.th) / 2, (a.s + b.s) / 2, 0.9 * st.furo, 'rgba(20,6,8,.92)', 0.55 * st.furo);
+      }
+      if (st.fix) {
+        const m = st.mark;
+        g.fillStyle = 'rgba(245,245,238,.95)';
+        const [x, y] = px(m.th, m.s);
+        g.fillRect(x - 70, y - 48, 140, 96);
+        g.strokeStyle = 'rgba(200,190,170,.9)';
+        g.lineWidth = 3;
+        g.strokeRect(x - 70, y - 48, 140, 96);
+      }
+    };
+    const pele = {
+      redesenha() {
+        g.clearRect(0, 0, CW, CH);
+        g.drawImage(base, 0, 0);
+        g.drawImage(tinta, 0, 0);
+        desenhaTopo();
+        o.texTorax.needsUpdate = true;
+      }
+    };
+    const hitTS = h => (h && h.uv ? { th: T0 + h.uv.x * (T1 - T0), s: S0 + h.uv.y * (S1 - S0) } : null);
+    const criaTorax = () => {
+      const nT = 80, nS = 60, vs = [], uv = [], idx = [];
+      for (let j = 0; j <= nS; j++) {
+        const s = S0 + ((S1 - S0) * j) / nS;
+        const k = 1 - 0.1 * sst(13, 21, s) - 0.05 * sst(-14, -24, s);
+        for (let i = 0; i <= nT; i++) {
+          const th = T0 + ((T1 - T0) * i) / nT;
+          vs.push(A * k * Math.sin(th), YC + B * Math.cos(th) * (0.97 + 0.03 * k), sz * s);
+          uv.push(i / nT, j / nS);
+        }
+      }
+      for (let j = 0; j < nS; j++) for (let i = 0; i < nT; i++) {
+        const a = j * (nT + 1) + i, b = a + 1, c = a + nT + 1, d = c + 1;
+        if (sz > 0) idx.push(a, c, b, b, c, d); else idx.push(a, b, c, b, d, c);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(vs, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      geo.setIndex(idx);
+      geo.computeVertexNormals();
+      o.texTorax = new THREE.CanvasTexture(cv);
+      return malha(geo, new THREE.MeshLambertMaterial({ map: o.texTorax }), raiz);
+    };
+
+    // ---- instrumentos (a ponta fica na origem do grupo; o eixo +y aponta para fora)
+    const montaSeringa = () => {
+      const s = grupo(raiz, 0, -200, 0);
+      cil(0.05, 0.05, 3.6, 6, METAL(), s, 0, 1.8, 0);
+      cil(0.75, 0.75, 6.5, 12, MP(0xeaf4fb, { transparent: true, opacity: 0.55 }), s, 0, 6.9, 0);
+      cil(0.6, 0.6, 3.2, 10, MP(0xe8f0ff, { transparent: true, opacity: 0.5 }), s, 0, 5.6, 0);
+      cil(0.2, 0.2, 4, 6, M(0xf2f2f2), s, 0, 11.6, 0);
+      cil(1.0, 1.0, 0.3, 12, M(0xf2f2f2), s, 0, 13.6, 0);
+      return s;
+    };
+    const montaCateter = () => {
+      const c = grupo(raiz, 0, -200, 0);
+      cil(0.12, 0.12, 5.2, 8, METAL(), c, 0, 2.6, 0);
+      cil(0.35, 0.25, 1.6, 10, MP(0xf07f1e), c, 0, 5.9, 0);
+      cil(0.55, 0.55, 2.4, 10, MP(0xf3f3f3, { transparent: true, opacity: 0.8 }), c, 0, 7.9, 0);
+      return c;
+    };
+    const montaBisturi = () => {
+      const b = grupo(raiz, 0, -200, 0);
+      const lam = malha(new THREE.ConeGeometry(0.45, 2.2, 4), METAL(), b, 0, 1.1, 0);
+      lam.scale.set(1, 1, 0.15);
+      caixa(0.7, 9, 0.35, METAL(), b, 0, 6.6, 0);
+      return b;
+    };
+    const montaKelly = () => {
+      const k = grupo(raiz, 0, -200, 0);
+      k.userData.bracos = [-1, 1].map(sx => {
+        const br = grupo(k, 0, 0, 0);
+        caixa(0.22, 11, 0.32, METAL(), br, 0, 5.5, 0);
+        const anel = malha(new THREE.TorusGeometry(0.9, 0.18, 6, 12), METAL(), br, 0, 11.6, 0);
+        anel.rotation.y = PI / 2;
+        br.userData.sx = sx;
+        return br;
+      });
+      return k;
+    };
+    const abreKelly = (k, a) => { k.userData.bracos.forEach(br => { br.rotation.z = br.userData.sx * a; }); };
+    const montaDedo = () => {
+      const d = grupo(raiz, 0, -200, 0);
+      const luva = MP(0xd8e6f2, { shininess: 40 });
+      cil(0.85, 0.95, 7, 10, luva, d, 0, 3.5, 0);
+      esf(0.85, luva, d, 0, 0, 0, 10, 8);
+      caixa(7, 3, 9, luva, d, 0, 9.5, 2.5);
+      return d;
+    };
+    // coloca um instrumento com a ponta em q, eixo ao longo de dir, a "fora" cm para fora
+    const poe = (obj, q, dir, fora) => {
+      apontaY(obj, dir);
+      obj.position.copy(q).addScaledVector(dir.clone().normalize(), fora);
+    };
+    const guarda = obj => { obj.position.set(0, -200, 0); };
+    // partículas: ar (jato branco) ou sangue
+    const jato = (q, dir, cor, dur) => { st.jato = dur; st.jatoP = q.clone(); st.jatoD = dir.clone().normalize(); o.gotas.forEach(gg => gg.material.color.set(cor)); };
+
+    // ---- interações na pele do tórax
+    const pintarTS = op => new Promise(res => {
+      const am = [];
+      for (let i = 0; i < 150; i++) {
+        const a = Math.random() * 2 * PI, rr = Math.sqrt(lerp(0.6, op.r * op.r, Math.random()));
+        am.push({ th: op.c.th + (Math.cos(a) * rr) / metr(op.c.th), s: op.c.s + Math.sin(a) * rr, ok: false });
+      }
+      let feito = 0, ult = null;
+      const passa = h => {
+        const q = hitTS(h);
+        if (!q) return;
+        const n = ult ? Math.max(1, Math.ceil(dist(ult, q) / (op.pincel * 0.5))) : 1;
+        for (let i = 1; i <= n; i++) {
+          const k = i / n, r2 = ult ? { th: lerp(ult.th, q.th, k), s: lerp(ult.s, q.s, k) } : q;
+          elipse(gt, r2.th, r2.s, op.pincel, op.cor);
+          for (const a of am) if (!a.ok && dist(a, r2) < op.pincel) { a.ok = true; feito++; }
+        }
+        ult = q;
+        pele.redesenha();
+        const k = feito / am.length;
+        msg(`<b>${esc(op.titulo)}</b><span>${esc(op.instr)} Cobertura: ${Math.round(Math.min(1, k / op.meta) * 100)}%</span>`);
+        if (k >= op.meta) { R.ptr = null; Som.aviso(); res(); }
+      };
+      msg(`<b>${esc(op.titulo)}</b><span>${esc(op.instr)} Cobertura: 0%</span>`);
+      R.ptr = {
+        down: e => { ult = null; passa(acerta(e, [o.torax])); },
+        move: (e, ap) => { if (ap) passa(acerta(e, [o.torax])); },
+        up: () => { ult = null; }
+      };
+    });
+    const linhaTS = op => new Promise(res => {
+      let a = null, b = null;
+      msg(`<b>${esc(op.titulo)}</b><span>${esc(op.instr)}</span>`);
+      const limpaPrevia = () => { st.previa = null; pele.redesenha(); };
+      R.ptr = {
+        down: e => { a = hitTS(acerta(e, [o.torax])); b = null; },
+        move: (e, ap) => {
+          if (!ap || !a) return;
+          const q = hitTS(acerta(e, [o.torax]));
+          if (!q) return;
+          b = q;
+          st.previa = [[a.th, a.s], [b.th, b.s]];
+          pele.redesenha();
+        },
+        up: () => {
+          if (!a || !b) { limpaPrevia(); return; }
+          const v = op.valida(a, b);
+          limpaPrevia();
+          if (!v.ok) { if (v.pts) errar(v.msg, v.pts); else fb(v.msg, 'info'); a = b = null; return; }
+          R.ptr = null;
+          res({ a, b });
+        }
+      };
+    });
+    // local de punção ou de drenagem clicado na pele
+    const avaliaLocal = (q, tipo) => {
+      const onde = ondeS(q.s);
+      if (onde.costela) return { ok: false, msg: `Em cima da ${onde.costela}ª costela: desça ou suba para o espaço intercostal.` };
+      const k = onde.eic;
+      if (tipo === 'puncao') {
+        if (q.th >= 1.2 && q.th <= 1.9 && (k === 4 || k === 5)) return { ok: true, k, msg: `Bom: ${k}º espaço intercostal na linha axilar média, como indica o ATLS 10ª edição no adulto (parede mais fina que no 2º espaço).` };
+        if (q.th >= 0.25 && q.th <= 0.65 && k === 2) return { ok: true, k, msg: 'Local clássico: 2º espaço na linha hemiclavicular. Vale, mas no adulto o ATLS 10ª edição prefere o 4º ou 5º espaço na linha axilar média, onde o cateter alcança a pleura com mais frequência.' };
+        if (q.th < 0.25) return { ok: false, pts: 4, msg: 'Perto do esterno passam os vasos torácicos internos (mamária interna): fique na linha hemiclavicular ou na axilar média.' };
+        if (k >= 6) return { ok: false, pts: 5, msg: 'Abaixo do 5º espaço há risco de atingir o diafragma e o fígado ou o baço.' };
+        return { ok: false, pts: 4, msg: 'Fora dos pontos de punção: 4º ou 5º espaço na linha axilar média (preferido no adulto) ou 2º espaço na linha hemiclavicular.' };
+      }
+      if (k >= 6) return { ok: false, pts: 8, msg: `Baixo demais (${k}º espaço): abaixo do 5º espaço o dreno pode atravessar o diafragma e lesar ${lado === 'E' ? 'o baço' : 'o fígado'}.` };
+      if (k <= 3) return { ok: false, pts: 5, msg: 'Alto demais, perto da axila: ali passam os vasos axilares e o plexo braquial. Fique no 5º espaço (no máximo no 4º).' };
+      if (q.th < LAA - 0.08) return { ok: false, pts: 5, msg: 'Anterior demais: atravessa o peitoral maior (mais sangramento, cicatriz ruim)' + (lado === 'E' ? ' e fica perto do coração.' : '.') + ' O limite anterior é a borda do peitoral, na linha axilar anterior.' };
+      if (q.th > 1.85) return { ok: false, pts: 4, msg: 'Posterior demais: o dreno dobra quando o paciente deita sobre ele. O limite posterior é a borda do grande dorsal, na linha axilar média.' };
+      return { ok: true, k, msg: k === 5 ? '5º espaço intercostal, entre as linhas axilares anterior e média: dentro do triângulo de segurança.' : '4º espaço, ainda dentro do triângulo de segurança. O padrão é o 5º, na altura do mamilo.' };
+    };
+    // número de tentativas erradas num clique de localização, para escalar as dicas
+    let tentLocal = 0;
+    const clicaLocal = (tipo, titulo, instr, dicas) => new Promise(res => {
+      tentLocal = 0;
+      msg(`<b>${esc(titulo)}</b><span>${esc(instr)}</span>`);
+      cliques({
+        alvos: [o.torax], n: 1, fora: 'Clique na pele do tórax.',
+        valida: h => {
+          const q = hitTS(h);
+          if (!q) return { ok: false, msg: 'Clique na pele do tórax.' };
+          const v = avaliaLocal(q, tipo);
+          if (!v.ok) {
+            tentLocal++;
+            if (tentLocal === 1 && dicas[0]) setTimeout(() => { if (R) msg(`<b>${esc(titulo)}</b><span>${esc(dicas[0])}</span>`); }, 60);
+            if (tentLocal >= 2 && !st.guia) { st.guia = 1; pele.redesenha(); setTimeout(() => { if (R) msg(`<b>${esc(titulo)}</b><span>${esc(dicas[1])}</span>`); }, 60); }
+            return v.pts && tentLocal <= 2 ? v : { ok: false, msg: v.msg };
+          }
+          v.q = q;
+          return v;
+        },
+        apos: async (h, v) => { res(v); }
+      });
+    });
+
+    const fimDesc = () => {
+      st.desc = true;
+      st.alvoPA = '96x62';
+      st.alvoSat = Math.min(93, s0 + 8);
+      st.alvoFC = 122;
+    };
+
+    // ---- calibre e direção do dreno, por cenário
+    const quizCalibre = () => quiz(hemo ? {
+      t: 'Calibre do dreno para hemotórax traumático num adulto?',
+      ops: [
+        { t: '28 a 32 Fr', ok: true, msg: 'Sangue e coágulos pedem dreno calibroso: 28 a 32 Fr (ATLS 10ª edição).' },
+        { t: '12 a 14 Fr (pigtail)', msg: 'Pigtail fino serve para pneumotórax simples; com sangue e coágulos, entope.' },
+        { t: '40 Fr ou maior', msg: 'Calibre exagerado só aumenta a dor e o trauma da parede, sem drenar melhor.' }
+      ]
+    } : hiper ? {
+      t: 'Calibre do dreno para pneumotórax traumático num adulto?',
+      ops: [
+        { t: '24 a 28 Fr', ok: true, msg: 'No trauma pode haver sangue junto com o ar: um dreno médio (24 a 28 Fr) evita que entupa. Pigtail de 14 Fr é alternativa no pneumotórax traumático simples.' },
+        { t: '8 Fr', msg: 'Fino demais para um tórax traumatizado, onde pode haver sangue e coágulos.' },
+        { t: '40 Fr', msg: 'Calibre exagerado: mais dor e trauma da parede, sem benefício.' }
+      ]
+    } : {
+      t: 'Calibre do dreno para pneumotórax espontâneo, sem sangue?',
+      ops: [
+        { t: 'Fino: 12 a 24 Fr', ok: true, msg: 'Sem sangue, drenos finos (incluindo pigtail por Seldinger) funcionam igual aos grossos e doem menos.' },
+        { t: '28 a 32 Fr', msg: 'Dreno calibroso é para sangue (hemotórax). No pneumotórax espontâneo, só aumenta a dor.' },
+        { t: 'Agulha fina 22G deixada no lugar', msg: 'Agulha fina não drena um pneumotórax grande e se desloca.' }
+      ]
+    });
+    const quizDirecao = () => quiz(hemo ? {
+      t: 'Para onde direcionar o dreno no hemotórax?',
+      ops: [
+        { t: 'Posterior, ao longo da parede interna, rumo ao recesso posterior', ok: true, msg: 'O sangue se acumula atrás e embaixo com o paciente deitado: dreno posterior.' },
+        { t: 'Anterior e apical, rumo ao ápice', msg: 'Bom para ar, que sobe; o sangue fica atrás e embaixo.' },
+        { t: 'Medial, rumo ao mediastino', msg: 'Direção perigosa: coração e grandes vasos.', pts: 8 }
+      ]
+    } : {
+      t: 'Para onde direcionar o dreno no pneumotórax?',
+      ops: [
+        { t: 'Superior e anterior, rumo ao ápice', ok: true, msg: 'O ar sobe para o ápice anterior com o paciente deitado: é para lá que o dreno vai.' },
+        { t: 'Posterior e basal', msg: 'Bom para sangue; o ar se acumula no ápice anterior.' },
+        { t: 'Medial, rumo ao mediastino', msg: 'Direção perigosa: coração e grandes vasos.', pts: 8 }
+      ]
+    });
+
+    return {
+      titulo: 'Drenagem torácica', local: hiper ? 'Sala vermelha' : 'Sala de procedimentos', min: 15, sala: 0x7c8fa0,
+      sub: `${p.nome}, ${p.idade} anos, ~${peso} kg · ${ctx.cenario || desc} · SpO₂ ${s0}% · PA ${pa0}`,
+      cam: VISTA,
+      monta() {
+        R.dbg = { o, st, pos, eic, costela, LAA, LAM, LHC, sz, nrm, cen, jaDesc };
+        if (jaDesc) R.usados.add('descomp');
+        const mPele = M(corPele);
+        const luz = new THREE.DirectionalLight(0xfff4e6, 0.55);
+        luz.position.set(90, 70, Z(10));
+        raiz.add(luz);
+        // leito
+        caixa(72, 10, 210, M(0x8b98a3), raiz, 0, -11, 0);
+        caixa(66, 6, 206, M(0x2f4a5c), raiz, 0, -3, 0);
+        for (const [x, z] of [[-30, -90], [30, -90], [-30, 90], [30, 90]]) cil(1.6, 1.6, 72, 8, METAL(), raiz, x, -52, z);
+        caixa(1.2, 1.2, 150, METAL(), raiz, 37, 6, Z(-30));
+        // tórax, pescoço e cabeça
+        desenhaBase();
+        o.torax = criaTorax();
+        pele.redesenha();
+        const pesc = cil(6.2, 6.8, 10, 12, mPele, raiz, 0, 11, Z(24));
+        pesc.rotation.x = PI / 2;
+        o.cab = grupo(raiz, 0, 0, Z(36));
+        if (sz < 0) o.cab.rotation.y = PI;
+        const rosto = U.tela(128, 168), gr = rosto.getContext('2d');
+        gr.fillStyle = corPele; gr.fillRect(0, 0, 128, 168);
+        gr.fillStyle = '#9a4a48'; gr.beginPath(); gr.ellipse(64, 40, 22, 7, 0, 0, 2 * PI); gr.fill();
+        gr.fillStyle = 'rgba(0,0,0,.18)'; gr.fillRect(56, 56, 16, 20);
+        for (const x of [40, 88]) { gr.fillStyle = '#f4f1ea'; gr.fillRect(x - 10, 92, 20, 9); gr.fillStyle = '#3b2a20'; gr.fillRect(x - 4, 93, 8, 7); }
+        gr.fillStyle = '#3a2a20'; gr.fillRect(28, 108, 24, 4); gr.fillRect(76, 108, 24, 4);
+        gr.fillStyle = F ? '#2d1f18' : '#33241b'; gr.fillRect(0, 138, 128, 30);
+        const tr = new THREE.CanvasTexture(rosto);
+        malha(new THREE.BoxGeometry(15, 13, 20), [mPele, mPele, new THREE.MeshLambertMaterial({ map: tr }), mPele, M(0x33241b), mPele], o.cab, 0, 12, 0);
+        caixa(3, 2.6, 4, mPele, o.cab, 0, 19.5, -2.2);
+        caixa(3.4, 4, 4, mPele, o.cab, -8.2, 12, -1);
+        caixa(3.4, 4, 4, mPele, o.cab, 8.2, 12, -1);
+        // máscara de O₂ com reservatório
+        malha(new THREE.ConeGeometry(4.6, 3.6, 12, 1, true), MP(0x9fe0b8, { transparent: true, opacity: 0.55, side: THREE.DoubleSide }), o.cab, 0, 20.5, -3);
+        esf(1, MP(0x8fd4a8, { transparent: true, opacity: 0.5 }), o.cab, 0, 18, -13).scale.set(3, 2, 4);
+        // braço do lado da drenagem (gira no ombro para cima da cabeça) e o do outro lado
+        o.braco = grupo(raiz, A - 2, 9, Z(16));
+        tuboPor([V3(0, 0, 0), V3(3.2, -1.5, Z(-14)), V3(4, -2.5, Z(-30))], 3.6, mPele, o.braco, 12);
+        tuboPor([V3(4, -2.5, Z(-30)), V3(4.2, -3, Z(-46))], 3.0, mPele, o.braco, 6);
+        esf(3.1, mPele, o.braco, 4.2, -3, Z(-48));
+        caixa(8, 9, 50, mPele, raiz, -(A + 4), 6, Z(-14));
+        // lençol sobre o abdome e as pernas
+        caixa(46, 26, 92, M(0x9cc3d8), raiz, 0, 10, Z(-61));
+        // eletrodos
+        for (const [th, s] of [[-0.7, 10], [0.15, 13], [-0.2, -10]]) {
+          const q = pos(th, s, 0.15);
+          const e = cil(1.3, 1.3, 0.4, 10, M(0xffffff), raiz, q.x, q.y, q.z);
+          apontaY(e, nrm(th));
+        }
+        // frasco de selo d'água no chão, abaixo do tórax
+        o.frasco = grupo(raiz, 44, -88, Z(-16));
+        cil(6.5, 6.5, 24, 18, MP(0xe8f4f8, { transparent: true, opacity: 0.32, side: THREE.DoubleSide }), o.frasco, 0, 12, 0);
+        o.agua = cil(6.0, 6.0, 9, 18, M(hemo ? 0x7a1018 : 0x3f8fd0, { transparent: true, opacity: 0.6 }), o.frasco, 0, 4.5, 0);
+        cil(6.8, 6.8, 1.6, 18, M(0x2b5d8c), o.frasco, 0, 24.6, 0);
+        o.hasteSelo = cil(0.5, 0.5, 20, 8, M(0xc9d6dc, { transparent: true, opacity: 0.85 }), o.frasco, -1.2, 14, 0);
+        o.coluna = cil(0.42, 0.42, 3, 8, MP(hemo ? 0x8a141c : 0x5aa8d8), o.frasco, -1.2, 9, 0);
+        o.bolhas = [];
+        const mb = MP(0xffffff, { transparent: true, opacity: 0.7 });
+        for (let i = 0; i < 10; i++) { const b = esf(0.35, mb, o.frasco, -1.2, -50, 0, 8, 6); b.userData.f = Math.random(); o.bolhas.push(b); }
+        // mesa auxiliar com o material
+        caixa(30, 1, 22, METAL(), raiz, 58, 4, Z(8));
+        o.drenoMesa = tuboPor([V3(48, 5.2, Z(0)), V3(58, 5.4, Z(6)), V3(66, 5.2, Z(14))], 0.6, MP(0xf3f6f7, { transparent: true, opacity: 0.85 }), raiz);
+        // instrumentos
+        o.seringa = montaSeringa();
+        o.cateter = montaCateter();
+        o.bisturi = montaBisturi();
+        o.kelly = montaKelly();
+        o.dedo = montaDedo();
+        o.drenoReto = grupo(raiz, 0, -200, 0);
+        cil(0.62, 0.62, 18, 12, MP(0xf3f6f7, { transparent: true, opacity: 0.9 }), o.drenoReto, 0, 9, 0);
+        cil(0.12, 0.12, 18, 6, M(0x1a3c8a), o.drenoReto, 0.6, 9, 0);
+        o.drenoFora = null;
+        o.campo = null;
+        // gotas (ar ou sangue)
+        o.gotas = [];
+        const mg = MP(0xffffff, { transparent: true, opacity: 0.6 });
+        for (let i = 0; i < 26; i++) { const gg = esf(0.22, mg.clone(), raiz, 0, -200, 0, 8, 6); gg.userData.f = Math.random(); o.gotas.push(gg); }
+        const pas0 = parseInt(pa0, 10) || 118;
+        R.mon = { fc: sv0.fc || 112, spo2: s0, pa: pa0, pas: pas0, capno: 0, fr: sv0.fr || 26, bip: true };
+        st.paNum = pa0.split('x').map(Number);
+        if (!st.paNum[1]) st.paNum = [118, 74];
+        if (hiper && !jaDesc) { st.alvoPA = null; st.alvoSat = s0; }
+        ui.mon.hidden = false;
+      },
+      tick: dt => {
+        const m = R.mon;
+        if (!m) return;
+        // sinais: piora lenta no hipertensivo não descomprimido; melhora após descompressão e drenagem
+        if (hiper && !st.desc) {
+          m.spo2 = Math.max(74, m.spo2 - dt * 0.06);
+          st.paNum[0] = Math.max(66, st.paNum[0] - dt * 0.08);
+          st.paNum[1] = Math.max(40, st.paNum[1] - dt * 0.05);
+          m.fc = Math.min(146, m.fc + dt * 0.05);
+        } else {
+          m.spo2 += (st.alvoSat - m.spo2) * dt * 0.25;
+          m.fc += (st.alvoFC - m.fc) * dt * 0.2;
+          if (st.alvoPA) {
+            const [a, b] = st.alvoPA.split('x').map(Number);
+            st.paNum[0] += (a - st.paNum[0]) * dt * 0.2;
+            st.paNum[1] += (b - st.paNum[1]) * dt * 0.2;
+          }
+        }
+        m.pas = st.paNum[0];
+        m.pa = `${Math.round(st.paNum[0])}x${Math.round(st.paNum[1])}`;
+        // jato de ar ou sangue
+        if (st.jato > 0) {
+          st.jato -= dt;
+          for (const gg of o.gotas) {
+            gg.userData.f = (gg.userData.f + dt * 2.2) % 1;
+            const f = gg.userData.f, lado2 = ((gg.id % 5) - 2) * 0.35, cima = ((gg.id % 3) - 1) * 0.3;
+            gg.position.copy(st.jatoP).addScaledVector(st.jatoD, f * 6).add(V3(0, cima * f * 3 - (hemo ? f * f * 6 : 0), lado2 * f * 3));
+            gg.scale.setScalar(1 - f * 0.6);
+          }
+        } else for (const gg of o.gotas) gg.position.y = -200;
+        // selo d'água: coluna oscila com a respiração; bolhas enquanto há escape de ar
+        const resp = Math.sin(R.tempo * 2 * PI * (m.fr / 60));
+        if (st.selo) {
+          o.coluna.position.y = 10.5 + resp * 1.6;
+          const borb = !hemo && st.borbulha > 0;
+          if (borb) st.borbulha = Math.max(0, st.borbulha - dt * 0.02);
+          for (const b of o.bolhas) {
+            if (!borb || resp < 0.1) { if (b.position.y > 8.6 || b.position.y < 0) b.position.y = -50; continue; }
+            b.userData.f = (b.userData.f + dt * 1.6) % 1;
+            b.position.set(-1.2 + Math.sin(b.id) * 0.6, 3 + b.userData.f * 5.5, Math.cos(b.id) * 0.6);
+          }
+          if (hemo && st.sangue < 1) { st.sangue = Math.min(1, st.sangue + dt * 0.12); o.agua.scale.y = 1 + st.sangue * 1.1; o.agua.position.y = 4.5 * o.agua.scale.y; }
+        }
+      },
+      bandeja: [
+        { id: 'descomp', n: 'Punção de alívio imediata com cateter', porque: 'Sem sinais de pneumotórax hipertensivo (PA mantida, jugulares planas, traqueia centrada): a punção não está indicada, e a drenagem resolve.', grave: 4 },
+        { id: 'preparar', n: 'Preparar material e paramentação estéril' },
+        { id: 'posicionar', n: 'Decúbito dorsal com o braço acima da cabeça' },
+        { id: 'marcar', n: 'Localizar o triângulo de segurança' },
+        { id: 'antissepsia', n: 'Antissepsia ampla com clorexidina' },
+        { id: 'campo', n: 'Campos estéreis' },
+        { id: 'anestesia', n: 'Anestesia local por planos' },
+        { id: 'incisao', n: 'Incisão de 2 a 3 cm sobre a costela de baixo' },
+        { id: 'dissecar', n: 'Dissecção romba com pinça até a pleura' },
+        { id: 'dedo', n: 'Explorar a cavidade com o dedo' },
+        { id: 'inserir', n: 'Introduzir o dreno com a pinça' },
+        { id: 'selo', n: 'Conectar ao frasco de selo d’água' },
+        { id: 'fixar', n: 'Fixar o dreno e fazer curativo oclusivo' },
+        { id: 'rx', n: 'RX de tórax de controle' },
+        { id: 'rxantes', n: 'Pedir RX antes de qualquer conduta', porque: hiper ? 'Pneumotórax hipertensivo é diagnóstico clínico: descomprima já, sem esperar o RX.' : 'O diagnóstico já está confirmado pela imagem: não atrase o procedimento.', grave: hiper ? 8 : 3 },
+        { id: 'trocarte', n: 'Introduzir o dreno com trocarte afiado', porque: 'Trocarte afiado pode lesar pulmão, coração, fígado ou baço: a técnica segura é a dissecção romba com pinça e dedo.', grave: 6 },
+        { id: 'clampear', n: 'Clampear o dreno', porque: 'Clampear um dreno que borbulha pode refazer o pneumotórax hipertensivo. Não se clampeia nem no transporte.', grave: 6 },
+        { id: 'frascoalto', n: 'Pendurar o frasco na altura do leito', porque: 'O frasco fica sempre abaixo do nível do tórax: acima dele, o líquido volta para a pleura.', grave: 4 }
+      ],
+      passos: [
+        {
+          cond: () => hiper && !jaDesc,
+          ok: ['descomp'], pede: 'Agitado, PA caindo, jugulares túrgidas, murmúrio abolido à esquerda e traqueia desviada. O que fazer primeiro?',
+          dica: 'É pneumotórax hipertensivo, um diagnóstico clínico: alivie a pressão agora.', feito: 'Punção de alívio',
+          erro: {
+            preparar: 'Com PA de 78 e saturação caindo, não dá para esperar o material do dreno: descomprima primeiro com um cateter.',
+            posicionar: 'Ainda não: o paciente está em choque obstrutivo. Descomprima primeiro.',
+            marcar: 'Antes de planejar o dreno, alivie a pressão com um cateter: o paciente não aguenta esperar.'
+          },
+          faz: async () => {
+            enquadra(LADO.p, LADO.a);
+            const v = await clicaLocal('puncao', 'Punção de alívio', 'Clique no ponto onde vai puncionar com o cateter 14G.',
+              ['Locais de punção: 4º ou 5º espaço intercostal na linha axilar média (preferido no adulto) ou 2º espaço na linha hemiclavicular. Sempre no espaço, nunca sobre a costela.',
+                'Veja as linhas na pele: axilar média (verde) e altura do 5º espaço (amarela). O 2º espaço também está marcado.']);
+            fb(v.msg, v.k === 2 ? 'info' : 'ok');
+            st.puncao = v.q;
+            pele.redesenha();
+            const q = pos(v.q.th, v.q.s), n = nrm(v.q.th);
+            await anima(0.7, k => poe(o.cateter, q, n, lerp(6, -1.5, k)));
+            Som.ruido(1.4, 0.12, 3800, 0.7);
+            jato(pos(v.q.th, v.q.s, 6.5), n, 0xffffff, 1.6);
+            fimDesc();
+            R.drogas.push('descompressao');
+            await espera(1.2);
+            fb('Saída de ar sob pressão. A PA sobe e a saturação melhora. A punção é só uma ponte: agora faça a drenagem.', 'ok');
+            st.guia = 0;
+            pele.redesenha();
+          }
+        },
+        {
+          ok: ['preparar'], get pede() { return hiper && st.desc ? 'Pressão aliviada. Qual o próximo passo?' : `Paciente com ${desc}. Por onde começar?`; },
+          dica: 'Comece pelo material e pela paramentação estéril.', feito: 'Material e paramentação',
+          faz: async () => {
+            await lista({
+              t: 'Antes de começar a drenagem',
+              itens: [
+                { t: 'Gorro, máscara, avental e luvas estéreis', ess: true },
+                { t: 'Dreno torácico e pinças Kelly', ess: true },
+                { t: 'Frasco de selo d’água com soro cobrindo 2 cm da ponta do tubo', ess: true },
+                { t: 'Lidocaína 1%, seringa e agulhas', ess: true },
+                { t: 'Bisturi, fio para fixação e curativo', ess: true },
+                { t: 'Monitorização, oxigênio e acesso venoso', ess: true },
+                { t: 'Analgesia venosa antes de começar', bom: true },
+                { t: 'Trocarte afiado para introduzir o dreno', errado: 'Trocarte afiado não entra: aumenta o risco de lesar pulmão e vísceras.' }
+              ]
+            });
+            await quizCalibre();
+          }
+        },
+        {
+          ok: ['posicionar'], dica: 'Posicione o paciente para expor a lateral do tórax.', feito: 'Decúbito dorsal, braço acima da cabeça',
+          faz: async () => {
+            enquadra(VISTA.p, VISTA.a);
+            await anima(1.2, k => { o.braco.rotation.y = -sz * PI * 0.92 * sst(0, 1, k); });
+            fb('Braço do lado acima da cabeça: abre a axila e expõe o triângulo de segurança. Cabeceira a 30–45° também serve.', 'ok');
+          }
+        },
+        {
+          ok: ['marcar'], dica: 'Antes de cortar, localize o ponto de entrada.', feito: 'Triângulo de segurança (5º espaço intercostal)',
+          suave: { antissepsia: 'Marque o ponto antes: depois da antissepsia e dos campos fica mais difícil palpar as referências.' },
+          faz: async () => {
+            enquadra(LADO.p, LADO.a);
+            const v = await clicaLocal('dreno', `Triângulo de segurança (hemitórax ${ladoTxt})`, 'Palpe as referências e clique no ponto de entrada do dreno.',
+              ['Triângulo de segurança: na frente, a borda do peitoral maior (linha axilar anterior); atrás, a do grande dorsal (linha axilar média); embaixo, a altura do mamilo (5º espaço). Clique num espaço, não sobre a costela.',
+                'As linhas estão desenhadas: axilar anterior (azul), axilar média (verde) e 5º espaço (amarela). Clique dentro da área verde-água, no 5º espaço.']);
+            fb(v.msg, 'ok');
+            st.mark = { th: v.q.th, s: eic(v.k) };
+            st.k = v.k;
+            st.guia = 1;
+            pele.redesenha();
+            await espera(0.6);
+            st.guia = 0;
+            pele.redesenha();
+            const m = st.mark, n = nrm(m.th), alvo = pos(m.th, m.s);
+            PERTO = { p: alvo.clone().addScaledVector(n, 34).add(V3(0, 8, Z(3))), a: alvo.clone() };
+          }
+        },
+        {
+          ok: ['antissepsia'], dica: 'Pele marcada: agora a antissepsia.', feito: 'Antissepsia com clorexidina',
+          faz: async () => {
+            enquadra(LADO.p, LADO.a);
+            await pintarTS({ c: st.mark, r: 7, pincel: 1.5, cor: 'rgba(196,96,70,.09)', meta: 0.8,
+              titulo: 'Antissepsia com clorexidina', instr: 'Arraste sobre a pele ao redor da marca, de dentro para fora, numa área ampla.' });
+          }
+        },
+        {
+          ok: ['campo'], dica: 'Isole a área com campos estéreis.', feito: 'Campos estéreis',
+          faz: async () => {
+            const forma = new THREE.Shape();
+            forma.moveTo(-17, -11); forma.lineTo(17, -11); forma.lineTo(17, 12); forma.lineTo(-17, 12); forma.lineTo(-17, -11);
+            const furo = new THREE.Path();
+            furo.absarc(0, 0, 5.5, 0, 2 * PI, true);
+            forma.holes.push(furo);
+            const m = st.mark, n = nrm(m.th), q = pos(m.th, m.s, 0.4);
+            o.campo = malha(new THREE.ShapeGeometry(forma, 24), M(0x22686a, { side: THREE.DoubleSide }), raiz);
+            const ini = q.clone().addScaledVector(n, 30);
+            await anima(0.8, k => { o.campo.position.lerpVectors(ini, q, k * k); o.campo.lookAt(o.campo.position.clone().add(n)); });
+          }
+        },
+        {
+          ok: ['anestesia'], dica: 'Anestesie antes de cortar.', feito: 'Anestesia local por planos (lidocaína 1%)',
+          faz: async () => {
+            const max = Math.round((peso * 4.5) / 10);
+            await quiz({
+              t: 'Onde a lidocaína não pode faltar?',
+              ops: [
+                { t: 'Pele, subcutâneo, periósteo da costela de baixo e pleura parietal, aspirando antes de injetar', ok: true, msg: 'Periósteo e pleura parietal são o que mais dói. Ao aspirar ar ou sangue, você confirma a cavidade no ponto escolhido.' },
+                { t: 'Só um botão anestésico na pele', msg: 'Sem anestesiar periósteo e pleura, a passagem da pinça dói muito.' },
+                { t: 'Dentro do pulmão, para anestesiar a pleura visceral', msg: 'A pleura visceral não dói; injetar no pulmão é erro.', pts: 5 }
+              ]
+            });
+            await quiz({
+              t: `Quanto de lidocaína 1% sem vasoconstritor você prepara para ${peso} kg?`,
+              ops: [
+                { t: '10 a 20 mL', ok: true, msg: `Suficiente para todos os planos. O máximo é 4,5 mg/kg: cerca de ${max} mL a 1% para ${peso} kg.` },
+                { t: `${max * 2} mL`, msg: `Passa da dose máxima (4,5 mg/kg, cerca de ${max} mL a 1%): risco de toxicidade, com gosto metálico, convulsão e arritmia.`, pts: 5 },
+                { t: '1 a 2 mL', msg: 'Não anestesia pele, periósteo e pleura de um adulto.' }
+              ]
+            });
+            R.drogas.push('lidocaina');
+            enquadra(PERTO.p, PERTO.a);
+            const planos = ['Pele e subcutâneo', 'Periósteo da costela de baixo', hemo ? 'Pleura: aspirou sangue na seringa' : 'Pleura: aspirou ar na seringa'];
+            msg(`<b>Infiltração por planos</b><span>Clique 3 vezes sobre a marca para aprofundar a agulha: pele, periósteo e pleura.</span>`);
+            await cliques({
+              alvos: [o.torax], n: 3, fora: 'Clique sobre a marca.',
+              valida: h => {
+                const q = hitTS(h);
+                return q && dist(q, st.mark) < 1.8 ? { ok: true, q } : { ok: false, msg: 'Infiltre sobre a marca, onde o dreno vai entrar.' };
+              },
+              apos: async (h, v) => {
+                const i = st.blebs.length, n = nrm(st.mark.th), q = pos(st.mark.th, st.mark.s);
+                await anima(0.4, k => poe(o.seringa, q, n, lerp(4, -0.6 - i * 1.2, k)));
+                if (i === 0) { st.blebs.push({ th: st.mark.th, s: st.mark.s }); pele.redesenha(); }
+                else st.blebs.push(null);
+                Som.clique();
+                fb(planos[i], i === 2 ? 'ok' : 'info');
+                await anima(0.3, k => poe(o.seringa, q, n, lerp(-0.6 - i * 1.2, 5, k)));
+              },
+              prog: n => msg(`<b>Infiltração por planos</b><span>${n} de 3 planos.</span>`)
+            });
+            st.blebs = st.blebs.filter(Boolean);
+            guarda(o.seringa);
+          }
+        },
+        {
+          ok: ['incisao'], dica: 'Com a pele anestesiada, faça a incisão.', feito: 'Incisão sobre a costela de baixo',
+          faz: async () => {
+            enquadra(PERTO.p, PERTO.a);
+            const m = st.mark;
+            const r = await linhaTS({
+              titulo: 'Incisão', instr: 'Arraste para cortar 2 a 3 cm ao longo da costela de baixo (a que fica logo abaixo da marca, do lado dos pés), paralelo a ela.',
+              valida: (a, b) => {
+                const len = dist(a, b), meio = { th: (a.th + b.th) / 2, s: (a.s + b.s) / 2 };
+                if (len < 1.5) return { ok: false, msg: 'Curta demais: 2 a 3 cm deixam passar o dedo e o dreno.' };
+                if (len > 5.5) return { ok: false, pts: 2, msg: 'Incisão grande demais: 2 a 3 cm bastam.' };
+                if (Math.abs(a.s - b.s) > 0.45 * len) return { ok: false, msg: 'Faça a incisão paralela às costelas, acompanhando a costela de baixo.' };
+                if (dist(meio, m) > 3.2) return { ok: false, msg: 'Faça a incisão junto da marca.' };
+                if (meio.s > m.s + 0.5) return { ok: false, msg: 'Sobre a costela de baixo, não acima do espaço: o túnel sobe pelo subcutâneo até a borda superior dela.' };
+                if (meio.s < m.s - 3.0) return { ok: false, msg: 'Baixo demais: a incisão fica sobre a costela logo abaixo da marca.' };
+                return { ok: true };
+              }
+            });
+            const a = r.a, b = r.b;
+            const n = nrm((a.th + b.th) / 2);
+            await anima(0.8, k => {
+              const th = lerp(a.th, b.th, k), s = lerp(a.s, b.s, k);
+              poe(o.bisturi, pos(th, s), n.clone().add(V3(0, 0.5, 0)), -0.2);
+            });
+            guarda(o.bisturi);
+            st.inc = [a, b];
+            st.furo = 0.15;
+            pele.redesenha();
+            Som.clique();
+          }
+        },
+        {
+          ok: ['dissecar'], dica: 'Abra o caminho até a pleura sem lâmina.', feito: 'Dissecção romba sobre a borda superior da costela',
+          faz: async () => {
+            await quiz({
+              t: 'Por onde a pinça entra no espaço intercostal?',
+              ops: [
+                { t: 'Rente à borda superior da costela de baixo', ok: true, msg: 'O feixe vasculonervoso intercostal corre na borda inferior de cada costela: passe sempre por cima da costela de baixo.' },
+                { t: 'Rente à borda inferior da costela de cima', msg: 'É ali que passam artéria, veia e nervo intercostais: risco de hemotórax iatrogênico e de dor crônica.', pts: 8 },
+                { t: 'No meio do espaço, com o bisturi', msg: 'Lâmina no espaço intercostal arrisca o feixe e o pulmão: a abertura é romba, com pinça.', pts: 4 }
+              ]
+            });
+            const m = st.mark, n = nrm(m.th), q = pos(m.th, m.s);
+            await segurar({
+              seg: 2.6, rotulo: 'Dissecar (segure)', titulo: 'Dissecção romba',
+              instr: 'Segure para avançar a pinça fechada sobre a costela e abrir os planos até perfurar a pleura.',
+              tick: (k, dt, ativo) => {
+                poe(o.kelly, q, n, lerp(3, -3.2, k));
+                abreKelly(o.kelly, ativo ? 0.08 + 0.08 * Math.sin(R.tempo * 9) : 0.02);
+                st.furo = 0.15 + 0.7 * k;
+                if (ativo && Math.random() < 0.2) pele.redesenha();
+              }
+            });
+            pele.redesenha();
+            Som.ruido(1.2, hemo ? 0.06 : 0.12, hemo ? 600 : 3600, 0.7);
+            jato(pos(m.th, m.s, 1), n, hemo ? 0x7a1018 : 0xffffff, 1.4);
+            fb(hemo ? 'Perfurou a pleura: sai sangue escuro.' : 'Perfurou a pleura: sai ar sob pressão.', 'ok');
+            await anima(0.5, k => { abreKelly(o.kelly, 0.02 + 0.22 * Math.sin(k * PI)); });
+            await anima(0.4, k => poe(o.kelly, q, n, lerp(-3.2, 8, k)));
+            guarda(o.kelly);
+          }
+        },
+        {
+          ok: ['dedo'], dica: 'Antes de passar o dreno, confirme a cavidade.', feito: 'Exploração digital',
+          suave: { inserir: 'Antes do dreno, passe o dedo: confirma que você está na pleura e afasta aderências.' },
+          faz: async () => {
+            const m = st.mark, n = nrm(m.th), q = pos(m.th, m.s);
+            await anima(0.6, k => poe(o.dedo, q, n, lerp(6, -4, k)));
+            await anima(0.8, k => { o.dedo.rotateY(0.12); });
+            fb(hemo ? 'Dedo na cavidade: sangue e coágulos, sem aderências. Cavidade pleural confirmada.' : 'Dedo na cavidade: pulmão solto, sem aderências e sem vísceras. Cavidade pleural confirmada.', 'ok');
+            await anima(0.5, k => poe(o.dedo, q, n, lerp(-4, 10, k)));
+            guarda(o.dedo);
+          }
+        },
+        {
+          ok: ['inserir'], dica: 'Cavidade confirmada: passe o dreno.', feito: 'Dreno introduzido',
+          faz: async () => {
+            await quizDirecao();
+            const m = st.mark, n = nrm(m.th), q = pos(m.th, m.s);
+            const dirDentro = n.clone().multiplyScalar(-1).add(V3(0, hemo ? -0.4 : 0.35, Z(0.9))).normalize();
+            o.drenoMesa.visible = false;
+            await segurar({
+              seg: 2.2, rotulo: 'Introduzir (segure)', titulo: 'Introdução do dreno',
+              instr: 'Segure para empurrar o dreno, preso na ponta da pinça, para dentro da cavidade.',
+              tick: k => {
+                const d = lerp(-2, 12, k);
+                o.drenoReto.position.copy(q).addScaledVector(dirDentro, d);
+                apontaY(o.drenoReto, dirDentro.clone().multiplyScalar(-1));
+              }
+            });
+            await quiz({
+              t: 'Até onde introduzir?',
+              ops: [
+                { t: 'Até o último orifício ficar bem dentro do tórax', ok: true, msg: 'Com o último orifício (marcado pela falha na linha radiopaca) dentro do tórax, não há vazamento para o subcutâneo.' },
+                { t: 'Deixar o último orifício no subcutâneo', msg: 'Orifício fora da pleura causa enfisema subcutâneo e escape de ar.', pts: 5 },
+                { t: 'Empurrar até encontrar resistência no mediastino', msg: 'Resistência é sinal para recuar: dreno contra o mediastino ou dobrado não drena e pode lesar.', pts: 4 }
+              ]
+            });
+            st.tubo = true;
+          }
+        },
+        {
+          ok: ['selo'], dica: 'Dreno dentro: conecte ao sistema de drenagem.', feito: 'Selo d’água conectado',
+          faz: async () => {
+            const m = st.mark, n = nrm(m.th);
+            const ini = pos(m.th, m.s, 0.5);
+            const fr = o.frasco.position;
+            o.drenoFora = tuboPor([ini, pos(m.th, m.s, 6), V3(A + 14, YC - 2, Z(m.s - 6)), V3(fr.x - 4, -40, fr.z), V3(fr.x - 1.2, fr.y + 25, fr.z)], 0.62, MP(0xf3f6f7, { transparent: true, opacity: 0.9 }), raiz, 40);
+            o.drenoReto.position.copy(ini).addScaledVector(n, -9);
+            enquadra(SELO.p, SELO.a);
+            await espera(0.6);
+            st.selo = true;
+            st.borbulha = hiper || !hemo ? 1 : 0;
+            st.alvoPA = hemo ? '102x64' : '112x70';
+            st.alvoSat = hemo ? 95 : 96;
+            st.alvoFC = hemo ? 112 : 102;
+            await espera(1.4);
+            fb(hemo ? 'Sai sangue pelo dreno e o frasco enche.' : 'Bolhas saem a cada expiração e a coluna oscila com a respiração.', 'ok');
+            await quiz({
+              t: 'O que mostra que o dreno está funcionando?',
+              ops: [
+                { t: 'A coluna de líquido oscila com a respiração (e borbulha se ainda há escape de ar)', ok: true, msg: 'Oscilação é sinal de dreno pérvio dentro da pleura. Se parar de oscilar: dobra, coágulo ou pulmão já expandido.' },
+                { t: 'Clampear por 1 minuto e ver se o paciente piora', msg: 'Clampear um dreno de pneumotórax pode recriar o hipertensivo.', pts: 5 },
+                { t: 'Ausência total de oscilação', msg: 'Sem oscilação, pense em dreno dobrado, obstruído ou fora da cavidade.', pts: 4 }
+              ]
+            });
+            if (hemo) {
+              await quiz({
+                t: 'Saíram 1.600 mL de sangue de uma vez. E agora?',
+                ops: [
+                  { t: 'Hemotórax maciço: repor sangue e acionar a cirurgia torácica (toracotomia)', ok: true, msg: 'Mais de 1.500 mL na drenagem inicial (ou mais de 200 mL/h por 2 a 4 h) indica toracotomia.' },
+                  { t: 'Clampear o dreno para conter o sangramento', msg: 'Clampear não estanca: o sangue continua se acumulando no tórax e você perde a medida da perda.', pts: 6 },
+                  { t: 'Retirar o dreno', msg: 'Retirar o dreno não trata a causa e deixa o hemotórax voltar.', pts: 6 }
+                ]
+              });
+            }
+            enquadra(PERTO.p, PERTO.a);
+          }
+        },
+        {
+          ok: ['fixar'], dica: 'Segure o dreno no lugar.', feito: 'Dreno fixado e curativo oclusivo',
+          faz: async () => {
+            for (let i = 0; i < 3; i++) { Som.clique(); await espera(0.25); }
+            st.fix = true;
+            pele.redesenha();
+            fb('Ponto de fixação (bolsa ou em U) e curativo oclusivo. Marque o nível do frasco e anote o débito.', 'ok');
+          }
+        },
+        {
+          ok: ['rx'], dica: 'Confirme a posição.', feito: 'RX de controle',
+          faz: async () => {
+            enquadra(VISTA.p, VISTA.a);
+            await espera(0.6);
+            fb(hemo ? 'RX: dreno posterior no espaço pleural, hemotórax drenado. Controle de débito de hora em hora.' : 'RX: dreno no espaço pleural rumo ao ápice, último orifício dentro do tórax, pulmão expandido.', 'ok');
+          }
+        }
+      ],
+      perola: 'Drenagem torácica: triângulo de segurança, entre a borda do peitoral maior (linha axilar anterior), a borda do grande dorsal (linha axilar média) e a altura do mamilo, no 5º espaço intercostal. Anestesia por planos até a pleura, incisão de 2 a 3 cm sobre a costela de baixo, dissecção romba rente à borda superior dela (o feixe intercostal corre na borda inferior de cada costela), dedo na cavidade, dreno sem trocarte, rumo ao ápice no pneumotórax ou posterior no hemotórax, conectado a selo d’água sempre abaixo do tórax. Calibre: 28 a 32 Fr no hemotórax; drenos finos bastam no pneumotórax sem sangue. No pneumotórax hipertensivo, descomprima antes, sem esperar o RX: no adulto, 4º ou 5º espaço na linha axilar média (ATLS 10ª edição). Hemotórax com mais de 1.500 mL na drenagem inicial pede toracotomia.'
+    };
+  };
 })();

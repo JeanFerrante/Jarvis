@@ -244,7 +244,7 @@
       if (U.ocupado('cons')) return { txt: 'Consultório ocupado: libere-o antes de chamar', cor, ok: false };
       return { txt: `Chamar ${U.primeiro(p)} para o Consultório 1`, cor, ok: true, fn: () => U.chamar(p) };
     }
-    if (p.procPend === 'sutura' && p.seat === 'proc' && p.fase !== 'movendo' && !p.fin) return { txt: `Fazer a sutura em ${p.nome}`, cor, ok: true, fn: () => U.comecaProc(p, 'sutura') };
+    if (p.procPend && p.seat === 'proc' && p.fase !== 'movendo' && !p.fin) { const t = p.procPend; return { txt: `Fazer ${(U.PROC_NOME && U.PROC_NOME[t]) || 'o procedimento'} em ${p.nome}`, cor, ok: true, fn: () => U.comecaProc(p, t) }; }
     if (U.atendivel(p)) return { txt: `${p.fin ? 'Rever ficha de' : 'Atender'} ${p.nome}`, cor, ok: true, fn: () => U.abreFicha(p) };
     return { txt: `${U.primeiro(p)}: ${U.status(p).toLowerCase()}`, cor, ok: false };
   };
@@ -583,6 +583,11 @@
     { caso: 'intox', sexo: 'M', idade: 41, txt: 'Intoxicação por chumbinho, rebaixado e com muita secreção' },
     { caso: 'hipercalemia', sexo: 'M', idade: 63, txt: 'Renal crônico com K de 7,6 e rebaixamento' }
   ];
+  const CENARIOS_DRENO = [
+    { caso: 'pnxhiper', sexo: 'M', idade: 29, txt: 'Atropelado, pneumotórax hipertensivo à esquerda' },
+    { caso: 'pneumotorax', sexo: 'M', idade: 22, txt: 'Pneumotórax espontâneo grande à direita' },
+    { caso: 'hemotorax', sexo: 'M', idade: 38, txt: 'Facada no tórax, hemotórax à direita' }
+  ];
   let treinoDe = null;
   const pacTreino = (sexo, idade, extra) => {
     const S2 = D.NOMES.S;
@@ -611,6 +616,7 @@
     let p, cenario = '';
     if (tipo === 'sutura') p = pacTreino(U.pick(['M', 'F']), U.rint(19, 50));
     else if (tipo === 'iot') { const c = U.pick(CENARIOS_IOT); p = pacTreino(c.sexo, c.idade, { caso: c.caso }); cenario = c.txt; }
+    else if (tipo === 'dreno') { const c = U.pick(CENARIOS_DRENO); p = pacTreino(c.sexo, c.idade, { caso: c.caso }); cenario = c.txt; }
     else p = pacTreino(U.pick(['M', 'F']), U.rint(16, 32));
     $('#treino').hidden = true;
     U.abreProcedimento(tipo, { p, treino: true, cenario, aoFim: () => { $('#treino').hidden = false; setTimeout(() => { const x = $(`#treino [data-proc="${tipo}"]`); if (x) x.focus(); }, 30); } });

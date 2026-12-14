@@ -138,6 +138,16 @@ body.toque .aviso{font-size:14px;padding:7px 12px}
 .barra{height:10px;border-radius:5px;background:var(--linha);overflow:hidden;margin-top:8px}
 .barra i{display:block;height:100%;border-radius:5px}
 .estado{display:flex;justify-content:space-between;font-size:13px;margin-top:4px;color:var(--suave)}
+#f-cab .monitor{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:6px;padding:5px 10px;border-radius:8px;background:#06100c;font:600 16px/1.3 var(--hud);color:#4fd18b}
+#f-cab .monitor span:nth-child(1){color:#f2d14b}
+#f-cab .monitor span:nth-child(3){color:#5ed0f2}
+#f-cab .monitor span:nth-child(4){color:#c8d2d8}
+#f-cab .monitor .alt{color:#ff5263!important}
+.item .resp{grid-column:1/-1;margin:0;padding:6px 10px;border-radius:8px;font-size:14px;background:var(--fundo2);box-shadow:inset 4px 0 0 #9aa4aa}
+.item .resp.melhora,.item .resp.melhorou{box-shadow:inset 4px 0 0 #2e9e44}
+.item .resp.melhorou{font-weight:600}
+.item .resp.parcial{box-shadow:inset 4px 0 0 #7fb069}
+.item .resp.piora{box-shadow:inset 4px 0 0 #e02424;color:#b3261e;font-weight:600}
 .abas{display:flex;overflow-x:auto;border-bottom:1px solid var(--linha);background:var(--papel)}
 .abas button{flex:none;border:0;background:none;padding:12px 12px 10px;min-height:44px;font-weight:600;color:var(--suave);border-bottom:3px solid transparent;font-size:15px}
 .abas button[aria-selected=true]{color:var(--tinta);border-bottom-color:var(--teal2)}
@@ -354,6 +364,8 @@ body.em-proc #hud,body.em-proc #etiquetas,body.em-proc #avisos,body.em-proc #ban
   #f-cab .tag{font-size:12px;padding:1px 8px}
   #f-cab .meta{font-size:12px;margin-top:1px}
   #f-cab .barra{height:6px;margin-top:4px}
+  #f-cab .monitor{font-size:13px;padding:3px 8px;margin-top:4px}
+  .item .resp{font-size:12.5px;padding:4px 8px}
   #f-cab .estado{font-size:12px;margin-top:2px}
   .abas button{padding:6px 10px 5px;min-height:36px;font-size:14px}
   .corpo{padding:10px 14px 16px}
@@ -408,7 +420,7 @@ body.em-proc #hud,body.em-proc #etiquetas,body.em-proc #avisos,body.em-proc #ban
       </fieldset>
     </div>
     <button id="comecar" class="primario" type="button">Começar plantão</button>
-    <button id="t-inicio" class="secundario largo" type="button">Treino de procedimentos: sutura, intubação e apendicectomia</button>
+    <button id="t-inicio" class="secundario largo" type="button">Treino de procedimentos: sutura, intubação, drenagem torácica e apendicectomia</button>
     <p id="recorde" hidden></p>
     <details>
       <summary>Como jogar</summary>
@@ -422,7 +434,8 @@ body.em-proc #hud,body.em-proc #etiquetas,body.em-proc #avisos,body.em-proc #ban
         <kbd>Tab</kbd><span>mostrar ou esconder a fila</span>
         <kbd>Esc</kbd><span>fechar a ficha ou pausar</span>
         <kbd>Espaço</kbd><span>compressões torácicas na RCP</span>
-        <kbd>Fazer você</kbd><span>na prescrição, você mesmo faz a sutura ou a intubação, passo a passo em 3D</span>
+        <kbd>Fazer em 3D</kbd><span>na prescrição, você mesmo faz a sutura, a intubação ou a drenagem torácica, passo a passo; “Fazer direto” pula o passo a passo</span>
+        <kbd>Sala vermelha</kbd><span>a equipe está no leito: o que você prescreve é feito na hora, e o monitor mostra a resposta</span>
       </div>
       <p class="nota" style="margin-top:10px!important">A cor da pulseira segue o Protocolo de Manchester: vermelho imediato, laranja em até 10 min, amarelo em até 60, verde em até 120, azul em até 240. Pacientes graves pioram com o tempo; verdes e azuis vão embora se esperarem demais.</p>
     </details>
@@ -503,10 +516,11 @@ body.em-proc #hud,body.em-proc #etiquetas,body.em-proc #avisos,body.em-proc #ban
 <section id="treino" class="modal" hidden>
   <div class="cartao" role="dialog" aria-modal="true" aria-labelledby="t-tit">
     <h2 id="t-tit">Treino de procedimentos</h2>
-    <p>Passo a passo em 3D, com nota no final. No plantão, a sutura e a intubação também aparecem na prescrição do paciente, no botão “Fazer você”.</p>
+    <p>Passo a passo em 3D, com nota no final. No plantão, a sutura, a intubação e a drenagem torácica também aparecem na prescrição do paciente, no botão “Fazer em 3D”.</p>
     <div class="treino-lista">
       <button type="button" data-proc="sutura"><b>Sutura de ferimento</b><span>Corte na mão: antissepsia, lidocaína, irrigação, exploração, pontos simples e orientação.</span></button>
       <button type="button" data-proc="iot"><b>Intubação em sequência rápida</b><span>Preparo, pré-oxigenação, indução, bloqueio neuromuscular, laringoscopia, confirmação e ventilação.</span></button>
+      <button type="button" data-proc="dreno"><b>Drenagem torácica</b><span>Punção de alívio no hipertensivo, triângulo de segurança no 5º espaço intercostal, anestesia, dissecção romba, dreno e selo d’água.</span></button>
       <button type="button" data-proc="apendice"><b>Apendicectomia aberta</b><span>Centro cirúrgico: McBurney, abertura por planos, ligadura do mesoapêndice e da base, fechamento.</span></button>
     </div>
     <p class="nota">Na UPA não se opera: a apendicectomia é só treino. No plantão, o paciente com apendicite vai para o hospital.</p>
