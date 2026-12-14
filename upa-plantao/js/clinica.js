@@ -81,7 +81,7 @@
       stab: 100, chegada: null, atendidoEm: null, ex: {}, exAv: {}, exVisto: {}, rx: {}, aplic: {}, ef: [],
       dxOrd: U.embaralha([c.dx, ...c.ddx]), dx: null, dest: null, fin: false, hgt: U.rint(86, 112),
       melhorou: false, posPCR: false, pcr: null, reclamou: false, piora: false, altaT: null, vagaT: null,
-      ambPedida: false, criado: s.t, antesErro: [], convulsiona: !!c.convulsiona, rcpPts: null
+      ambPedida: false, criado: s.t, antesErro: [], convulsiona: !!c.convulsiona, rcpPts: null, proc: {}, procPend: null
     };
     s.pac.push(p);
     marcaVisto(casoId);
@@ -423,6 +423,7 @@
       default: break;
     }
     if (p.fase === 'movendo' && p.depois === 'saindo') return 'Indo embora';
+    if (p.procPend && p.seat === 'proc') return p.fase === 'movendo' ? 'Indo à sala de procedimentos' : 'Sala de procedimentos · aguardando a sutura';
     if (p.fase === 'movendo' && p.seat === 'cons') return 'Indo ao consultório';
     if (p.fase === 'movendo' && !p.cor) return 'Chegando à recepção';
     const prontos = Object.keys(p.ex).filter(id => s.t >= p.ex[id].pronto && !p.exVisto[id]).length;
@@ -432,6 +433,54 @@
     if (p.atendidoEm == null && naEspera(p)) return `Na espera há ${Math.round(s.t - p.chegada)} min`;
     if (p.atendidoEm == null) return `${U.local(p)} · aguardando médico`;
     return U.local(p);
+  };
+  // ---------------------------------------------------------------- procedimentos guiados (js/procedimentos.js)
+  const LEITO_IOT = new Set(['sv', 'corr', 'obs']);
+  const fimProc = (p, tipo, r) => {
+    if (r.abortado) {
+      if (tipo === 'sutura' && p.seat === 'proc') p.procPend = 'sutura';
+      aviso(`Procedimento interrompido. ${tipo === 'sutura' ? 'O paciente continua na sala de procedimentos.' : 'Você pode recomeçar pela ficha.'}`, '');
+      return;
+    }
+    const t = S().t;
+    p.proc = p.proc || {};
+    p.proc[tipo] = { pct: r.pct, titulo: r.titulo };
+    const marca = id => {
+      if (!U.MED[id]) return;
+      if (!p.rx[id]) p.rx[id] = { presc: t, adm: t };
+      if (p.aplic[id] == null) p.aplic[id] = t;
+    };
+    marca(tipo);
+    (r.drogas || []).forEach(marca);
+    aviso(`${r.titulo} feita por você: ${r.pct}% de acerto. Agora finalize o atendimento na ficha.`, r.pct >= 75 ? 'bom' : '');
+    U.avancaRelogio(r.min || 10);
+  };
+  U.comecaProc = (p, tipo) => {
+    if (!U.abreProcedimento) return false;
+    if (U.fichaAtual()) U.fechaFicha(true);
+    p.procPend = null;
+    return U.abreProcedimento(tipo, { p, aoFim: r => fimProc(p, tipo, r) });
+  };
+  U.iniciaProc = (p, tipo) => {
+    const a = p.seat && U.ASSENTOS[p.seat];
+    if (tipo === 'sutura') {
+      if (p.seat === 'proc' && p.fase !== 'movendo') { U.comecaProc(p, 'sutura'); return; }
+      if (p.seat === 'proc') { aviso(`${U.primeiro(p)} já está indo para a sala de procedimentos.`, ''); return; }
+      if (ocupado('proc')) { aviso('A sala de procedimentos está ocupada. Peça à equipe ou espere liberar.', 'alerta'); return; }
+      p.procPend = 'sutura';
+      U.fechaFicha(true);
+      U.vaiPara(p, 'proc', 'medicacao');
+      aviso(`${U.primeiro(p)} foi para a sala de procedimentos. Vá até a maca e aperte E para fazer a sutura.`, '');
+      U.dica('proc', 'A sala de procedimentos fica ao lado do consultório. Chegue perto da maca e aperte E.');
+      return;
+    }
+    if (tipo === 'iot') {
+      if (!a || !LEITO_IOT.has(a.area) || p.fase === 'movendo') {
+        aviso('Intubação só em leito monitorizado: sala vermelha, corredor ou observação.', 'alerta');
+        return;
+      }
+      U.comecaProc(p, 'iot');
+    }
   };
   U.prazo = p => {
     if (!p.cor || p.chegada == null || p.atendidoEm != null) return null;
@@ -453,6 +502,7 @@
     sv.hgt = sv.hgt ?? p.hgt;
     return sv;
   };
+  U.vitaisDe = vitais;
   const alterado = (k, v) => {
     if (typeof v === 'string' && k === 'pa') { const n = parseInt(v, 10); return n >= 160 || n < 90; }
     if (k === 'fc') return v > 100 || v < 50;
@@ -518,6 +568,18 @@
     const uteis = new Set([...c.essEx.flat(), ...c.uteis]);
     const desn = Object.keys(p.ex).filter(id => !uteis.has(id));
     if (desn.length) { const v = -Math.min(8, desn.length * 2); n += v; add(`Exames sem indicação: ${desn.map(id => U.EXA[id].n).join(', ')}`, v); }
+    // procedimentos feitos pelo próprio jogador
+    for (const k in p.proc || {}) {
+      const pr = p.proc[k], v = Math.round(U.clamp((pr.pct - 60) / 4, -8, 10));
+      n += v;
+      add(`Você mesmo fez: ${pr.titulo} (${pr.pct}% de acerto)`, v);
+    }
+    const reqIot = c.req.flat().includes('iot');
+    if (p.posPCR && !reqIot) {
+      if (p.rx.iot) { n += 5; add('Via aérea definitiva no pós-parada em coma', 5); }
+      else { n -= 8; add('Pós-parada com Glasgow 7 sem via aérea definitiva: precisava intubar', -8); }
+    }
+    if (p.rx.iot && !reqIot && !c.bom.includes('iot') && !p.posPCR) { n -= 10; add('Intubação sem indicação: o paciente protegia a via aérea e oxigenava', -10); }
     const cor = CORES[p.cor], tol = Math.max(8, cor.meta * 0.25);
     const esp = (p.atendidoEm ?? s.t) - p.chegada;
     if (esp > cor.meta + 3 * tol) { n -= 10; add(`Espera de ${Math.round(esp)} min, muito acima da meta (${cor.meta} min)`, -10); }
@@ -562,7 +624,10 @@
     registra(p, r.nota, r.conc, D.DESTINOS[p.dest]);
     U.fechaFicha(true);
     if (r.nota >= 65) Som.sucesso(); else Som.falha();
-    U.mostraResultado(p.nome, `${c.dx} · ${D.DESTINOS[p.dest]}`, r.nota, r.conc, r.itens, r.perola, () => aplicaDestino(p));
+    U.mostraResultado(p.nome, `${c.dx} · ${D.DESTINOS[p.dest]}`, r.nota, r.conc, r.itens, r.perola, () => {
+      aplicaDestino(p);
+      if (c.id === 'apendicite') U.dica('treino-apendice', 'Na UPA não se opera: o paciente com apendicite vai para o hospital. Mas dá para treinar a apendicectomia em “Treino de procedimentos”, no menu de pausa (Esc).');
+    });
   };
   const aplicaDestino = p => {
     const s = S(), a = p.seat && U.ASSENTOS[p.seat], noLeito = a && (a.area === 'sv' || a.area === 'obs' || a.area === 'corr');
@@ -669,18 +734,21 @@
     return `<div class="item"><div><b>${e.n}</b><small>Liberado às ${U.hora(r.pronto)}</small></div><span class="status ok">Pronto</span><div class="res${novo ? ' novo' : ''}">${esc(resultadoExame(p, e.id))}</div></div>`;
   };
   const itemMed = (p, m, comGrupo) => {
-    const r = p.rx[m.id], s = S();
-    const st = !r ? `<button type="button" class="acao" data-rx="${m.id}">Prescrever</button>`
-      : p.aplic[m.id] != null ? `<span class="status ok">Feito às ${U.hora(p.aplic[m.id])}</span>`
-        : `<span class="status">Enfermagem: ${Math.max(1, Math.ceil(r.adm - s.t))} min</span>`;
-    return `<div class="item"><div><b>${esc(m.n)}</b><small>${esc(m.d)}${comGrupo ? ' · ' + esc(m.c) : ''}</small></div>${st}</div>`;
+    const r = p.rx[m.id], s = S(), feito = p.proc && p.proc[m.g];
+    let st = !r ? `<button type="button" class="acao" data-rx="${m.id}">${m.g ? 'Pedir à equipe' : 'Prescrever'}</button>`
+      : feito ? `<span class="status ok">Feito por você · ${feito.pct}%</span>`
+        : p.aplic[m.id] != null ? `<span class="status ok">Feito às ${U.hora(p.aplic[m.id])}</span>`
+          : `<span class="status">Enfermagem: ${Math.max(1, Math.ceil(r.adm - s.t))} min</span>`;
+    if (m.g && !r && U.abreProcedimento) st = `<span class="duplo"><button type="button" class="acao forte" data-guia="${m.g}">Fazer você</button>${st}</span>`;
+    const dica = m.g && !r ? ` · ${m.g === 'sutura' ? 'você faz na sala de procedimentos' : 'você faz no leito, passo a passo'}` : '';
+    return `<div class="item"><div><b>${esc(m.n)}</b><small>${esc(m.d)}${comGrupo ? ' · ' + esc(m.c) : ''}${dica}</small></div>${st}</div>`;
   };
   const renderCorpo = () => {
     const p = fichaP, c = caso(p), s = S(), corpo = $('#f-corpo');
     corpo.style.setProperty('--cor', p.cor ? CORES[p.cor].hex : '#888');
     let h = '';
     if (aba === 'anamnese') {
-      if (p.posPCR) h += `<p class="pend-aviso"><b>Pós-parada:</b> retorno da circulação após RCP. Precisa de suporte e vaga em UTI.</p>`;
+      if (p.posPCR) h += `<p class="pend-aviso"><b>Pós-parada:</b> retorno da circulação após RCP, Glasgow 7. Precisa de via aérea definitiva (intubação), suporte e vaga em UTI.</p>`;
       if (p.via === 'samu') h += `<p class="pend-aviso">Relato do SAMU: ${esc(c.resumo)}.</p>`;
       h += `<h3>Queixa</h3><p class="fala">“${esc(c.fala)}”</p><p class="quem">— ${esc(c.quem || 'Paciente')}</p>
         <dl class="dados"><dt>História da doença atual</dt><dd>${esc(c.hda)}</dd><dt>Antecedentes</dt><dd>${esc(c.ant)}</dd>
@@ -842,7 +910,8 @@
         if (!ok && !p.antesErro.includes(id)) p.antesErro.push(id);
       }
       Som.clique();
-    } else if (b.dataset.acao === 'finalizar') { finaliza(p); return; }
+    } else if (b.dataset.guia) { U.iniciaProc(p, b.dataset.guia); return; }
+    else if (b.dataset.acao === 'finalizar') { finaliza(p); return; }
     else return;
     renderTudo();
     $('#f-corpo').scrollTop = y;

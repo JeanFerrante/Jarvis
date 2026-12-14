@@ -14,6 +14,7 @@
   U.ALT_LEITO = 0.68;
   U.ALT_MACA = 0.74;
   assento('cons', { x: 6.5, z: 6.6, ry: PI, h: 0.47, ax: 6.5, az: 7.7, tipo: 'cadeira', area: 'cons', nome: 'Consultório 1' });
+  assento('proc', { x: 14.5, z: 6.6, ry: 0, h: U.ALT_MACA, ax: 15.55, az: 6.4, tipo: 'maca', area: 'proc', nome: 'Sala de procedimentos' });
   assento('triagem', { x: 5.5, z: 20.5, ry: PI, h: 0.47, ax: 5.5, az: 21.7, tipo: 'cadeira', area: 'triagem', nome: 'Triagem' });
   assento('balcao', { x: 13.5, z: 21.5, ry: -PI / 2, h: 0, ax: 14.3, az: 21.5, tipo: 'pe', area: 'balcao', nome: 'Recepção' });
   const COLS = [16, 19, 22, 25];
