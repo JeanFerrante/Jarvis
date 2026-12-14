@@ -481,6 +481,26 @@
     const r = Math.max(0, Math.ceil(p.pcr.rest));
     el.innerHTML = `CÓDIGO AZUL<small>${esc(p.nome)} · ${esc(U.local(p))} · ${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}</small>`;
   };
+  // Sino do SAMU: ambulância a caminho (com o tempo de chegada) ou paciente descendo para o leito.
+  const atualizaSino = () => {
+    const el = $('#sino'), s = U.S;
+    const vindo = tela === 'jogo' && U.etaSamu ? U.etaSamu() : [];
+    const descendo = tela === 'jogo' ? s.pac.filter(p => p.via === 'samu' && p.transp && p.fase === 'movendo' && p.depois === 'aguarda') : [];
+    const n = vindo.length + descendo.length;
+    if (!n) { if (!el.hidden) el.hidden = true; return; }
+    const chegou = !vindo.length;
+    const t = chegou ? 'chegou' : vindo[0].min <= 1 ? 'chegando' : `${vindo[0].min} min`;
+    const chave = `${t}|${n}|${chegou}`;
+    if (el.hidden || el.dataset.k !== chave) {
+      el.dataset.k = chave;
+      el.hidden = false;
+      el.classList.toggle('chegou', chegou);
+      $('#sino-t').textContent = t;
+      $('#sino-n').hidden = n < 2;
+      $('#sino-n').textContent = n;
+      el.setAttribute('aria-label', chegou ? 'SAMU chegou: paciente a caminho do leito' : `SAMU a caminho, chegada em cerca de ${vindo[0].min} min${n > 1 ? `, ${n} pacientes` : ''}`);
+    }
+  };
   let ultMin = -1;
   const atualizaRelogio = () => {
     const s = U.S;
@@ -696,6 +716,7 @@
       atualizaCamera(dt);
       atualizaEtiquetas();
       atualizaRelogio();
+      atualizaSino();
       atualizaPrompt();
       atualizaCodigo();
       // mouse livre não combina com ficha, modais e RCP (precisam do cursor)

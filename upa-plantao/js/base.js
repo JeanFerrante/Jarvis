@@ -119,6 +119,7 @@
     chamada() { this.tom(784, 0.7, 'sine', 0.2); this.tom(622, 1.0, 'sine', 0.2, 0.38); },
     aviso() { this.tom(660, 0.16, 'triangle', 0.14); this.tom(880, 0.22, 'triangle', 0.14, 0.12); },
     alerta() { for (let i = 0; i < 3; i++) this.tom(988, 0.12, 'square', 0.07, i * 0.17); },
+    sino() { for (let i = 0; i < 2; i++) { this.tom(1568, 0.9, 'sine', 0.09, i * 0.42); this.tom(3136, 0.5, 'sine', 0.03, i * 0.42); this.tom(1175, 1.1, 'sine', 0.07, i * 0.42 + 0.21); } },
     sucesso() { [523, 659, 784, 1047].forEach((f, i) => this.tom(f, 0.28, 'triangle', 0.13, i * 0.09)); },
     falha() { this.tom(330, 0.5, 'sawtooth', 0.07, 0, 140); },
     bip(alto) { this.tom(alto ? 1250 : 980, 0.09, 'sine', 0.07); },

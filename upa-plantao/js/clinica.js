@@ -99,8 +99,15 @@
   const pontoEspera = () => ({ x: U.rnd(17.5, 26.5), z: U.rnd(20.5, 23.5) });
   const saida = () => ({ x: U.rnd(3, 40), z: 41.2 });
 
+  // Áreas de atendimento: quem é chamado ao consultório, mandado à medicação ou à
+  // sala de procedimentos, ou vai para um leito (sala vermelha, corredor, observação)
+  // vai correndo, para não segurar o atendimento.
+  const LEITOS = new Set(['sv', 'corr', 'obs']);
+  const comPressa = (a, depois) => depois === 'consulta' || depois === 'medicacao' ||
+    ((depois === 'aguarda' || depois === 'internado' || depois === 'vaga') && !!a && LEITOS.has(a.area));
   U.vaiPara = (p, seatId, depois, alvo) => {
     const a = seatId ? U.ASSENTOS[seatId] : null;
+    p.pressa = comPressa(a, depois);
     p.seat = seatId || null;
     p.alvo = a ? { x: a.ax, z: a.az } : alvo || pontoEspera();
     p.depois = depois;
@@ -152,7 +159,9 @@
     s.amb.push({ id: s.ambProx++, tipo: 'chegada', pid: p.id, estado: 'vindo', prog: 0, sirene: true });
     s.acel = false;
     Som.alerta();
-    aviso(`SAMU a caminho: ${c.resumo}. Chegada em cerca de 8 min pela entrada de ambulâncias.`, 'alerta', 9);
+    Som.sino();
+    const eta = U.etaSamu ? U.etaSamu().find(e => e.pid === p.id) : null;
+    aviso(`SAMU a caminho: ${c.resumo}. Chegada em cerca de ${eta ? eta.min : 8} min pela entrada de ambulâncias.`, 'alerta', 9);
     U.dica('samu', 'Emergências do SAMU entram pela porta lateral da Sala Vermelha. Esteja lá quando a ambulância chegar.');
   };
   // A ambulância chegou ao pátio: desembarca o paciente.

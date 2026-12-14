@@ -50,7 +50,9 @@
       let vel = 0;
       if (p.fase === 'movendo') {
         if (!p.alvo) p.alvo = { x: p.x, z: p.z };
-        vel = (p.transp ? 1.45 : p.idade >= 65 ? 1.0 : 1.25) * fator;
+        // com pressa: corre (a maca também), e não desacelera com a ficha aberta
+        vel = p.pressa ? (p.transp ? 3.3 : p.idade >= 65 ? 3.6 : 5.4) * Math.max(1, fator)
+          : (p.transp ? 1.45 : p.idade >= 65 ? 1.0 : 1.25) * fator;
         if (segue(p, r, p.alvo, dt, vel)) { r.cam = null; U.chegou(p); }
       }
       if (p.fase === 'saindo' || p.fase === 'embarque') { U.saiu(p); continue; }
@@ -181,6 +183,31 @@
     const k = U.clamp((d - s.ini) / s.d, 0, 1);
     const dx = s.bx - s.ax, dz = s.bz - s.az;
     return { x: s.ax + dx * k, z: s.az + dz * k, ry: s.re ? Math.atan2(-dx, -dz) : Math.atan2(dx, dz) };
+  };
+  // Segundos (no ritmo normal) para percorrer a rota a partir de "de" metros.
+  const tempoRota = (R, de) => {
+    let t = 0;
+    for (const g of R.segs) {
+      const a = Math.max(de, g.ini), b = g.ini + g.d;
+      if (b > a) t += (b - a) / (g.re || g.ax > 40 ? 5.5 : 13);
+    }
+    return t;
+  };
+  // Minutos de jogo até cada ambulância do SAMU chegar ao pátio. Há uma ambulância
+  // só: as chamadas seguintes esperam a anterior desembarcar e ir embora.
+  U.etaSamu = () => {
+    const s = S(), out = [];
+    let fila = 0;
+    s.amb.forEach((j, i) => {
+      let chega, livre;
+      if (i === 0 && j.estado === 'vindo') { chega = tempoRota(ROTA_C, j.prog); livre = chega + 8 + tempoRota(ROTA_S, 0); }
+      else if (i === 0 && j.estado === 'patio') { chega = 0; livre = 8 + tempoRota(ROTA_S, 0); }
+      else if (i === 0) { chega = 0; livre = tempoRota(ROTA_S, j.prog); }
+      else { chega = fila + tempoRota(ROTA_C, 0); livre = chega + 8 + tempoRota(ROTA_S, 0); }
+      fila = livre;
+      if (j.tipo === 'chegada' && j.estado === 'vindo') out.push({ pid: j.pid, min: Math.max(1, Math.ceil(chega * 0.5)) });
+    });
+    return out;
   };
   let AMB = null, ambRy = 0, flash = 0;
   U.posAmbulancia = () => (AMB && AMB.g.visible ? AMB.g.position : null);

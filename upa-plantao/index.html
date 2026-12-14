@@ -75,6 +75,18 @@ body.ficha-aberta #avisos{top:calc(max(12px,env(safe-area-inset-top)) + 112px);l
 #codigo small{display:block;font-size:22px;color:#fff}
 #banner{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);text-align:center;font-size:clamp(34px,6vw,64px);font-weight:700;line-height:1;white-space:nowrap}
 #banner small{display:block;font-size:.45em;color:#ffd25a;margin-top:8px}
+/* sino do SAMU: ambulância a caminho */
+#sino{position:absolute;left:max(16px,env(safe-area-inset-left));top:calc(max(12px,env(safe-area-inset-top)) + 134px);width:64px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff}
+#sino .ic{position:relative;width:56px;height:56px;border-radius:50%;background:#d6283b;display:grid;place-items:center;box-shadow:0 0 0 3px #0b0d10,0 0 0 5px rgba(255,255,255,.75);animation:sino-pulso 1.2s ease-out infinite}
+#sino svg{width:32px;height:32px;transform-origin:50% 14%;animation:sino-bal 1.2s ease-in-out infinite}
+#sino b{font:700 15px/1 var(--hud);-webkit-text-stroke:4px #0b0d10;paint-order:stroke fill;letter-spacing:.03em}
+#sino small{font:700 13px/1.25 Inter,sans-serif;background:rgba(9,12,16,.88);border-radius:6px;padding:2px 7px;white-space:nowrap}
+#sino i{position:absolute;right:-6px;top:-6px;min-width:22px;height:22px;padding:0 4px;border-radius:11px;background:#ffd21f;color:#111;font:800 13px/22px Inter,sans-serif;text-align:center;font-style:normal;box-shadow:0 0 0 2px #0b0d10}
+#sino.chegou .ic{background:#1f8f5a;animation:none}
+#sino.chegou svg{animation:none}
+@keyframes sino-bal{0%,55%,100%{transform:rotate(0)}10%{transform:rotate(20deg)}20%{transform:rotate(-16deg)}30%{transform:rotate(11deg)}40%{transform:rotate(-6deg)}}
+@keyframes sino-pulso{0%{box-shadow:0 0 0 3px #0b0d10,0 0 0 5px rgba(255,255,255,.75),0 0 0 5px rgba(214,40,59,.7)}100%{box-shadow:0 0 0 3px #0b0d10,0 0 0 5px rgba(255,255,255,.75),0 0 0 24px rgba(214,40,59,0)}}
+@media (prefers-reduced-motion:reduce){#sino .ic,#sino svg{animation:none}}
 #btn-pausa{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));pointer-events:auto;background:rgba(9,12,16,.8);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:600 16px var(--hud);min-height:44px}
 #btn-fila{display:none}
 
@@ -95,6 +107,10 @@ body.toque #btn-pausa{bottom:auto;top:max(12px,env(safe-area-inset-top));right:m
 body.toque #prompt{bottom:auto;top:46%}
 body.toque #avisos{top:calc(max(12px,env(safe-area-inset-top)) + 136px);width:calc(100% - 32px)}
 body.toque .aviso{font-size:14px;padding:7px 12px}
+body.toque #sino{top:max(12px,env(safe-area-inset-top));left:calc(max(16px,env(safe-area-inset-left)) + 214px);width:auto;flex-direction:row;gap:8px}
+body.toque #sino .ic{width:44px;height:44px}
+body.toque #sino svg{width:26px;height:26px}
+@media (orientation:portrait){body.toque #sino{top:calc(max(12px,env(safe-area-inset-top)) + 140px);left:max(16px,env(safe-area-inset-left))}}
 
 /* ---------- telas e modais ---------- */
 .tela{position:fixed;inset:0;z-index:20;overflow:auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
@@ -392,6 +408,7 @@ body.em-proc #hud,body.em-proc #etiquetas,body.em-proc #avisos,body.em-proc #ban
   <aside id="fila" aria-label="Pacientes na unidade"><h2>Pacientes <small id="nfila"></small></h2><ol id="lista"></ol></aside>
   <button id="btn-fila" type="button">Fila</button>
   <div id="avisos" aria-live="polite"></div>
+  <div id="sino" role="status" hidden><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.2a1.5 1.5 0 0 0-1.5 1.5v.55A6.4 6.4 0 0 0 5.6 10.5v4.3l-1.75 2.7a.85.85 0 0 0 .72 1.3h14.86a.85.85 0 0 0 .72-1.3l-1.75-2.7v-4.3a6.4 6.4 0 0 0-4.9-6.25V3.7A1.5 1.5 0 0 0 12 2.2z"/><path d="M9.4 19.9a2.6 2.6 0 0 0 5.2 0z"/></svg><i id="sino-n" hidden></i></span><b>SAMU</b><small id="sino-t"></small></div>
   <div id="banner" class="hudtxt" hidden></div>
   <div id="codigo" class="hudtxt" hidden></div>
   <div id="prompt" hidden></div>
@@ -436,6 +453,7 @@ body.em-proc #hud,body.em-proc #etiquetas,body.em-proc #avisos,body.em-proc #ban
         <kbd>Espaço</kbd><span>compressões torácicas na RCP</span>
         <kbd>Fazer em 3D</kbd><span>na prescrição, você mesmo faz a sutura, a intubação ou a drenagem torácica, passo a passo; “Fazer direto” pula o passo a passo</span>
         <kbd>Sala vermelha</kbd><span>a equipe está no leito: o que você prescreve é feito na hora, e o monitor mostra a resposta</span>
+        <kbd>Sino</kbd><span>à esquerda da tela: o SAMU está a caminho, com o tempo até a ambulância chegar</span>
       </div>
       <p class="nota" style="margin-top:10px!important">A cor da pulseira segue o Protocolo de Manchester: vermelho imediato, laranja em até 10 min, amarelo em até 60, verde em até 120, azul em até 240. Pacientes graves pioram com o tempo; verdes e azuis vão embora se esperarem demais.</p>
     </details>

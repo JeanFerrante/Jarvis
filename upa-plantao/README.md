@@ -30,6 +30,12 @@ exame físico, exames, prescrição) → conduta (diagnóstico e destino: alta,
 observação ou vaga pela regulação). Cada atendimento recebe nota, com
 explicação e uma pérola clínica.
 
+Quem é chamado ao consultório ou vai para leito (sala vermelha, corredor,
+observação), medicação ou sala de procedimentos vai correndo, para não segurar
+o atendimento; a maca do SAMU também. Quando o SAMU é acionado, um sino aparece
+à esquerda da tela com o tempo até a ambulância chegar (e fica verde enquanto o
+paciente desce para o leito).
+
 Cada paciente tem uma etiqueta sobre a cabeça com nome, idade e cor da
 classificação de risco. O tempo de espera só começa a contar quando ele chega
 ao lugar de atendimento: senta na espera ou na observação, ou deita na sala
