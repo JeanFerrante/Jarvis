@@ -21,6 +21,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ffbf3c;outline-offset:2px}
 [hidden]{display:none!important}
 #cena{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#vinheta{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(125% 100% at 50% 46%,transparent 56%,rgba(3,5,10,.42) 100%)}
 
 /* ---------- carregando ---------- */
 #carregando{position:fixed;inset:0;display:grid;place-items:center;background:#0a0e15;color:#e9eef3;z-index:50;font:600 18px var(--hud);letter-spacing:.02em;text-align:center;padding:24px}
@@ -253,118 +254,6 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
 .registro li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--linha);font-size:14px}
 .registro li i{width:10px;height:22px;border-radius:3px}
 
-/* treino e procedimentos guiados */
-.secundario.largo{width:100%;margin-top:10px;font-size:15px}
-.treino-lista{display:grid;gap:10px;margin:12px 0}
-.treino-lista button{text-align:left;border:2px solid var(--linha);background:var(--fundo2);color:var(--tinta);border-radius:12px;padding:12px 14px;min-height:64px}
-.treino-lista button:hover,.treino-lista button:focus-visible{border-color:var(--teal2)}
-.treino-lista b{display:block;font:600 20px var(--hud)}
-.treino-lista span{font-size:14px;color:var(--suave)}
-.duplo{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.acao.forte{background:var(--teal);color:#fff;border-color:var(--teal)}
-body.em-proc #hud,body.em-proc #etiquetas,body.em-proc #avisos,body.em-proc #banner{display:none!important}
-#proc{position:fixed;inset:0;z-index:40;color:#eef2f5;font-size:15px;pointer-events:none}
-#proc[hidden]{display:none}
-#proc>*{pointer-events:auto}
-#proc-palco{position:absolute;inset:0;touch-action:none;cursor:crosshair}
-#proc-visor{position:absolute;inset:0;pointer-events:none!important;background:radial-gradient(ellipse 46% 52% at 50% 52%,transparent 62%,rgba(0,0,0,.92) 78%)}
-#proc-visor[hidden]{display:none}
-#proc-topo{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));display:flex;gap:12px;align-items:flex-start;pointer-events:none!important}
-#proc-topo>*{pointer-events:auto}
-.pt-tit{background:rgba(9,12,16,.82);border-radius:12px;padding:8px 14px;border-left:5px solid var(--teal2);max-width:min(620px,62vw)}
-.pt-tit small{display:block;color:#9fd9cf;font-weight:600;font-size:13px}
-.pt-tit h2{margin:0;font:700 26px/1.05 var(--hud)}
-.pt-tit p{margin:2px 0 0;font-size:13px;color:#c6d0d8}
-#proc-placar{margin-left:auto;background:rgba(9,12,16,.82);border-radius:12px;padding:6px 14px;text-align:center}
-#proc-placar b{display:block;font:700 30px/1 var(--hud)}
-#proc-placar span{font-size:12px;color:#aab6c0}
-#proc-sair{background:rgba(9,12,16,.82);color:#fff;border:1px solid #4a5560;border-radius:10px;min-height:44px;padding:6px 14px;font-weight:600}
-#proc-sair.confirma{background:#b3261e;border-color:#b3261e}
-#proc-passos{position:absolute;left:max(10px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + var(--topo-h,74px) + 8px);width:min(250px,30vw);max-height:calc(100% - var(--topo-h,74px) - var(--bh,80px) - 200px);overflow:auto;background:rgba(9,12,16,.72);border-radius:12px;padding:8px 12px;font-size:13px}
-#proc-passos h3{margin:0 0 4px;font:600 16px var(--hud);color:#9fd9cf}
-#proc-passos ol{margin:0;padding-left:18px}
-#proc-passos li{margin:2px 0;color:#d6dee4}
-#proc-passos li::marker{color:#3fb3a2}
-#proc-mon{position:absolute;right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + var(--topo-h,74px) + 8px);width:min(300px,40vw);background:#06100c;border:2px solid #24302a;border-radius:12px;padding:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-family:var(--hud)}
-#proc-mon[hidden]{display:none}
-#proc-mon div{display:flex;flex-direction:column;align-items:center}
-#proc-mon span{font-size:12px;color:#8fb3a3}
-#proc-mon b{font-size:24px;line-height:1.05;color:#4fd18b}
-#proc-mon div:nth-child(2) b{color:#5ed0f2}
-#proc-mon div:nth-child(3) b{color:#f0f0f0;font-size:18px;line-height:1.35}
-#proc-mon div:nth-child(4) b{color:#f2d14b}
-#proc-mon b.alarme{color:#ff5263;animation:pisca .6s steps(2) infinite}
-@keyframes pisca{50%{opacity:.35}}
-#proc-onda{grid-column:1/-1;width:100%;height:46px;background:#07110c;border-radius:6px}
-#proc-msg{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--bh,80px) + 66px);width:min(720px,calc(100% - 24px));background:rgba(9,12,16,.86);border-radius:12px;padding:10px 16px;text-align:center;pointer-events:none!important}
-#proc-msg[hidden]{display:none}
-#proc-msg b{display:block;font:600 19px var(--hud)}
-#proc-msg span{display:block;color:#d6dee4}
-#proc-msg .pm-instr{font-size:13px;color:#9fb0bc;margin-top:3px}
-#proc-fb{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:calc(var(--bh,80px) + 170px);width:min(360px,46vw);display:flex;flex-direction:column;gap:6px;pointer-events:none!important}
-.pfb{margin:0;background:rgba(9,12,16,.9);border-left:5px solid #7fa0b4;border-radius:8px;padding:8px 12px;font-size:14px;animation:entra .25s ease-out}
-.pfb.ok{border-left-color:#3fb3a2}.pfb.erro{border-left-color:#ff5263}.pfb.info{border-left-color:#f2c200}
-#proc-ctrl{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--bh,80px) + 10px);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:min(760px,calc(100% - 24px))}
-#proc-ctrl[hidden]{display:none}
-#proc-ctrl button{min-height:48px;min-width:52px;padding:6px 14px;border-radius:10px;border:1px solid #4a5560;background:rgba(20,28,34,.92);color:#fff;font-weight:600;touch-action:none;user-select:none;-webkit-user-select:none}
-#proc-ctrl button.forte{background:var(--teal);border-color:var(--teal)}
-#proc-ctrl button.perigo{background:#b3261e;border-color:#b3261e}
-#proc-ctrl button.ativo{filter:brightness(1.35);transform:translateY(1px)}
-#proc-ctrl button[hidden]{display:none}
-#proc-bandeja{position:absolute;left:0;right:0;bottom:0;padding:8px max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:linear-gradient(transparent,rgba(5,8,11,.88) 22%);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-height:36vh;overflow:auto;opacity:.6;transition:opacity .2s}
-#proc-bandeja.ativa{opacity:1}
-#proc-bandeja button{flex:none;max-width:200px;min-height:46px;padding:5px 10px;border-radius:10px;border:1px solid #4a5560;background:#f4f6f7;color:#14181d;font-weight:600;font-size:13px;line-height:1.2;text-align:left}
-#proc-bandeja button.usado{display:none}
-#proc-bandeja button.dica{outline:3px solid #f2c200;outline-offset:1px;animation:pisca 1s steps(2) 3}
-#proc-quiz{position:absolute;inset:0;display:grid;place-items:center;background:rgba(4,6,10,.45);padding:16px;z-index:2}
-#proc-quiz[hidden]{display:none}
-.pq{width:min(600px,100%);max-height:100%;overflow:auto;background:var(--papel);color:var(--tinta);border-radius:14px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.5);border-top:8px solid var(--teal)}
-.pq p{font:600 20px/1.2 var(--hud);margin:0 0 6px}
-.pq small{display:block;color:var(--suave);margin-bottom:8px}
-.pq-ops,.pq-chk{display:grid;gap:8px;margin:10px 0}
-.pq-ops button,.pq-chk button{text-align:left;border:2px solid var(--linha);background:var(--fundo2);color:var(--tinta);border-radius:10px;padding:10px 12px;min-height:48px;font-size:15px;font-weight:600}
-.pq-ops button:hover,.pq-chk button:hover{border-color:var(--teal2)}
-.pq-ops button.certo{border-color:#2e9e6a;background:#2e9e6a;color:#fff}
-.pq-ops button.errado{border-color:#d64545;color:#d64545;opacity:.7;text-decoration:line-through}
-.pq-chk button[aria-pressed=true]{border-color:var(--teal);background:var(--teal);color:#fff}
-.pq-chk button[aria-pressed=true]::before{content:'✓ '}
-#proc-fim{z-index:3}
-#proc.lar #proc-bandeja,#proc.lar #proc-passos{display:none}
-#proc.lar #proc-msg{top:calc(max(10px,env(safe-area-inset-top)) + var(--topo-h,74px) + 8px);bottom:auto;left:max(10px,env(safe-area-inset-left));transform:none;width:min(560px,calc(100% - 340px));text-align:left}
-#proc.lar #proc-ctrl{bottom:max(10px,env(safe-area-inset-bottom))}
-#proc.lar #proc-fb{bottom:80px}
-@media (max-width:760px){
-  .pt-tit h2{font-size:20px}
-  .pt-tit p{display:none}
-  #proc-passos{display:none}
-  #proc-mon{width:min(240px,46vw)}
-  #proc-msg{font-size:13px}
-  #proc.lar #proc-msg{width:calc(100% - 20px);top:auto;bottom:70px}
-  #proc-msg b{font-size:16px}
-  #proc-fb{left:10px;right:10px;width:auto;top:calc(max(10px,env(safe-area-inset-top)) + var(--topo-h,60px) + 8px);bottom:auto}
-  #proc-bandeja button{max-width:150px;min-height:44px;font-size:12px}
-}
-@media (max-height:520px){
-  #proc-passos{display:none}
-  .pt-tit p{display:none}
-  #proc-mon{width:220px}
-  #proc-mon b{font-size:18px}
-  #proc-onda{height:28px}
-  #proc-msg{bottom:calc(var(--bh,60px) + 6px);padding:4px 12px;width:min(600px,calc(100% - 24px))}
-  #proc:not(.lar):has(#proc-ctrl:not([hidden])) #proc-msg{bottom:calc(var(--bh,60px) + 52px)}
-  #proc-msg b{font-size:15px}
-  #proc-msg span{font-size:12.5px;line-height:1.3}
-  #proc-msg .pm-instr{display:none}
-  #proc-ctrl{bottom:calc(var(--bh,60px) + 4px)}
-  #proc-ctrl button{min-height:42px}
-  #proc-bandeja{flex-wrap:nowrap;justify-content:flex-start}
-  #proc-bandeja button{min-height:44px;font-size:12px}
-  #proc-fb{left:max(10px,env(safe-area-inset-left));right:auto;top:calc(max(10px,env(safe-area-inset-top)) + var(--topo-h,60px) + 6px);bottom:auto;width:min(260px,34vw)}
-  .pfb{font-size:12px;padding:5px 9px}
-  .pfb:nth-child(n+3){display:none}
-  #proc.lar #proc-msg{top:auto;bottom:62px;width:min(520px,calc(100% - 250px))}
-}
-
 @media (max-width:760px){
   #ficha{width:100%}
   #hora{font-size:34px}
@@ -400,6 +289,7 @@ body.em-proc #hud,body.em-proc #etiquetas,body.em-proc #avisos,body.em-proc #ban
 <div id="carregando">Montando a UPA…<small>carregando o motor 3D</small></div>
 
 <canvas id="cena" tabindex="0" aria-label="Cena 3D da UPA"></canvas>
+<div id="vinheta" aria-hidden="true"></div>
 
 <div id="hud" hidden>
   <div id="relogio" class="hudtxt"><b id="hora">19:00</b><span id="turno">Plantão noturno</span><b id="pontos">0 pts</b><span id="vel" hidden>Tempo ×4</span></div>
@@ -437,7 +327,6 @@ body.em-proc #hud,body.em-proc #etiquetas,body.em-proc #avisos,body.em-proc #ban
       </fieldset>
     </div>
     <button id="comecar" class="primario" type="button">Começar plantão</button>
-    <button id="t-inicio" class="secundario largo" type="button">Treino de procedimentos: sutura, intubação, drenagem torácica e apendicectomia</button>
     <p id="recorde" hidden></p>
     <details>
       <summary>Como jogar</summary>
@@ -451,7 +340,7 @@ body.em-proc #hud,body.em-proc #etiquetas,body.em-proc #avisos,body.em-proc #ban
         <kbd>Tab</kbd><span>mostrar ou esconder a fila</span>
         <kbd>Esc</kbd><span>fechar a ficha ou pausar</span>
         <kbd>Espaço</kbd><span>compressões torácicas na RCP</span>
-        <kbd>Fazer em 3D</kbd><span>na prescrição, você mesmo faz a sutura, a intubação ou a drenagem torácica, passo a passo; “Fazer direto” pula o passo a passo</span>
+        <kbd>Fazer agora</kbd><span>na prescrição: intubação, sutura, drenagem torácica, punção de alívio, cardioversão e marca-passo são do médico, feitos por você na hora</span>
         <kbd>Sala vermelha</kbd><span>a equipe está no leito: o que você prescreve é feito na hora, e o monitor mostra a resposta</span>
         <kbd>Sino</kbd><span>à esquerda da tela: o SAMU está a caminho, com o tempo até a ambulância chegar</span>
       </div>
@@ -514,11 +403,8 @@ body.em-proc #hud,body.em-proc #etiquetas,body.em-proc #avisos,body.em-proc #ban
     </div>
     <div class="botoes">
       <button id="p-som" class="secundario" type="button">Som: ligado</button>
-      <button id="p-graf" class="secundario" type="button">Gráficos: retrô</button>
+      <button id="p-graf" class="secundario" type="button">Gráficos: alta qualidade</button>
       <button id="p-reiniciar" class="secundario" type="button">Recomeçar do zero</button>
-    </div>
-    <div class="botoes">
-      <button id="p-treino" class="secundario largo" type="button">Treino de procedimentos</button>
     </div>
     <div class="teclas" style="margin-top:16px">
       <kbd>W A S D</kbd><span>andar · <kbd>Shift</kbd> corre</span>
@@ -528,21 +414,6 @@ body.em-proc #hud,body.em-proc #etiquetas,body.em-proc #avisos,body.em-proc #ban
       <kbd>T</kbd><span>acelerar o tempo</span>
       <kbd>1 a 6</kbd><span>abas da ficha</span>
     </div>
-  </div>
-</section>
-
-<section id="treino" class="modal" hidden>
-  <div class="cartao" role="dialog" aria-modal="true" aria-labelledby="t-tit">
-    <h2 id="t-tit">Treino de procedimentos</h2>
-    <p>Passo a passo em 3D, com nota no final. No plantão, a sutura, a intubação e a drenagem torácica também aparecem na prescrição do paciente, no botão “Fazer em 3D”.</p>
-    <div class="treino-lista">
-      <button type="button" data-proc="sutura"><b>Sutura de ferimento</b><span>Corte na mão: antissepsia, lidocaína, irrigação, exploração, pontos simples e orientação.</span></button>
-      <button type="button" data-proc="iot"><b>Intubação em sequência rápida</b><span>Preparo, pré-oxigenação, indução, bloqueio neuromuscular, laringoscopia, confirmação e ventilação.</span></button>
-      <button type="button" data-proc="dreno"><b>Drenagem torácica</b><span>Punção de alívio no hipertensivo, triângulo de segurança no 5º espaço intercostal, anestesia, dissecção romba, dreno e selo d’água.</span></button>
-      <button type="button" data-proc="apendice"><b>Apendicectomia aberta</b><span>Centro cirúrgico: McBurney, abertura por planos, ligadura do mesoapêndice e da base, fechamento.</span></button>
-    </div>
-    <p class="nota">Na UPA não se opera: a apendicectomia é só treino. No plantão, o paciente com apendicite vai para o hospital.</p>
-    <div class="botoes"><button type="button" class="secundario" data-acao="voltar">Voltar</button></div>
   </div>
 </section>
 
@@ -564,7 +435,6 @@ body.em-proc #hud,body.em-proc #etiquetas,body.em-proc #avisos,body.em-proc #ban
 <script src="js/pessoas.js"></script>
 <script src="js/clinica.js"></script>
 <script src="js/rcp.js"></script>
-<script src="js/procedimentos.js"></script>
 <script src="js/atores.js"></script>
 <script src="js/jogo.js"></script>
 </body>

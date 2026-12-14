@@ -1,9 +1,26 @@
 # Plantão na UPA
 
 Jogo 3D de navegador em que você é o médico plantonista de uma UPA 24h fictícia
-(UPA 24h Vila Esperança). Visual low-poly noturno, no estilo dos jogos 3D da era
-PS2: luz por vértice, neblina, brilhos nas lâmpadas, sombra redonda, radar e
-textos com contorno.
+(UPA 24h Vila Esperança). Visual low-poly noturno, com neblina, brilhos nas
+lâmpadas, radar e textos com contorno.
+
+## Gráficos
+
+- Antisserrilhado, cor em sRGB com tone mapping fílmico (ACES) e resolução até 2x
+  em telas de alta densidade.
+- Sombras em tempo real (mapa de sombra com filtro suave) de pessoas, móveis,
+  paredes e veículos, vindas de uma luz de cima. A área de sombra acompanha a
+  câmera para ficar nítida.
+- Personagens com peças arredondadas: cabeça, tronco afunilado, membros em
+  cápsula, mãos, orelhas, cabelo com volume e sapatos com sola; rosto desenhado
+  com olhos, íris, sobrancelhas, nariz e boca, e expressões de dor e olhos
+  fechados. As peças de cada parte do corpo são fundidas numa malha só, para
+  desenhar menos vezes por quadro.
+- Carros e ambulância com carroceria arredondada, rodas com calota,
+  para-choques e retrovisores; árvores com copa em tufos.
+- Dois modos, na pausa (Esc): **alta qualidade** (padrão, com sombras) e
+  **leves** (sem sombras e com 80% da resolução). Se o aparelho não segurar
+  a qualidade alta, o jogo passa sozinho para os gráficos leves e avisa.
 
 ## Como rodar
 
@@ -63,46 +80,14 @@ pneumotórax hipertensivo derruba a pressão). A resposta aparece embaixo do
 item, com os sinais antes e depois. Os leitos da sala vermelha e da observação
 têm monitor ao vivo, e a ficha mostra PA, FC, SpO₂ e FR no cabeçalho.
 
-## Procedimentos guiados em 3D
+## Procedimentos do médico
 
-Procedimentos do médico (sutura, intubação, drenagem torácica, punção de
+Procedimentos do médico (intubação, sutura, drenagem torácica, punção de
 alívio, cardioversão, manobra vagal, marcapasso) são feitos por você, não pela
-enfermagem. Na prescrição eles têm **Fazer em 3D** (quando há versão guiada) e
-**Fazer direto**, que conclui na hora e avança o relógio pelo tempo do
-procedimento. O procedimento em 3D abre uma cena própria com o
-relógio do plantão parado. Você escolhe o próximo passo numa bandeja de ações,
-que inclui condutas erradas de propósito, e faz a parte manual na cena. No
-fim, uma nota de acerto entra na avaliação do caso e o relógio avança o tempo
-do procedimento.
-
-- **Sutura** (sala de procedimentos, 15 min): o paciente vai até a maca; chegue
-  perto e aperte **E**. Luvas, antissepsia arrastando sobre a pele, campo
-  fenestrado, lidocaína (volume e infiltração pelas bordas), irrigação com soro
-  (segure Espaço), exploração, escolha do fio, pontos clicando sobre o corte,
-  curativo e orientações (retirada dos pontos e antitetânica).
-- **Intubação em sequência rápida** (leito da sala vermelha, do corredor ou da
-  observação, 10 min): checklist, posicionamento (estabilização cervical no
-  trauma), pré-oxigenação, hipnótico e bloqueador com dose pelo peso e
-  contraindicações (succinilcolina na hipercalemia e no chumbinho), laringoscopia
-  com monitor (W/S avança e recua a lâmina, A/D centraliza, Espaço levanta, V
-  ventila se a saturação cair, clique na glote), confirmação pela capnografia e
-  pela ausculta, fixação, ventilação protetora e sedação.
-- **Drenagem torácica** (no próprio leito ou na sala de procedimentos, 15 min):
-  no pneumotórax hipertensivo, punção de alívio antes (4º ou 5º espaço na linha
-  axilar média, ou 2º espaço na hemiclavicular). Depois: material e calibre do
-  dreno, braço acima da cabeça, triângulo de segurança no 5º espaço intercostal
-  (entre as linhas axilares anterior e média, clicando no espaço e não sobre a
-  costela), antissepsia, campos, anestesia por planos até a pleura, incisão sobre
-  a costela de baixo, dissecção romba rente à borda superior dela, dedo na
-  cavidade, dreno rumo ao ápice (ar) ou posterior (sangue), selo d’água abaixo
-  do tórax, fixação e RX. O monitor responde a cada etapa.
-- **Apendicectomia aberta** (só no treino, porque a UPA não opera): time-out,
-  antibiótico, antissepsia, ponto de McBurney, incisão, abertura por planos,
-  ceco, mesoapêndice, ligadura da base, secção, coto e fechamento.
-
-Os quatro ficam também em **Treino de procedimentos**, na tela inicial e na
-pausa (Esc), com pacientes e cenários sorteados (a drenagem sorteia
-pneumotórax hipertensivo, pneumotórax espontâneo ou hemotórax).
+enfermagem. Na prescrição eles têm o botão **Fazer agora**: o procedimento é
+feito na hora, no leito em que o paciente está, e o relógio avança pelo tempo
+que ele leva. A resposta do paciente aparece embaixo do item, como nas
+medicações.
 
 Pacientes graves pioram com o tempo e podem parar. A parada abre o minijogo de
 reanimação: compressões no ritmo (Espaço), análise de ritmo a cada ciclo,
@@ -114,12 +99,11 @@ choque, adrenalina e amiodarona.
 | --- | --- |
 | `index.html` | Página, HUD, ficha, modais e estilos |
 | `js/casos.js` | 47 casos clínicos, 24 exames (inclusive imagem), 95 medicações e procedimentos e protocolo de Manchester |
-| `js/base.js` | Utilidades, som sintetizado (WebAudio), renderizador, mapa em grade, colisão e caminho (A*) |
+| `js/base.js` | Utilidades, som sintetizado (WebAudio), renderizador, luzes e sombras, peças arredondadas, mapa em grade, colisão e caminho (A*) |
 | `js/mundo.js` | Prédio, mobília, rua, comércio, céu, letreiros e mapa do radar |
-| `js/pessoas.js` | Personagens articulados, poses, marcadores e veículos |
+| `js/pessoas.js` | Personagens articulados com peças arredondadas, rosto, poses, marcadores e veículos |
 | `js/clinica.js` | Fluxo dos pacientes, piora, resposta imediata ao tratamento, ficha, avaliação e pontuação |
 | `js/rcp.js` | Minijogo de RCP |
-| `js/procedimentos.js` | Procedimentos guiados em 3D: sutura, intubação, drenagem torácica e apendicectomia |
 | `js/atores.js` | Pacientes e equipe em 3D, ambulância com sirene e trânsito |
 | `js/jogo.js` | Laço principal, câmera, controles, HUD e telas |
 | `vendor/three.min.js` | three.js 0.149.0 (MIT), ver `vendor/VERSIONS.txt` |

@@ -81,7 +81,7 @@
       stab: 100, chegada: null, atendidoEm: null, ex: {}, exAv: {}, exVisto: {}, rx: {}, aplic: {}, ef: [],
       dxOrd: U.embaralha([c.dx, ...c.ddx]), dx: null, dest: null, fin: false, hgt: U.rint(86, 112),
       melhorou: false, posPCR: false, pcr: null, reclamou: false, piora: false, altaT: null, vagaT: null,
-      ambPedida: false, criado: s.t, antesErro: [], convulsiona: !!c.convulsiona, rcpPts: null, proc: {}, procPend: null, resp: {}, dano: 0
+      ambPedida: false, criado: s.t, antesErro: [], convulsiona: !!c.convulsiona, rcpPts: null, resp: {}, dano: 0
     };
     s.pac.push(p);
     marcaVisto(casoId);
@@ -502,7 +502,6 @@
       default: break;
     }
     if (p.fase === 'movendo' && p.depois === 'saindo') return 'Indo embora';
-    if (p.procPend && p.seat === 'proc') return p.fase === 'movendo' ? 'Indo à sala de procedimentos' : `Sala de procedimentos · aguardando ${PROC_NOME[p.procPend] || 'o procedimento'}`;
     if (p.fase === 'movendo' && p.seat === 'cons') return 'Indo ao consultório';
     if (p.fase === 'movendo' && !p.cor) return 'Chegando à recepção';
     const prontos = Object.keys(p.ex).filter(id => s.t >= p.ex[id].pronto && !p.exVisto[id]).length;
@@ -513,73 +512,8 @@
     if (p.atendidoEm == null) return `${U.local(p)} · aguardando médico`;
     return U.local(p);
   };
-  // ---------------------------------------------------------------- procedimentos guiados (js/procedimentos.js)
-  const LEITO_IOT = new Set(['sv', 'corr', 'obs']);
-  const LEITO_DRENO = new Set(['sv', 'corr', 'obs', 'proc']);
-  const PROC_NOME = { sutura: 'a sutura', dreno: 'a drenagem torácica', iot: 'a intubação' };
-  U.PROC_NOME = PROC_NOME;
-  const fimProc = (p, tipo, r) => {
-    if (r.abortado) {
-      if (p.seat === 'proc' && tipo !== 'iot') p.procPend = tipo;
-      aviso(`Procedimento interrompido. ${p.seat === 'proc' ? 'O paciente continua na sala de procedimentos.' : 'Você pode recomeçar pela ficha.'}`, '');
-      return;
-    }
-    const t = S().t;
-    p.proc = p.proc || {};
-    p.proc[tipo] = { pct: r.pct, titulo: r.titulo };
-    const marca = id => {
-      if (!U.MED[id]) return;
-      if (!p.rx[id]) p.rx[id] = { presc: t, adm: t };
-      if (p.aplic[id] == null) p.aplic[id] = t;
-    };
-    const antes = vitais(p);
-    const idTipo = tipo === 'dreno' ? 'drenagem' : tipo;
-    marca(idTipo);
-    (r.drogas || []).forEach(marca);
-    // resposta do paciente ao procedimento, como nas medicações
-    const c = caso(p), ruim = c.ruim && c.ruim[idTipo];
-    if (ruim && ruim[0] <= -10) p.dano = Math.min(3, (p.dano || 0) + 1);
-    else if (c.req.some(g => [].concat(g).includes(idTipo))) p.stab = Math.min(100, p.stab + 10);
-    checaMelhora(p);
-    const dif = difVitais(antes, vitais(p));
-    if (dif) p.resp[idTipo] = { tipo: p.melhorou ? 'melhorou' : ruim ? 'piora' : 'melhora', txt: `${ruim ? 'Depois do procedimento' : 'Respondeu'}: ${dif}.` };
-    aviso(`${r.titulo} feita por você: ${r.pct}% de acerto.${dif ? ' ' + dif + '.' : ''} Agora finalize o atendimento na ficha.`, r.pct >= 75 ? 'bom' : '');
-    U.avancaRelogio(r.min || 10);
-  };
-  U.comecaProc = (p, tipo) => {
-    if (!U.abreProcedimento) return false;
-    if (U.fichaAtual()) U.fechaFicha(true);
-    p.procPend = null;
-    return U.abreProcedimento(tipo, { p, aoFim: r => fimProc(p, tipo, r) });
-  };
-  const vaiParaProc = (p, tipo) => {
-    if (p.seat === 'proc' && p.fase !== 'movendo') { U.comecaProc(p, tipo); return; }
-    if (p.seat === 'proc') { aviso(`${U.primeiro(p)} já está indo para a sala de procedimentos.`, ''); return; }
-    if (ocupado('proc')) { aviso(`A sala de procedimentos está ocupada. Faça direto ou espere liberar.`, 'alerta'); return; }
-    p.procPend = tipo;
-    U.fechaFicha(true);
-    U.vaiPara(p, 'proc', 'medicacao');
-    aviso(`${U.primeiro(p)} foi para a sala de procedimentos. Vá até a maca e aperte E para fazer ${PROC_NOME[tipo]}.`, '');
-    U.dica('proc', 'A sala de procedimentos fica ao lado do consultório. Chegue perto da maca e aperte E.');
-  };
-  U.iniciaProc = (p, tipo) => {
-    const a = p.seat && U.ASSENTOS[p.seat];
-    if (tipo === 'sutura') { vaiParaProc(p, 'sutura'); return; }
-    if (tipo === 'dreno') {
-      // já deitado num leito ou maca: drena ali mesmo; senão, vai para a sala de procedimentos
-      if (a && LEITO_DRENO.has(a.area) && p.fase !== 'movendo') { U.comecaProc(p, 'dreno'); return; }
-      if (p.fase === 'movendo') { aviso(`Espere ${U.primeiro(p)} chegar ao leito.`, ''); return; }
-      vaiParaProc(p, 'dreno');
-      return;
-    }
-    if (tipo === 'iot') {
-      if (!a || !LEITO_IOT.has(a.area) || p.fase === 'movendo') {
-        aviso('Intubação só em leito monitorizado: sala vermelha, corredor ou observação.', 'alerta');
-        return;
-      }
-      U.comecaProc(p, 'iot');
-    }
-  };
+  // leitos com monitor multiparamétrico
+  const LEITO_MON = new Set(['sv', 'corr', 'obs']);
   U.prazo = p => {
     if (!p.cor || p.chegada == null || p.atendidoEm != null) return null;
     const r = CORES[p.cor].meta - (S().t - p.chegada);
@@ -697,12 +631,6 @@
     const uteis = new Set([...c.essEx.flat(), ...c.uteis]);
     const desn = Object.keys(p.ex).filter(id => !uteis.has(id));
     if (desn.length) { const v = -Math.min(8, desn.length * 2); n += v; add(`Exames sem indicação: ${desn.map(id => U.EXA[id].n).join(', ')}`, v); }
-    // procedimentos feitos pelo próprio jogador
-    for (const k in p.proc || {}) {
-      const pr = p.proc[k], v = Math.round(U.clamp((pr.pct - 60) / 4, -8, 10));
-      n += v;
-      add(`Você mesmo fez: ${pr.titulo} (${pr.pct}% de acerto)`, v);
-    }
     const reqIot = c.req.flat().includes('iot');
     if (p.posPCR && !reqIot) {
       if (p.rx.iot) { n += 5; add('Via aérea definitiva no pós-parada em coma', 5); }
@@ -757,10 +685,7 @@
     registra(p, r.nota, r.conc, D.DESTINOS[p.dest]);
     U.fechaFicha(true);
     if (r.nota >= 65) Som.sucesso(); else Som.falha();
-    U.mostraResultado(p.nome, `${c.dx} · ${D.DESTINOS[p.dest]}`, r.nota, r.conc, r.itens, r.perola, () => {
-      aplicaDestino(p);
-      if (c.id === 'apendicite') U.dica('treino-apendice', 'Na UPA não se opera: o paciente com apendicite vai para o hospital. Mas dá para treinar a apendicectomia em “Treino de procedimentos”, no menu de pausa (Esc).');
-    });
+    U.mostraResultado(p.nome, `${c.dx} · ${D.DESTINOS[p.dest]}`, r.nota, r.conc, r.itens, r.perola, () => aplicaDestino(p));
   };
   const aplicaDestino = p => {
     const s = S(), a = p.seat && U.ASSENTOS[p.seat], noLeito = a && (a.area === 'sv' || a.area === 'obs' || a.area === 'corr');
@@ -837,7 +762,7 @@
   // linha do monitor no cabeçalho da ficha, para quem está monitorizado
   const monitorLinha = p => {
     const a = p.seat && U.ASSENTOS[p.seat];
-    if (p.fase === 'pcr' || !(a && LEITO_DRENO.has(a.area)) && p.aplic.mov == null) return '';
+    if (p.fase === 'pcr' || !(a && LEITO_MON.has(a.area)) && p.aplic.mov == null) return '';
     const sv = vitais(p);
     const v = (k, txt) => `<span class="${alterado(k, sv[k]) ? 'alt' : ''}">${txt}</span>`;
     return `<div class="monitor" aria-label="Monitor">${v('pa', `PA ${sv.pa}`)}${v('fc', `FC ${sv.fc}`)}${v('sat', `SpO₂ ${sv.sat}%`)}${v('fr', `FR ${sv.fr}`)}</div>`;
@@ -875,21 +800,17 @@
     p.exVisto[e.id] = true;
     return `<div class="item"><div><b>${e.n}</b><small>Liberado às ${U.hora(r.pronto)}</small></div><span class="status ok">Pronto</span><div class="res${novo ? ' novo' : ''}">${esc(resultadoExame(p, e.id))}</div></div>`;
   };
-  // Procedimentos do médico (quem: 'med') são feitos por você: em 3D, passo a passo, ou direto.
+  // Procedimentos do médico (quem: 'med') são feitos por você, na hora.
   // O resto a enfermagem aplica: na hora na sala vermelha, em poucos minutos nas outras salas.
   const itemMed = (p, m, comGrupo) => {
-    const r = p.rx[m.id], s = S(), feito = p.proc && m.g && p.proc[m.g], med = m.quem === 'med';
+    const r = p.rx[m.id], s = S(), med = m.quem === 'med';
     let st;
     if (!r) {
-      const bts = [];
-      if (m.g && U.abreProcedimento) bts.push(`<button type="button" class="acao forte" data-guia="${m.g}">Fazer em 3D</button>`);
-      bts.push(med ? `<button type="button" class="acao" data-direto="${m.id}">Fazer direto</button>`
-        : `<button type="button" class="acao" data-rx="${m.id}">${naSalaVermelha(p) ? 'Dar agora' : 'Prescrever'}</button>`);
-      st = bts.length > 1 ? `<span class="duplo">${bts.join('')}</span>` : bts[0];
-    } else if (feito) st = `<span class="status ok">Feito por você · ${feito.pct}%</span>`;
-    else if (p.aplic[m.id] != null) st = `<span class="status ok">${r.med ? 'Feito por você' : 'Feito'} às ${U.hora(p.aplic[m.id])}</span>`;
+      st = med ? `<button type="button" class="acao" data-direto="${m.id}">Fazer agora</button>`
+        : `<button type="button" class="acao" data-rx="${m.id}">${naSalaVermelha(p) ? 'Dar agora' : 'Prescrever'}</button>`;
+    } else if (p.aplic[m.id] != null) st = `<span class="status ok">${r.med ? 'Feito por você' : 'Feito'} às ${U.hora(p.aplic[m.id])}</span>`;
     else st = `<span class="status">Enfermagem: ${Math.max(1, Math.ceil(r.adm - s.t))} min</span>`;
-    const dica = !r && med ? ` · ${m.g ? 'procedimento do médico: em 3D, passo a passo, ou direto' : 'procedimento do médico, feito na hora'}` : '';
+    const dica = !r && med ? ' · procedimento do médico, feito na hora' : '';
     const rp = p.resp && p.resp[m.id];
     const resp = rp ? `<p class="resp ${rp.tipo}">${esc(rp.txt)}</p>` : '';
     return `<div class="item"><div><b>${esc(m.n)}</b><small>${esc(m.d)}${comGrupo ? ' · ' + esc(m.c) : ''}${dica}</small></div>${st}${resp}</div>`;
@@ -1068,8 +989,7 @@
       }
       // o tempo que você passou fazendo o procedimento
       if (direto && m.t) U.avancaRelogio(m.t);
-    } else if (b.dataset.guia) { U.iniciaProc(p, b.dataset.guia); return; }
-    else if (b.dataset.acao === 'finalizar') { finaliza(p); return; }
+    } else if (b.dataset.acao === 'finalizar') { finaliza(p); return; }
     else return;
     renderTudo();
     $('#f-corpo').scrollTop = y;

@@ -30,7 +30,7 @@
   let JOG = null; // personagem do jogador
   const cfgPadrao = { sexo: 'M', pele: U.PELES[1], dur: 360 };
   let cfg = Object.assign({}, cfgPadrao, U.guarda.ler('upa-cfg', {}));
-  const modalAberto = () => !$('#resultado').hidden || !$('#pausa').hidden || !$('#fim').hidden || !$('#inicio').hidden || !$('#treino').hidden || U.procAtivo();
+  const modalAberto = () => !$('#resultado').hidden || !$('#pausa').hidden || !$('#fim').hidden || !$('#inicio').hidden;
   const ritmo = () => {
     if (tela !== 'jogo' || modalAberto() || U.rcpAtivo() || U.S.fim) return 0;
     if (U.fichaAtual()) return 0.2;
@@ -244,7 +244,6 @@
       if (U.ocupado('cons')) return { txt: 'Consultório ocupado: libere-o antes de chamar', cor, ok: false };
       return { txt: `Chamar ${U.primeiro(p)} para o Consultório 1`, cor, ok: true, fn: () => U.chamar(p) };
     }
-    if (p.procPend && p.seat === 'proc' && p.fase !== 'movendo' && !p.fin) { const t = p.procPend; return { txt: `Fazer ${(U.PROC_NOME && U.PROC_NOME[t]) || 'o procedimento'} em ${p.nome}`, cor, ok: true, fn: () => U.comecaProc(p, t) }; }
     if (U.atendivel(p)) return { txt: `${p.fin ? 'Rever ficha de' : 'Atender'} ${p.nome}`, cor, ok: true, fn: () => U.abreFicha(p) };
     return { txt: `${U.primeiro(p)}: ${U.status(p).toLowerCase()}`, cor, ok: false };
   };
@@ -556,7 +555,7 @@
     U.limpaAtores();
     limpaEtiquetas();
     $('#etiquetas').hidden = true;
-    if (JOG) { U.scene.remove(JOG.root); JOG = null; }
+    if (JOG) { U.descartaHumano(JOG); JOG = null; }
     U.S = U.estadoNovo(cfg);
     U.S.agenda = [];
     U.painel('', '');
@@ -590,67 +589,22 @@
   const pausa = () => {
     if (tela !== 'jogo' || modalAberto()) return;
     $('#p-som').textContent = `Som: ${Som.ligado ? 'ligado' : 'desligado'}`;
-    $('#p-graf').textContent = `Gráficos: ${U.graf === 'retro' ? 'retrô' : 'nítidos'}`;
+    $('#p-graf').textContent = `Gráficos: ${U.graf === 'alta' ? 'alta qualidade' : 'leves'}`;
     $('#pausa').hidden = false;
     setTimeout(() => $('#p-voltar').focus(), 30);
   };
   const despausa = () => { $('#pausa').hidden = true; cena.focus(); };
 
-  // ---------------------------------------------------------------- treino de procedimentos
-  const CENARIOS_IOT = [
-    { caso: 'tce', sexo: 'M', idade: 34, txt: 'Queda de laje, Glasgow 7, de colar cervical' },
-    { caso: 'sepse', sexo: 'F', idade: 71, txt: 'Choque séptico, rebaixada e em insuficiência respiratória' },
-    { caso: 'intox', sexo: 'M', idade: 41, txt: 'Intoxicação por chumbinho, rebaixado e com muita secreção' },
-    { caso: 'hipercalemia', sexo: 'M', idade: 63, txt: 'Renal crônico com K de 7,6 e rebaixamento' }
-  ];
-  const CENARIOS_DRENO = [
-    { caso: 'pnxhiper', sexo: 'M', idade: 29, txt: 'Atropelado, pneumotórax hipertensivo à esquerda' },
-    { caso: 'pneumotorax', sexo: 'M', idade: 22, txt: 'Pneumotórax espontâneo grande à direita' },
-    { caso: 'hemotorax', sexo: 'M', idade: 38, txt: 'Facada no tórax, hemotórax à direita' }
-  ];
-  let treinoDe = null;
-  const pacTreino = (sexo, idade, extra) => {
-    const S2 = D.NOMES.S;
-    return Object.assign({ id: U.rint(1, 999), nome: `${U.pick(D.NOMES[sexo])} ${U.pick(S2)}`, idade, sexo, ap: { pele: U.pick(U.PELES) }, stab: 100, melhorou: false, posPCR: false, hgt: 98 }, extra);
-  };
-  const abreTreino = de => {
-    treinoDe = de;
-    $(de).hidden = true;
-    $('#treino').hidden = false;
-    setTimeout(() => { const b = $('#treino [data-proc]'); if (b) b.focus(); }, 30);
-  };
-  const fechaTreino = () => {
-    $('#treino').hidden = true;
-    if (treinoDe) $(treinoDe).hidden = false;
-    const foco = treinoDe === '#inicio' ? '#comecar' : '#p-voltar';
-    treinoDe = null;
-    setTimeout(() => { const b = $(foco); if (b) b.focus(); }, 30);
-  };
-  $('#treino').addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    Som.init();
-    if (b.dataset.acao === 'voltar') { fechaTreino(); return; }
-    const tipo = b.dataset.proc;
-    if (!tipo) return;
-    let p, cenario = '';
-    if (tipo === 'sutura') p = pacTreino(U.pick(['M', 'F']), U.rint(19, 50));
-    else if (tipo === 'iot') { const c = U.pick(CENARIOS_IOT); p = pacTreino(c.sexo, c.idade, { caso: c.caso }); cenario = c.txt; }
-    else if (tipo === 'dreno') { const c = U.pick(CENARIOS_DRENO); p = pacTreino(c.sexo, c.idade, { caso: c.caso }); cenario = c.txt; }
-    else p = pacTreino(U.pick(['M', 'F']), U.rint(16, 32));
-    $('#treino').hidden = true;
-    U.abreProcedimento(tipo, { p, treino: true, cenario, aoFim: () => { $('#treino').hidden = false; setTimeout(() => { const x = $(`#treino [data-proc="${tipo}"]`); if (x) x.focus(); }, 30); } });
-  });
-  $('#treino').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fechaTreino(); } });
-  $('#t-inicio').addEventListener('click', () => { Som.init(); abreTreino('#inicio'); });
-  $('#p-treino').addEventListener('click', () => abreTreino('#pausa'));
   $('#p-voltar').addEventListener('click', despausa);
   $('#p-som').addEventListener('click', () => { Som.init(); Som.alterna(); $('#p-som').textContent = `Som: ${Som.ligado ? 'ligado' : 'desligado'}`; });
+  // qualidade escolhida na pausa (ou já trocada sozinha uma vez): não muda mais sozinha
+  let grafEscolhido = U.guarda.ler('upa-graf2', null) != null;
   $('#p-graf').addEventListener('click', () => {
-    U.graf = U.graf === 'retro' ? 'nitido' : 'retro';
-    U.guarda.gravar('upa-graf', U.graf);
+    grafEscolhido = true;
+    U.graf = U.graf === 'alta' ? 'leve' : 'alta';
+    U.guarda.gravar('upa-graf2', U.graf);
     U.ajustaTamanho();
-    $('#p-graf').textContent = `Gráficos: ${U.graf === 'retro' ? 'retrô' : 'nítidos'}`;
+    $('#p-graf').textContent = `Gráficos: ${U.graf === 'alta' ? 'alta qualidade' : 'leves'}`;
   });
   $('#p-reiniciar').addEventListener('click', () => mostraInicio());
   $('#fim-novo').addEventListener('click', () => mostraInicio());
@@ -680,18 +634,32 @@
 
   // ---------------------------------------------------------------- laço
   let ultimo = performance.now(), fichaT = 0, monT = 0, ang = 0;
+  // Desempenho: se o aparelho não segurar a qualidade alta, passa sozinho para a leve
+  // (uma vez, e só se a pessoa ainda não escolheu na pausa).
+  let fpsT = 0, fpsN = 0, fpsRuim = 0;
+  const medeDesempenho = dtReal => {
+    if (tela !== 'jogo' || U.graf !== 'alta' || dtReal > 0.5 || grafEscolhido) return;
+    fpsT += dtReal;
+    fpsN++;
+    if (fpsT < 3) return;
+    fpsRuim = fpsN / fpsT < 26 ? fpsRuim + 1 : 0;
+    fpsT = fpsN = 0;
+    if (fpsRuim < 2) return;
+    grafEscolhido = true;
+    U.graf = 'leve';
+    U.guarda.gravar('upa-graf2', 'leve');
+    U.ajustaTamanho();
+    U.aviso('Gráficos leves ligados para o jogo rodar liso. Na pausa (Esc) dá para voltar à alta qualidade.', '', 9);
+  };
   const loop = agora => {
     requestAnimationFrame(loop);
-    const dt = Math.min(0.05, (agora - ultimo) / 1000);
+    const dtReal = (agora - ultimo) / 1000;
+    const dt = Math.min(0.05, dtReal);
     ultimo = agora;
     tReal += dt;
     if (tela === 'carregando') return;
+    medeDesempenho(dtReal);
     const s = U.S;
-    // procedimento guiado: cena própria, mundo e relógio parados
-    if (U.procAtivo()) {
-      U.procTick(dt);
-      if (U.procAtivo()) { U.procRender(renderer); return; }
-    }
     if (tela === 'inicio') {
       ang += dt * 0.07;
       const sx = Math.sin(ang);
@@ -733,6 +701,7 @@
     }
     monT -= dt;
     if (monT <= 0) { monT = 1 / 30; U.atualizaMonitores(1 / 30); }
+    if (renderer.shadowMap.enabled) U.atualizaSol();
     renderer.render(U.scene, camera);
   };
 

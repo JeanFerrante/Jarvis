@@ -27,8 +27,8 @@
   U.removeAtor = id => {
     const r = RT[id];
     if (!r) return;
-    U.scene.remove(r.H.root);
-    if (r.soc) U.scene.remove(r.soc.root);
+    U.descartaHumano(r.H);
+    U.descartaHumano(r.soc);
     delete RT[id];
   };
   U.limpaAtores = () => Object.keys(RT).forEach(U.removeAtor);
@@ -80,7 +80,7 @@
       // socorrista empurrando a maca
       const leva = p.transp && p.fase === 'movendo';
       if (leva && !r.soc) { r.soc = U.humano(U.aparenciaEquipe('socorr')); U.poseHumano(r.soc, 'pe'); }
-      if (!leva && r.soc) { U.scene.remove(r.soc.root); r.soc = null; }
+      if (!leva && r.soc) { U.descartaHumano(r.soc); r.soc = null; }
       if (r.soc) {
         r.soc.root.position.set(p.x - Math.sin(p.ry) * 1.35, 0, p.z - Math.cos(p.ry) * 1.35);
         r.soc.root.rotation.y = p.ry;

@@ -99,12 +99,13 @@
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
     m.rotation.set(rx, ry, 0, 'YXZ');
     m.position.set(x, y, z);
+    m.receiveShadow = rx < 0; // pisos recebem sombra; o forro, não
     scene.add(m);
     return m;
   };
   // Placa vertical voltada para a direção ry (0 = +z).
   const placaV = (tex, w, h, x, y, z, ry, cor = 0xffffff, transparente = false) => {
-    const mat = new THREE.MeshBasicMaterial({ map: tex, color: cor, transparent: transparente, side: THREE.FrontSide });
+    const mat = new THREE.MeshBasicMaterial({ map: tex, color: cor, transparent: transparente, side: THREE.FrontSide, toneMapped: false });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
     m.position.set(x, y, z);
     m.rotation.y = ry;
@@ -332,14 +333,14 @@
   U.PORTAS_AUTO = [];
   U.constroiMundo = () => {
     grade();
-    const LI = new Lote(1.32); // interno, iluminado por lâmpadas fluorescentes
+    const LI = new Lote(1.22); // interno, iluminado por lâmpadas fluorescentes
     const LE = new Lote(0.55); // externo, noite
     const LB = new Lote(1); // emissivo (sem iluminação)
     const vidros = new Lote(1);
 
     // -------- pisos e teto
     const texPiso = ruidoTex(256, 256, '#d9d5ca', [['#b9b4a8', 900, 2], ['#efece4', 600, 2], ['#8f8a80', 160, 2]], [20, 12], juntas(128, 'rgba(120,115,105,.45)'));
-    plano(40, 24, 22, 0.004, 14, new THREE.MeshLambertMaterial({ map: texPiso, color: 0xc4c4c4 }));
+    plano(40, 24, 22, 0.004, 14, new THREE.MeshLambertMaterial({ map: texPiso, color: 0xa9a9a9 }));
     const texTeto = ruidoTex(128, 128, '#e9e9e3', [['#d2d2cb', 300, 1]], [64, 38], juntas(64, 'rgba(150,150,140,.6)', 2));
     plano(40, 24, 22, 3.0, 14, new THREE.MeshLambertMaterial({ map: texTeto, color: 0xb8b8b8 }), 0, PI / 2);
     const texConc = ruidoTex(128, 128, '#8c8981', [['#77746d', 400, 2], ['#a09d95', 300, 2]], [50, 30], juntas(128, 'rgba(60,58,54,.5)', 3));
@@ -378,7 +379,7 @@
     // pátio da ambulância: hachura e texto
     for (let i = 0; i < 6; i++) LB.caixa(45, 0.013, 3.2 + i * 1.1, 4.6, 0.004, 0.18, 0x8a7420, 0.5, false);
     const txtAmb = U.placa('AMBULÂNCIA', { w: 512, h: 128, fundo: 'rgba(0,0,0,0)', cor: '#d8bb39' });
-    const mAmb = plano(6, 1.5, 44.9, 0.014, 15, new THREE.MeshBasicMaterial({ map: txtAmb, transparent: true, color: 0x8a8a8a }), PI);
+    const mAmb = plano(6, 1.5, 44.9, 0.014, 15, new THREE.MeshBasicMaterial({ map: txtAmb, transparent: true, color: 0x8a8a8a, toneMapped: false }), PI);
     mAmb.rotation.set(-PI / 2, 0, PI / 2);
 
     // -------- paredes
@@ -509,7 +510,7 @@
     });
     matCortina.caixa(35, 1.55, 16.3, 0.04, 2.3, 2.6, 0x9cc7d6, 0, false);
     U.bloqRet(34.95, 15, 35.05, 17.6);
-    scene.add(matCortina.malha());
+    scene.add(U.comSombra(matCortina.malha()));
     mesa(LI, 34.5, 19.8, 2.6, 0.7, 0.95, COR.branco);
     LI.base(34.0, 0.95, 19.9, 0.45, 0.3, 0.05, COR.escuro);
     cadeira(LI, 34.5, 19.0, 0, COR.escuro);
@@ -662,12 +663,17 @@
       LE.base((x0 + x1) / 2, 0.3, 27.4, x1 - x0 - 0.2, 0.02, 1.4, 0x22401f, 0, false);
       U.bloqRet(x0, 26.6, x1, 28.2);
     }
+    // copa em quatro tufos facetados, em verdes diferentes
+    const TUFOS = [[0, 3.0, 0, 1.25, 0x24572a], [0.6, 3.5, -0.35, 0.9, 0x2d6a33], [-0.55, 3.45, 0.4, 0.85, 0x2f7838], [0.05, 4.05, 0.15, 0.8, 0x357f3e]];
     const arvore = (x, z, s = 1) => {
-      LE.cil(x, 0, z, 0.1 * s, 0.14 * s, 2.2 * s, 6, 0x4a3524);
-      const g = new THREE.IcosahedronGeometry(1.3 * s, 0);
-      LE.geo(g, new THREE.Matrix4().makeTranslation(x, 3.0 * s, z), 0x24572a);
-      const g2 = new THREE.IcosahedronGeometry(0.9 * s, 0);
-      LE.geo(g2, new THREE.Matrix4().makeTranslation(x + 0.5 * s, 3.7 * s, z - 0.3 * s), 0x2d6a33);
+      LE.cil(x, 0, z, 0.1 * s, 0.16 * s, 2.5 * s, 7, 0x4a3524);
+      const gira = Math.random() * PI * 2, c = Math.cos(gira), sn = Math.sin(gira);
+      for (const [ox, oy, oz, r, cor] of TUFOS) {
+        const g = new THREE.IcosahedronGeometry(r * s, 1);
+        const m = new THREE.Matrix4().makeScale(1, 0.86, 1).setPosition(x + (ox * c - oz * sn) * s, oy * s, z + (ox * sn + oz * c) * s);
+        LE.geo(g, m, cor);
+        g.dispose();
+      }
       U.bloqRet(x - 0.2, z - 0.2, x + 0.2, z + 0.2, z < 42);
     };
     [[5, 27.4], [10, 27.4], [27, 27.4], [33, 27.4], [39, 27.4]].forEach(([x, z]) => arvore(x, z, 0.9));
@@ -770,7 +776,7 @@
       t.needsUpdate = true;
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.repeat.set(Math.round(w / 4), Math.round(h / 8));
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ map: t, color: 0xa0a0a0 }));
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ map: t, color: 0xa0a0a0, toneMapped: false }));
       m.position.set(bx, h / 2, bz);
       m.rotation.y = U.rnd(-0.3, 0.3);
       scene.add(m);
@@ -791,7 +797,7 @@
       cores.push(cx.r, cx.g, cx.b);
     }
     ceu.setAttribute('color', new THREE.Float32BufferAttribute(cores, 3));
-    const mCeu = new THREE.Mesh(ceu, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
+    const mCeu = new THREE.Mesh(ceu, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false }));
     mCeu.position.set(22, 0, 20);
     mCeu.renderOrder = -10;
     scene.add(mCeu);
@@ -803,7 +809,7 @@
     }
     const ge = new THREE.BufferGeometry();
     ge.setAttribute('position', new THREE.Float32BufferAttribute(est, 3));
-    const pts = new THREE.Points(ge, new THREE.PointsMaterial({ color: 0xcfd8ff, size: 1.6, sizeAttenuation: false, fog: false }));
+    const pts = new THREE.Points(ge, new THREE.PointsMaterial({ color: 0xcfd8ff, size: 1.6, sizeAttenuation: false, fog: false, toneMapped: false }));
     mCeu.add(pts);
     const lua = U.corona(0xdfe6ff, 40);
     lua.material = lua.material.clone();
@@ -816,10 +822,11 @@
     mCeu.add(lua2);
 
     // -------- finaliza lotes
-    scene.add(LI.malha());
-    scene.add(LE.malha());
-    scene.add(LB.malha(new THREE.MeshBasicMaterial({ vertexColors: true })));
-    const mv = vidros.malha(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.26, depthWrite: false }));
+    // paredes e móveis projetam e recebem sombra; o externo (com a laje) só recebe
+    scene.add(U.comSombra(LI.malha()));
+    scene.add(U.comSombra(LE.malha(), false, true));
+    scene.add(LB.malha(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })));
+    const mv = vidros.malha(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.26, depthWrite: false, toneMapped: false }));
     mv.renderOrder = 2;
     scene.add(mv);
 

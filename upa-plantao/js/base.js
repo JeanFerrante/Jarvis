@@ -10,6 +10,8 @@
     return;
   }
   const D = (U.D = window.UPA_DADOS);
+  // cores em sRGB convertidas para linear: iluminação e tone mapping corretos
+  if (THREE.ColorManagement) THREE.ColorManagement.legacyMode = false;
 
   // ---------------------------------------------------------------- utilidades
   U.$ = s => document.querySelector(s);
@@ -155,32 +157,82 @@
   const canvas = U.$('#cena');
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   } catch (e) {
     carregando.innerHTML = 'Este navegador não conseguiu iniciar o WebGL.<small>Tente outro navegador ou ative a aceleração de hardware.</small>';
     U.falhou = true;
     return;
   }
   U.renderer = renderer;
-  U.graf = U.guarda.ler('upa-graf', 'retro');
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // qualidade: 'alta' (sombras em tempo real, resolução até 2x) ou 'leve' (sem sombras, 1x)
+  U.graf = U.guarda.ler('upa-graf2', 'alta');
+  if (U.graf !== 'leve') U.graf = 'alta';
   const scene = (U.scene = new THREE.Scene());
   scene.background = new THREE.Color(0x0b1120);
-  scene.fog = new THREE.Fog(0x1a2131, 28, 135);
+  scene.fog = new THREE.Fog(0x1a2131, 30, 140);
   const camera = (U.camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.08, 520));
+
+  // Luz de preenchimento (céu e chão) e uma luz principal de cima, que projeta as sombras.
+  // A câmera de sombra acompanha o que está na tela, para as sombras ficarem nítidas.
+  const hemi = (U.hemi = new THREE.HemisphereLight(0xe0e8ff, 0xa89f92, 1.0));
+  scene.add(hemi);
+  const sol = (U.sol = new THREE.DirectionalLight(0xfff3e2, 1.55));
+  const DIR_SOL = new THREE.Vector3(0.16, 1, 0.1).normalize();
+  const RAIO_SOMBRA = 17;
+  sol.shadow.mapSize.set(2048, 2048);
+  Object.assign(sol.shadow.camera, { left: -RAIO_SOMBRA, right: RAIO_SOMBRA, top: RAIO_SOMBRA, bottom: -RAIO_SOMBRA, near: 1, far: 46 });
+  sol.shadow.camera.updateProjectionMatrix();
+  sol.shadow.bias = -0.0006;
+  sol.shadow.normalBias = 0.03;
+  scene.add(sol, sol.target);
+  const _fwd = new THREE.Vector3();
+  U.atualizaSol = () => {
+    camera.getWorldDirection(_fwd);
+    _fwd.y = 0;
+    if (_fwd.lengthSq() < 1e-4) _fwd.set(0, 0, -1);
+    _fwd.normalize();
+    // centro: um pouco à frente da câmera, alinhado à grade de texels (sem tremular)
+    const passo = (2 * RAIO_SOMBRA) / sol.shadow.mapSize.x;
+    const cx = Math.round((camera.position.x + _fwd.x * 9) / passo) * passo;
+    const cz = Math.round((camera.position.z + _fwd.z * 9) / passo) * passo;
+    sol.target.position.set(cx, 0, cz);
+    sol.position.set(cx + DIR_SOL.x * 30, DIR_SOL.y * 30, cz + DIR_SOL.z * 30);
+  };
+  U.atualizaSol();
+
+  const aplicaQualidade = () => {
+    const sombra = U.graf === 'alta';
+    if (renderer.shadowMap.enabled !== sombra) {
+      renderer.shadowMap.enabled = sombra;
+      sol.castShadow = sombra;
+      // os materiais precisam ser recompilados com ou sem sombra
+      scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); });
+    }
+    document.body.classList.toggle('graf-leve', !sombra);
+    // com sombra de verdade, a sombra redonda sob os pés fica só como contato
+    if (U.matSombra) U.matSombra.opacity = sombra ? 0.55 : 1;
+  };
   U.ajustaTamanho = () => {
     const dpr = window.devicePixelRatio || 1;
-    renderer.setPixelRatio(U.graf === 'retro' ? Math.max(0.5, Math.min(1, dpr * 0.62)) : Math.min(dpr, 2));
+    // leve: sem sombras e com 80% da resolução (o antisserrilhado disfarça)
+    renderer.setPixelRatio(U.graf === 'leve' ? Math.min(dpr, 1) * 0.8 : Math.min(dpr, 2));
     renderer.setSize(innerWidth, innerHeight, false);
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
+    aplicaQualidade();
   };
   U.ajustaTamanho();
-
-  scene.add(new THREE.HemisphereLight(0xd9e2ff, 0x3b342a, 0.62));
-  scene.add(new THREE.AmbientLight(0x3d4452, 0.3));
-  const sol = new THREE.DirectionalLight(0xfff1dc, 0.6);
-  sol.position.set(0.35, 1, 0.22);
-  scene.add(sol);
+  // Lâmpadas, placas, céu e brilhos não passam pelo tone mapping: mantêm a cor exata.
+  U.semTom = m => { m.toneMapped = false; return m; };
+  // Objeto que projeta e recebe sombra (todas as malhas dentro dele).
+  U.comSombra = (o, projeta = true, recebe = true) => {
+    o.traverse(m => { if (m.isMesh) { m.castShadow = projeta; m.receiveShadow = recebe; } });
+    return o;
+  };
 
   U.fontes = (document.fonts && document.fonts.load
     ? Promise.race([
@@ -202,7 +254,8 @@
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.repeat.set(rep[0], rep[1]);
     }
-    t.anisotropy = 4;
+    t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    t.encoding = THREE.sRGBEncoding;
     return t;
   };
   const HUDF = "'Oswald','Arial Narrow',Impact,sans-serif";
@@ -250,7 +303,7 @@
   sg.fillStyle = gr;
   sg.fillRect(0, 0, 64, 64);
   U.texSombra = U.texDe(somC);
-  const matSombra = new THREE.MeshBasicMaterial({ map: U.texSombra, transparent: true, depthWrite: false });
+  const matSombra = (U.matSombra = new THREE.MeshBasicMaterial({ map: U.texSombra, transparent: true, depthWrite: false, toneMapped: false, opacity: U.graf === 'alta' ? 0.55 : 1 }));
   const geoSombra = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   U.sombra = (w, d) => {
     const m = new THREE.Mesh(geoSombra, matSombra);
@@ -265,7 +318,7 @@
     if (!coronaMats[k]) {
       coronaMats[k] = new THREE.SpriteMaterial({
         map: U.texCorona, color: cor, blending: THREE.AdditiveBlending,
-        depthWrite: false, depthTest: !sempre, transparent: true, fog: true
+        depthWrite: false, depthTest: !sempre, transparent: true, fog: true, toneMapped: false
       });
     }
     const s = new THREE.Sprite(coronaMats[k]);
@@ -275,8 +328,49 @@
   const mats = {};
   U.matCor = hex => mats[hex] || (mats[hex] = new THREE.MeshLambertMaterial({ color: hex }));
 
+  // ---------------------------------------------------------------- peças arredondadas
+  // Caixa de cantos arredondados no tamanho real (w x h x d, raio r em metros): a caixa
+  // subdividida com mais vértices perto das quinas, levados para uma esfera, com normais
+  // suaves. Mantém os grupos de material e o UV da caixa comum: o rosto continua na frente.
+  const geos = {};
+  const eixoRedondo = (meio, r, k) => {
+    // posições ao longo de um eixo: zona curva com k segmentos (ângulos iguais), centro reto
+    const lim = meio - r, lado = [];
+    for (let j = k; j >= 1; j--) lado.push(lim + r * Math.tan((j / k) * Math.PI / 4));
+    return [...lado.map(v => -v), -lim, ...(lim > 1e-4 ? [lim] : []), ...lado.reverse()];
+  };
+  U.caixaRedonda = (w, h, d, r, k = 2, afina = 0) => {
+    const chave = [w, h, d, r, k, afina].map(v => Math.round(v * 1000)).join('|');
+    if (geos[chave]) return geos[chave];
+    r = Math.min(r, w / 2, h / 2, d / 2);
+    if (r < 0.004) return (geos[chave] = new THREE.BoxGeometry(w, h, d));
+    const ex = eixoRedondo(w / 2, r, k), ey = eixoRedondo(h / 2, r, k), ez = eixoRedondo(d / 2, r, k);
+    const g = new THREE.BoxGeometry(1, 1, 1, ex.length - 1, ey.length - 1, ez.length - 1);
+    const P = g.attributes.position, N = g.attributes.normal;
+    const mapa = (u, e) => e[Math.round((u + 0.5) * (e.length - 1))];
+    const lx = w / 2 - r, ly = h / 2 - r, lz = d / 2 - r;
+    for (let i = 0; i < P.count; i++) {
+      const x = mapa(P.getX(i), ex), y = mapa(P.getY(i), ey), z = mapa(P.getZ(i), ez);
+      const ix = U.clamp(x, -lx, lx), iy = U.clamp(y, -ly, ly), iz = U.clamp(z, -lz, lz);
+      let dx = x - ix, dy = y - iy, dz = z - iz;
+      const L = Math.hypot(dx, dy, dz);
+      let nx = N.getX(i), ny = N.getY(i), nz = N.getZ(i), px = x, py = y, pz = z;
+      if (L > 1e-6) {
+        dx /= L; dy /= L; dz /= L;
+        px = ix + dx * r; py = iy + dy * r; pz = iz + dz * r;
+        nx = dx; ny = dy; nz = dz;
+      }
+      // afina: mais estreito embaixo (tronco com ombros mais largos que a cintura)
+      if (afina) px *= 1 - afina * (0.5 - py / h);
+      P.setXYZ(i, px, py, pz);
+      N.setXYZ(i, nx, ny, nz);
+    }
+    return (geos[chave] = g);
+  };
+
   // ---------------------------------------------------------------- geometria agrupada
   const GB = new THREE.BoxGeometry(1, 1, 1);
+  const _m2 = new THREE.Matrix4();
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3();
   const _eixoY = new THREE.Vector3(0, 1, 0), _c = new THREE.Color();
   class Lote {
@@ -295,6 +389,7 @@
         if (ao) k *= 0.6 + 0.4 * Math.min(1, Math.max(0, P[i + 1]) / 1.1);
         if (N[i + 1] < -0.5) k *= 0.55;
         else if (N[i + 1] < 0.5) k *= 0.9;
+        k = Math.pow(k, 2.2); // o mesmo escurecimento percebido de antes, agora em cor linear
         this.p.push(P[i], P[i + 1], P[i + 2]);
         this.n.push(N[i], N[i + 1], N[i + 2]);
         this.c.push(_c.r * k, _c.g * k, _c.b * k);
@@ -307,6 +402,11 @@
       _q.setFromAxisAngle(_eixoY, ry);
       _m.compose(_v.set(x, y, z), _q, _s.set(w, h, d));
       return this.geo(GB, _m, cor, ao);
+    }
+    // Geometria qualquer posicionada por (base x deslocamento local), sem escurecer a base.
+    pecaM(base, g, ox, oy, oz, cor, ao = false) {
+      _m2.makeTranslation(ox, oy, oz);
+      return this.geo(g, _m.multiplyMatrices(base, _m2), cor, ao);
     }
     // Caixa apoiada no chão (base em y0).
     base(x, y0, z, w, h, d, cor, ry = 0, ao = true) {
