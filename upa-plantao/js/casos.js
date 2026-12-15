@@ -1041,7 +1041,7 @@ window.UPA_DADOS = (() => {
         pele: 'Edema de toda a perna esquerda até a raiz da coxa (panturrilha 4 cm mais grossa que a direita), com cacifo, empastamento e dor à palpação do trajeto venoso profundo. Sem eritema quente localizado. Pulsos presentes.'
       },
       ex: {
-        doppler: 'Trombose venosa profunda aguda nas veias femoral comum, femoral e poplítea esquerdas: veias não compressíveis, com material ecogênico e sem fluxo.',
+        doppler: 'Trombose venosa profunda aguda nas veias femoral comum, femoral e poplítea esquerdas: veias distendidas e não compressíveis, com trombo hipoecoico e sem fluxo ao Doppler colorido.',
         ddimero: 'D-dímero 3.200 ng/mL (VR < 500).',
         hemo: 'Hb 14,4 g/dL · Leucócitos 8.200/mm³ · Plaquetas 230.000/mm³'
       },
@@ -1150,23 +1150,23 @@ window.UPA_DADOS = (() => {
     {
       id: 'tep', via: 'porta', cor: 'laranja', sexo: 'F', idade: [25, 40],
       fala: 'Do nada me deu uma falta de ar e uma dor do lado do peito que piora quando eu respiro. Meu coração tá disparado.',
-      hda: 'Falta de ar súbita há 3 h, com dor torácica à direita que piora ao respirar e palpitação. Há 1 semana, dor na panturrilha direita. Usa anticoncepcional oral combinado e fuma. Nega febre ou tosse com catarro.',
+      hda: 'Falta de ar súbita há 3 h, com dor torácica à direita que piora ao respirar e palpitação. Há 1 semana, dor na panturrilha esquerda. Usa anticoncepcional oral combinado e fuma. Nega febre ou tosse com catarro.',
       ant: 'Tabagista.', uso: 'Anticoncepcional oral combinado.', alergia: 'Nega.',
       sv: { pa: '112x74', fc: 118, fr: 26, sat: 90, t: 37.2 },
       ef: {
         geral: 'Ansiosa, taquipneica, corada.',
         cv: 'Taquicárdica, segunda bulha hiperfonética no foco pulmonar.',
         resp: 'Murmúrio vesicular presente bilateralmente, sem ruídos adventícios.',
-        pele: 'Panturrilha direita edemaciada e dolorosa à palpação.'
+        pele: 'Panturrilha esquerda edemaciada e dolorosa à palpação.'
       },
       ex: {
         ecg: 'Taquicardia sinusal, FC 116 bpm. Padrão S1Q3T3 e inversão de onda T de V1 a V3.',
-        pocus: 'VD dilatado (VD/VE > 1), com sinal de McConnell e septo retificado. Veia cava inferior pletórica. À compressão, veia poplítea direita não compressível, com trombo.',
+        pocus: 'VD dilatado (VD/VE > 1), com sinal de McConnell e septo retificado. Veia cava inferior pletórica. À compressão, veia poplítea esquerda não compressível, com trombo.',
         ddimero: 'D-dímero 4.600 ng/mL (VR < 500).',
         gaso: 'pH 7,48 · pCO₂ 29 mmHg · pO₂ 58 mmHg · HCO₃ 22 mEq/L',
         rx: 'Sem consolidações e sem derrame. Área cardíaca normal.',
         trop: 'Troponina I ultrassensível: 62 ng/L (VR < 34).',
-        doppler: 'TVP aguda nas veias poplítea e tibiais posteriores direitas.',
+        doppler: 'TVP aguda nas veias poplítea e tibiais posteriores esquerdas.',
         bhcg: 'Beta-hCG negativo.'
       },
       dx: 'Tromboembolismo pulmonar agudo (risco intermediário)',

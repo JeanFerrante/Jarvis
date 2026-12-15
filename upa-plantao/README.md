@@ -111,26 +111,29 @@ laudo do caso aparece a descrição original da imagem, traduzida, e embaixo o
 autor, o banco (com link) e a licença. Os laudos dos casos foram ajustados para
 bater com essas imagens (lado, tamanho e sinais).
 
-São 32 imagens reais: pneumonia, consolidação no leito, derrame, edema agudo
+São 37 imagens reais: pneumonia, consolidação no leito, derrame, edema agudo
 (asa de borboleta), DPOC, pneumotórax hipertensivo, obstrução intestinal em pé e
 deitado, fratura de Colles em PA e perfil, TC de crânio normal, hematoma
-extradural em lente biconvexa, TC de apendicite, pancreatite e laceração de
-baço, ultrassom de apendicite (longitudinal e em alvo), dengue (parede da
-vesícula, líquido livre e derrame), gravidez ectópica com anel de fogo, cálculo
-na junção ureterovesical e ultrassom pulmonar (sinal da praia, linhas A, linhas
-B e consolidação com broncograma).
+extradural em lente biconvexa, AVC com artéria cerebral média hiperdensa, TC de
+apendicite, pancreatite e laceração de baço, ultrassom de apendicite
+(longitudinal e em alvo), dengue (parede da vesícula, líquido livre e derrame),
+gravidez ectópica com anel de fogo, cálculo na junção ureterovesical, ultrassom
+pulmonar (sinal da praia, linhas A, linhas B e consolidação com broncograma) e
+Doppler venoso (veia femoral normal que se achata na compressão, TVP da femoral
+comum que não colapsa e fica sem fluxo, e trombose das veias tibiais
+posteriores).
 
-Quando não há imagem real boa para a vista (Doppler, modo M, eixo curto do
-coração, AVC e algumas outras), o jogo mostra a ilustração que ele mesmo
+Quando não há imagem real boa para a vista (modo M, eixo curto do coração,
+ínsula no AVC, veia poplítea e algumas outras), o jogo mostra a ilustração que ele mesmo
 desenha, marcada como **Ilustração** nos créditos. O Radiopaedia bloqueia
 download automático, por isso não entrou.
 
 ### Créditos e licenças das imagens
 
 As imagens são de uso pessoal e didático, sem fins comerciais, como pedem as
-licenças NC. As de licença ND (MedPix e Indiana University) foram apenas
-redimensionadas; três painéis de uma figura CC BY foram recortados, como indica
-a tabela.
+licenças NC. As de licença ND (MedPix, Indiana University e o artigo das veias
+tibiais) foram apenas redimensionadas; painéis de figuras CC BY e CC BY-NC-SA
+foram recortados (e, na veia normal, postos lado a lado), como indica a tabela.
 
 | Arquivo | Vista | Autor | Banco | Licença |
 | --- | --- | --- | --- | --- |
@@ -146,6 +149,7 @@ a tabela.
 | `rxa_sbo_m1` | Abdome · em pé | MedPix®, caso MPX1419 · Shogan PJS | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1419_synpic43431&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `rxa_sbo_m2` | Abdome · deitado (AP) | MedPix®, caso MPX1419 · Shogan PJS | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1419_synpic43432&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `tc_apend_o` | TC de abdome · fossa ilíaca D | MedPix®, caso MPX1081 · Patterson RAP | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1081_synpic24311&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
+| `tc_avc_a` | TC de crânio · artéria cerebral média | Nambiar VK et al. | [Open-i (NLM) · PubMed Central PMC5470155](https://openi.nlm.nih.gov/detailedresult?img=PMC5470155_AIAN-20-161-g001&req=4) | [CC BY-NC-SA 4.0 · recortada](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
 | `tc_baco_o` | TC de abdome · baço | MedPix®, caso MPX1844 · Herzog LBH | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1844_synpic20208&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `tc_crn_m3` | TC de crânio · fossa posterior | MedPix®, caso MPX2388 · Sloan DMS | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX2388_synpic34942&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `tc_crn_m4` | TC de crânio · supratentorial | MedPix®, caso MPX2388 · Sloan DMS | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX2388_synpic34943&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
@@ -166,6 +170,10 @@ a tabela.
 | `us_lus_B` | Pulmão · linhas B | Hsu NC et al. (2024) | [Open-i (NLM) · PubMed Central PMC11674558](https://openi.nlm.nih.gov/detailedresult?img=PMC11674558_diagnostics-14-02799-g002&req=4) | [CC BY 4.0 · recortada](https://creativecommons.org/licenses/by/4.0/) |
 | `us_lus_E` | Pulmão · consolidação | Hsu NC et al. (2024) | [Open-i (NLM) · PubMed Central PMC11674558](https://openi.nlm.nih.gov/detailedresult?img=PMC11674558_diagnostics-14-02799-g002&req=4) | [CC BY 4.0 · recortada](https://creativecommons.org/licenses/by/4.0/) |
 | `us_praia_p1` | Pulmão · modo M | Hussein L et al. (2019) | [Open-i (NLM) · PubMed Central PMC6937355](https://openi.nlm.nih.gov/detailedresult?img=PMC6937355_13089_2019_150_Fig4_HTML&req=4) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `us_ptv_t` | Vv. tibiais posteriores E · compressão | Swanson E (2020) | [Open-i (NLM) · PubMed Central PMC7209830](https://openi.nlm.nih.gov/detailedresult?img=PMC7209830_gox-8-e2803-g001&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
+| `us_tvp_b` | V. femoral comum E · sem e com compressão | Tian En Jason T et al. (2020) | [Open-i (NLM) · PubMed Central PMC7267864](https://openi.nlm.nih.gov/detailedresult?img=PMC7267864_CRIM2020-2324637.002&req=4) | [CC BY 4.0 · recortada](https://creativecommons.org/licenses/by/4.0/) |
+| `us_tvp_c` | V. femoral comum E · Doppler colorido | Tian En Jason T et al. (2020) | [Open-i (NLM) · PubMed Central PMC7267864](https://openi.nlm.nih.gov/detailedresult?img=PMC7267864_CRIM2020-2324637.002&req=4) | [CC BY 4.0 · recortada](https://creativecommons.org/licenses/by/4.0/) |
+| `us_veia_n2` | V. femoral · sem e com compressão | Kumar A et al. | [Open-i (NLM) · PubMed Central PMC5520589](https://openi.nlm.nih.gov/detailedresult?img=PMC5520589_JOACP-33-181-g001&req=4) | [CC BY-NC-SA 4.0 · recortada](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
 
 ## Referências dos casos
 

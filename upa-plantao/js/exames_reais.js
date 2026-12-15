@@ -290,6 +290,28 @@ window.UPA_REAIS = {
    "orig": "TC de abdome com contraste: sinal da “ponta de flecha” no apêndice (contraste do ceco afunilando para o óstio obstruído). Apêndice espessado, possível apendicolito. Íleo terminal e ceco normais, sem edema. Mulher de 34 anos com dor periumbilical migrando para a fossa ilíaca direita há 30 h; apendicite aguda confirmada na cirurgia.",
    "origDe": "achados do caso no MedPix"
   },
+  "tc_avc_a": {
+   "src": "img/exames/tc_avc_a.jpg",
+   "mini": "img/exames/mini/tc_avc_a.jpg",
+   "tit": "TC de crânio · artéria cerebral média",
+   "banco": "Open-i (NLM) · PubMed Central PMC5470155",
+   "autor": "Nambiar VK et al.",
+   "lic": "CC BY-NC-SA 4.0 · recortada",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC5470155_AIAN-20-161-g001&req=4",
+   "ach": [
+    {
+     "t": "seta",
+     "x": 0.752,
+     "y": 0.36,
+     "dx": -0.02,
+     "dy": -0.3,
+     "txt": "ACM E hiperdensa (trombo na artéria)"
+    }
+   ],
+   "orig": "TC de crânio sem contraste 3 h após o início do AVC: artéria cerebral média esquerda hiperdensa. Mulher de 60 anos, hipertensa, com fibrilação atrial e apixabana em dose baixa, com hemiparesia direita e afasia; NIHSS 16 e ASPECTS 7 na chegada. Painel (a) recortado da figura original, que mostra também a TC de 24 h com o infarto já estabelecido (imagem de outro paciente, usada aqui pelo sinal da artéria hiperdensa).",
+   "origDe": "legenda do artigo"
+  },
   "tc_baco_o": {
    "src": "img/exames/tc_baco_o.jpg",
    "mini": "img/exames/mini/tc_baco_o.jpg",
@@ -727,6 +749,118 @@ window.UPA_REAIS = {
    ],
    "orig": "Janela paraesternal dos pulmões no modo M com aspecto de “praia” (seashore), que confirma ausência de pneumotórax.",
    "origDe": "legenda do artigo"
+  },
+  "us_ptv_t": {
+   "src": "img/exames/us_ptv_t.jpg",
+   "mini": "img/exames/mini/us_ptv_t.jpg",
+   "tit": "Vv. tibiais posteriores E · compressão",
+   "banco": "Open-i (NLM) · PubMed Central PMC7209830",
+   "autor": "Swanson E (2020)",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC7209830_gox-8-e2803-g001&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.535,
+     "y": 0.48,
+     "rx": 0.065,
+     "ry": 0.085,
+     "txt": "Com compressão, as veias (V) não colapsam"
+    }
+   ],
+   "orig": "Ultrassom 6 dias após cirurgia plástica (redução de mamas, abdominoplastia e lipoaspiração) numa mulher de 36 anos sem sintomas. No corte axial aparecem a artéria tibial posterior esquerda e 3 veias tibiais posteriores (em geral são 2), à esquerda sem compressão. À direita, com compressão, as veias não colapsam: trombose venosa profunda nas 3 veias. Dias depois, a paciente teve embolia pulmonar. (“V”: veia; “A”: artéria.)",
+   "origDe": "legenda do artigo"
+  },
+  "us_tvp_b": {
+   "src": "img/exames/us_tvp_b.jpg",
+   "mini": "img/exames/mini/us_tvp_b.jpg",
+   "tit": "V. femoral comum E · sem e com compressão",
+   "banco": "Open-i (NLM) · PubMed Central PMC7267864",
+   "autor": "Tian En Jason T et al. (2020)",
+   "lic": "CC BY 4.0 · recortada",
+   "licUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC7267864_CRIM2020-2324637.002&req=4",
+   "ach": [
+    {
+     "t": "seta",
+     "x": 0.36,
+     "y": 0.24,
+     "dx": 0.0,
+     "dy": -0.11,
+     "txt": "Artéria"
+    },
+    {
+     "t": "circ",
+     "x": 0.16,
+     "y": 0.54,
+     "rx": 0.12,
+     "ry": 0.16,
+     "txt": "V. femoral comum E"
+    },
+    {
+     "t": "circ",
+     "x": 0.65,
+     "y": 0.54,
+     "rx": 0.12,
+     "ry": 0.16,
+     "txt": "Com compressão: não colapsa"
+    }
+   ],
+   "orig": "Ultrassom do membro inferior esquerdo, corte transversal da veia femoral comum sem compressão (“Left CFV”) e com compressão pelo transdutor (“Comp”): a veia não se deixa comprimir, sinal de trombose venosa profunda. Painel (b) recortado da figura original, que mostra também trombose da veia ilíaca externa, ausência de fluxo ao Doppler colorido e a TC da compressão da veia ilíaca comum esquerda (síndrome de May-Thurner).",
+   "origDe": "legenda do artigo"
+  },
+  "us_tvp_c": {
+   "src": "img/exames/us_tvp_c.jpg",
+   "mini": "img/exames/mini/us_tvp_c.jpg",
+   "tit": "V. femoral comum E · Doppler colorido",
+   "banco": "Open-i (NLM) · PubMed Central PMC7267864",
+   "autor": "Tian En Jason T et al. (2020)",
+   "lic": "CC BY 4.0 · recortada",
+   "licUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC7267864_CRIM2020-2324637.002&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.45,
+     "y": 0.46,
+     "rx": 0.17,
+     "ry": 0.14,
+     "txt": "Luz da veia sem fluxo ao Doppler"
+    }
+   ],
+   "orig": "Corte longitudinal da veia femoral comum esquerda com Doppler colorido: nenhum sinal de fluxo dentro da veia, o que confirma a trombose venosa profunda. Painel (c) recortado da mesma figura.",
+   "origDe": "legenda do artigo"
+  },
+  "us_veia_n2": {
+   "src": "img/exames/us_veia_n2.jpg",
+   "mini": "img/exames/mini/us_veia_n2.jpg",
+   "tit": "V. femoral · sem e com compressão",
+   "banco": "Open-i (NLM) · PubMed Central PMC5520589",
+   "autor": "Kumar A et al.",
+   "lic": "CC BY-NC-SA 4.0 · recortada",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC5520589_JOACP-33-181-g001&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.235,
+     "y": 0.61,
+     "rx": 0.11,
+     "ry": 0.15,
+     "txt": "Veia femoral pérvia (FV)"
+    },
+    {
+     "t": "circ",
+     "x": 0.71,
+     "y": 0.49,
+     "rx": 0.08,
+     "ry": 0.06,
+     "txt": "Comprimida, a veia se achata"
+    }
+   ],
+   "orig": "Doppler venoso em pacientes de UTI: veia femoral normal e compressível (“Normal Compressible Vein”). FA: artéria femoral; FV: veia femoral. À esquerda, a veia sem compressão; à direita, achatada pelo transdutor. Os dois painéis da coluna “normal” da figura original foram postos lado a lado; a figura mostra também uma veia trombosada.",
+   "origDe": "legenda do artigo"
   }
  },
  "VIS": {
@@ -773,6 +907,10 @@ window.UPA_REAIS = {
    "tce": [
     "tc_edh_d1",
     "tc_edh_d2"
+   ],
+   "avc": [
+    "tc_avc_a",
+    1
    ]
   },
   "tc_abd": {
@@ -851,6 +989,19 @@ window.UPA_REAIS = {
     0,
     1,
     "us_praia_p1"
+   ]
+  },
+  "doppler": {
+   "_": [
+    "us_veia_n2"
+   ],
+   "tvp": [
+    "us_tvp_b",
+    "us_tvp_c"
+   ],
+   "tep": [
+    "us_ptv_t",
+    0
    ]
   }
  }

@@ -2140,7 +2140,7 @@ window.UPA_IMG = (() => {
     doppler: {
       _: [['usVeia', {}, 'V. femoral comum E · compressão']],
       tvp: [['usVeia', { trombo: 1, local: 'V. FEMORAL COMUM E · TRANSVERSAL' }, 'V. femoral comum E · compressão']],
-      tep: [['usVeia', { trombo: 1, local: 'V. POPLÍTEA D · TRANSVERSAL' }, 'V. poplítea D · compressão']]
+      tep: [['usVeia', { trombo: 1, local: 'V. POPLÍTEA E · TRANSVERSAL' }, 'V. poplítea E · compressão']]
     },
     pocus: {
       _: [PRAIA, FAST_N],
@@ -2151,7 +2151,7 @@ window.UPA_IMG = (() => {
       sepse: [['usMVE', { hiper: 1, septo: 1.4, post: 1.3, fc: 120 }, 'VE · modo M'], ['usMVCI', {}, 'Veia cava inferior · modo M'], ['usPulmao', { tipo: 'consolida' }, 'Pulmão · base E']],
       pcr: [['usMVE', { post: 0 }, 'VE · modo M'], ['usPSAX', {}, 'Coração · eixo curto'], PRAIA],
       ectopica: [['usFast', { liquido: 1 }, 'FAST · janela hepatorrenal (Morison)'], ['usPelve', { liquido: 1, debris: 1 }, 'FAST · pelve']],
-      tep: [['usPSAX', { d: 1 }, 'Coração · eixo curto'], ['usA4C', { vd: 1 }, 'Coração · apical 4 câmaras'], ['usVeia', { trombo: 1, local: 'V. POPLÍTEA D · TRANSVERSAL' }, 'V. poplítea D · compressão']],
+      tep: [['usPSAX', { d: 1 }, 'Coração · eixo curto'], ['usA4C', { vd: 1 }, 'Coração · apical 4 câmaras'], ['usVeia', { trombo: 1, local: 'V. POPLÍTEA E · TRANSVERSAL' }, 'V. poplítea E · compressão']],
       pneumotorax: [['usMPulmao', { tipo: 'codigo' }, 'Hemitórax D anterior · modo M'], ['usMPulmao', { tipo: 'ponto' }, 'Hemitórax D lateral · modo M']],
       dpoc: [PRAIA, ['usPulmao', { tipo: 'A' }, 'Pulmão · modo B']],
       trauma: [['usFast', { baco: 1, liquido: 1 }, 'FAST · janela esplenorrenal'], ['usPelve', { liquido: 1 }, 'FAST · pelve'], PRAIA],
