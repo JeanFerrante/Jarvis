@@ -1194,7 +1194,7 @@ window.UPA_DADOS = (() => {
         resp: 'Expansibilidade reduzida à direita, murmúrio vesicular abolido e hipertimpanismo à percussão no hemitórax direito. Traqueia centrada.'
       },
       ex: {
-        rx: 'Pneumotórax à direita, com linha pleural a 4 cm do ápice (grande volume). Mediastino centrado.',
+        rx: 'Pneumotórax volumoso à direita: pulmão direito colapsado junto ao hilo, sem trama vascular no restante do hemitórax. Mediastino centrado.',
         pocus: 'Sem deslizamento pleural e sem linhas B no hemitórax direito, com ponto pulmonar na linha axilar média. Lado esquerdo normal.',
         gaso: 'pH 7,46 · pCO₂ 32 mmHg · pO₂ 62 mmHg · HCO₃ 23 mEq/L'
       },

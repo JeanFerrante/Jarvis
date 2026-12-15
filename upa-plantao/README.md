@@ -122,7 +122,8 @@ choque, adrenalina e amiodarona.
 
 ## Imagens dos exames
 
-Raio-X, ultrassom, POCUS, Doppler e tomografia saem com imagem, além do laudo.
+Raio-X, ultrassom, POCUS, Doppler e tomografia saem com o laudo e, quando há uma
+imagem real que combine com o caso, com a imagem.
 Quando o resultado fica pronto, a aba **Exames** mostra miniaturas; toque numa
 delas para ampliar. No visor, as setas trocam de imagem e **Mostrar achados**
 marca em amarelo o sinal de cada doença, com seta ou contorno. Esc ou o X
@@ -138,7 +139,7 @@ laudo do caso aparece a descrição original da imagem, traduzida, e embaixo o
 autor, o banco (com link) e a licença. Os laudos dos casos foram ajustados para
 bater com essas imagens (lado, tamanho e sinais).
 
-São 42 imagens reais: pneumonia, consolidação no leito, derrame, edema agudo
+São 58 imagens reais: pneumonia, consolidação no leito, derrame, edema agudo
 (asa de borboleta), DPOC, pneumotórax hipertensivo, obstrução intestinal em pé e
 deitado, fratura de Colles em PA e perfil, TC de crânio normal, hematoma
 extradural em lente biconvexa, AVC com artéria cerebral média hiperdensa e
@@ -150,29 +151,41 @@ gravidez ectópica com anel de fogo, cálculo na junção ureterovesical, ultras
 pulmonar (sinal da praia, linhas A, linhas B e consolidação com broncograma) e
 Doppler venoso (veia femoral normal que se achata na compressão, TVP da femoral
 comum que não colapsa e fica sem fluxo, trombo na veia poplítea ao Doppler
-colorido e trombose das veias tibiais posteriores).
+colorido e trombose das veias tibiais posteriores). Na décima primeira rodada
+entraram: hemotórax com fraturas de costelas no raio-X no leito, pneumotórax
+volumoso, hiperinsuflação na asma, derrame pericárdico na pericardite (eixo longo
+e 4 câmaras), VD dilatado com septo em “D” na TEP, sinal da estratosfera no modo M,
+veia cava colapsável (dengue e sepse) e pletórica (EAP e TEP) no modo M,
+colecistite no ultrassom e na TC, vesícula normal, cálculo de 6 mm no ureter
+distal esquerdo com hidronefrose na TC e obstrução de delgado na TC.
 
-Quando não há imagem real boa para a vista (modo M, eixo curto do coração,
-útero gravídico, hemotórax no raio-X e algumas outras), o jogo mostra a ilustração que ele mesmo
-desenha, marcada como **Ilustração** nos créditos. O Radiopaedia bloqueia
-download automático, por isso não entrou.
+**Só imagem real, nada desenhado.** O jogo não desenha mais nenhuma imagem.
+Quando não há imagem real aberta que combine com o achado do caso, o exame
+mostra só o laudo, sem miniatura. Ficam só com o laudo, por enquanto: ultrassom
+do hemotórax, FAST positivo (trauma e ectópica), raio-X das costelas no trauma,
+ultrassom dos rins (pielonefrite e cólica) e do pâncreas, gestação de 9 semanas
+e biometria fetal, raio-X de tornozelo, de mão e de abdome normais, TC de
+abdome normal e pelve masculina. O Radiopaedia bloqueia download automático,
+por isso não entrou.
 
 ### Créditos e licenças das imagens
 
 As imagens são de uso pessoal e didático, sem fins comerciais, como pedem as
-licenças NC. As de licença ND (MedPix, Indiana University e o artigo das veias
-tibiais) foram apenas redimensionadas; painéis de figuras CC BY e CC BY-NC-SA
-foram recortados (e, na veia normal, postos lado a lado), como indica a tabela.
+licenças NC. As de licença ND (MedPix, Indiana University e os artigos CC BY-NC-ND) foram
+apenas redimensionadas; painéis de figuras CC BY e CC BY-NC-SA foram recortados (e, na veia normal, postos lado a lado), como indica a tabela.
 
 | Arquivo | Vista | Autor | Banco | Licença |
 | --- | --- | --- | --- | --- |
+| `rx_asma_w` | Tórax · PA | O'Dea | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Chest_x-ray_-_posteroanterior_view.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | `rx_colles_m0` | Punho · PA | MedPix®, caso MPX1572 · Shogan PJS | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1572_synpic38125&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `rx_colles_m1` | Punho · perfil | MedPix®, caso MPX1572 · Shogan PJS | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1572_synpic38124&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `rx_derr_o1` | Tórax · PA | Indiana University / Indiana Network for Patient Care | [Open-i (NLM) · Indiana University Chest X-ray Collection](https://openi.nlm.nih.gov/detailedresult?img=CXR3451_IM-1674-1001&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `rx_dpoc_o1` | Tórax · PA | Indiana University / Indiana Network for Patient Care | [Open-i (NLM) · Indiana University Chest X-ray Collection](https://openi.nlm.nih.gov/detailedresult?img=CXR3995_IM-2046-1001&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `rx_eap` | Tórax · AP | Hellerhoff | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Schmetterlingsoedem_bei_kardialer_Dekompensation_64W_-_CR_ap_-_001.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `rx_htx_k` | Tórax · AP no leito | Kim KT, Chang SW (2019) | [Open-i (NLM) · PubMed Central PMC6911856](https://openi.nlm.nih.gov/detailedresult?img=PMC6911856_gr1&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `rx_normal` | Tórax · PA | Mikael Häggström | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Normal_posteroanterior_(PA)_chest_radiograph_(X-ray).jpg) | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 | `rx_pac_o6` | Tórax · PA | Indiana University / Indiana Network for Patient Care | [Open-i (NLM) · Indiana University Chest X-ray Collection](https://openi.nlm.nih.gov/detailedresult?img=CXR3108_IM-1457-1001&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
+| `rx_pnx_w` | Tórax · PA | Hellerhoff | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:09-01-Pneumothorax.png) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | `rx_pnxh_o` | Tórax · AP no leito | MedPix®, caso MPX2299 · O'Connor BMO | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX2299_synpic45682&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `rx_sepse_o` | Tórax · AP no leito | Indiana University / Indiana Network for Patient Care | [Open-i (NLM) · Indiana University Chest X-ray Collection](https://openi.nlm.nih.gov/detailedresult?img=CXR808_IM-2341-2001&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `rxa_sbo_m1` | Abdome · em pé | MedPix®, caso MPX1419 · Shogan PJS | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1419_synpic43431&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
@@ -180,6 +193,7 @@ foram recortados (e, na veia normal, postos lado a lado), como indica a tabela.
 | `tc_apend_o` | TC de abdome · fossa ilíaca D | MedPix®, caso MPX1081 · Patterson RAP | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1081_synpic24311&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `tc_avc_a` | TC de crânio · artéria cerebral média | Nambiar VK et al. | [Open-i (NLM) · PubMed Central PMC5470155](https://openi.nlm.nih.gov/detailedresult?img=PMC5470155_AIAN-20-161-g001&req=4) | [CC BY-NC-SA 4.0 · recortada](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
 | `tc_baco_o` | TC de abdome · baço | MedPix®, caso MPX1844 · Herzog LBH | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1844_synpic20208&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
+| `tc_col_m` | TC de abdome · vesícula | MedPix®, caso MPX2131 · Vojta LRV | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX2131_synpic27160&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `tc_crn_m3` | TC de crânio · fossa posterior | MedPix®, caso MPX2388 · Sloan DMS | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX2388_synpic34942&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `tc_crn_m4` | TC de crânio · supratentorial | MedPix®, caso MPX2388 · Sloan DMS | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX2388_synpic34943&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `tc_edh_d1` | TC de crânio · corte temporal | MedPix®, caso MPX2427 · Kinn ENK | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX2427_synpic4860&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
@@ -189,25 +203,37 @@ foram recortados (e, na veia normal, postos lado a lado), como indica a tabela.
 | `tc_hsa_m3` | TC de crânio · cisternas da base | MedPix®, caso MPX1397 · Gage KG | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1397_synpic31411&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `tc_panc_o0` | TC de abdome · pâncreas | MedPix®, caso MPX2373 · Galifianakis AG | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX2373_synpic40313&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `tc_ribbon` | TC de crânio · ínsula (núcleos da base) | Shazia Mirza e Sankalp Gokhale | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:CT_of_insular_ribbon_sign.png) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| `tc_sbo_p` | TC de abdome · coronal (alças) | Chan DL et al. (2017) | [Open-i (NLM) · PubMed Central PMC5742011](https://openi.nlm.nih.gov/detailedresult?img=PMC5742011_gr1&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
+| `tc_uret_m0` | TC sem contraste · pelve | MedPix®, caso MPX1689 · Tillman BGT | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1689_synpic48728&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
+| `tc_uret_m2` | TC sem contraste · coronal (rins) | MedPix®, caso MPX1689 · Tillman BGT | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1689_synpic48730&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `us_apend_o0` | Fossa ilíaca D · longitudinal | MedPix®, caso MPX1753 · Shogan PJS | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1753_synpic48025&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `us_apend_o1` | Fossa ilíaca D · transversal | MedPix®, caso MPX1753 · Shogan PJS | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1753_synpic48026&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
+| `us_col_m` | Vesícula biliar · colo | MedPix®, caso MPX1707 · Sutcliffe JBS | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1707_synpic21450&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `us_cons_p0` | Pulmão · consolidação | Mongodi S et al. (2022) | [Open-i (NLM) · PubMed Central PMC9181291](https://openi.nlm.nih.gov/detailedresult?img=PMC9181291_jcm-11-03001-g001&req=4) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| `us_dng_p0` | Pelve · fundo de saco | Santhosh VR et al. (2014) | [Open-i (NLM) · PubMed Central PMC3988603](https://openi.nlm.nih.gov/detailedresult?img=PMC3988603_JCIS-4-14-g003&req=4) | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
-| `us_dng_p7` | Vesícula biliar | Santhosh VR et al. (2014) | [Open-i (NLM) · PubMed Central PMC3988603](https://openi.nlm.nih.gov/detailedresult?img=PMC3988603_JCIS-4-14-g002&req=4) | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
-| `us_dng_p8` | Base D · derrame | Santhosh VR et al. (2014) | [Open-i (NLM) · PubMed Central PMC3988603](https://openi.nlm.nih.gov/detailedresult?img=PMC3988603_JCIS-4-14-g004&req=4) | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
+| `us_dng_p0` | Pelve · fundo de saco | Santhosh VR et al. (2014) | [Open-i (NLM) · PubMed Central PMC3988603](https://openi.nlm.nih.gov/detailedresult?img=PMC3988603_JCIS-4-14-g003&req=4) | [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/) |
+| `us_dng_p7` | Vesícula biliar | Santhosh VR et al. (2014) | [Open-i (NLM) · PubMed Central PMC3988603](https://openi.nlm.nih.gov/detailedresult?img=PMC3988603_JCIS-4-14-g002&req=4) | [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/) |
+| `us_dng_p8` | Base D · derrame | Santhosh VR et al. (2014) | [Open-i (NLM) · PubMed Central PMC3988603](https://openi.nlm.nih.gov/detailedresult?img=PMC3988603_JCIS-4-14-g004&req=4) | [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/) |
 | `us_ect_o10` | Anexo D · transvaginal | MedPix®, caso MPX2259 · Yu VYY | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX2259_synpic50689&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `us_ect_o11` | Anexo D · Doppler colorido | MedPix®, caso MPX2259 · Yu VYY | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX2259_synpic50690&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `us_ect_o6` | Útero · transvaginal | MedPix®, caso MPX2259 · Yu VYY | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX2259_synpic50685&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
+| `us_estrat_l` | Pulmão · modo B e modo M | Lichtenstein DA, Mauriat P (2012) | [Open-i (NLM) · PubMed Central PMC3522086](https://openi.nlm.nih.gov/detailedresult?img=PMC3522086_CPR-8-217_F7&req=4) | [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/) |
 | `us_juv_p0` | Bexiga · junção ureterovesical | Yang T et al. (2025) | [Open-i (NLM) · PubMed Central PMC12374378](https://openi.nlm.nih.gov/detailedresult?img=PMC12374378_12894_2025_1890_Fig1_HTML&req=4) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `us_lus_A` | Pulmão · modo B | Hsu NC et al. (2024) | [Open-i (NLM) · PubMed Central PMC11674558](https://openi.nlm.nih.gov/detailedresult?img=PMC11674558_diagnostics-14-02799-g002&req=4) | [CC BY 4.0 · recortada](https://creativecommons.org/licenses/by/4.0/) |
 | `us_lus_B` | Pulmão · linhas B | Hsu NC et al. (2024) | [Open-i (NLM) · PubMed Central PMC11674558](https://openi.nlm.nih.gov/detailedresult?img=PMC11674558_diagnostics-14-02799-g002&req=4) | [CC BY 4.0 · recortada](https://creativecommons.org/licenses/by/4.0/) |
 | `us_lus_E` | Pulmão · consolidação | Hsu NC et al. (2024) | [Open-i (NLM) · PubMed Central PMC11674558](https://openi.nlm.nih.gov/detailedresult?img=PMC11674558_diagnostics-14-02799-g002&req=4) | [CC BY 4.0 · recortada](https://creativecommons.org/licenses/by/4.0/) |
-| `us_pop_k` | V. poplítea D · Doppler e compressão | Cm C, George MA | [Open-i (NLM) · PubMed Central PMC5040579](https://openi.nlm.nih.gov/detailedresult?img=PMC5040579_JOCR-6-72-g002&req=4) | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
+| `us_peri_4` | Coração · apical 4 câmaras | Ozkan H et al. (2013) | [Open-i (NLM) · PubMed Central PMC3732623](https://openi.nlm.nih.gov/detailedresult?img=PMC3732623_CRIM.RHEUMATOLOGY2013-985914.003&req=4) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| `us_peri_l` | Coração · paraesternal eixo longo | Ozkan H et al. (2013) | [Open-i (NLM) · PubMed Central PMC3732623](https://openi.nlm.nih.gov/detailedresult?img=PMC3732623_CRIM.RHEUMATOLOGY2013-985914.002&req=4) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| `us_pop_k` | V. poplítea D · Doppler e compressão | Cm C, George MA | [Open-i (NLM) · PubMed Central PMC5040579](https://openi.nlm.nih.gov/detailedresult?img=PMC5040579_JOCR-6-72-g002&req=4) | [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/) |
 | `us_praia_p1` | Pulmão · modo M | Hussein L et al. (2019) | [Open-i (NLM) · PubMed Central PMC6937355](https://openi.nlm.nih.gov/detailedresult?img=PMC6937355_13089_2019_150_Fig4_HTML&req=4) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `us_ptv_t` | Vv. tibiais posteriores E · compressão | Swanson E (2020) | [Open-i (NLM) · PubMed Central PMC7209830](https://openi.nlm.nih.gov/detailedresult?img=PMC7209830_gox-8-e2803-g001&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
+| `us_tep_4` | Coração · apical 4 câmaras | Hama Y et al. (2005) | [Open-i (NLM) · PubMed Central PMC2810585](https://openi.nlm.nih.gov/detailedresult?img=PMC2810585_ymj-46-733-g002&req=4) | [CC BY-NC 3.0](https://creativecommons.org/licenses/by-nc/3.0/) |
+| `us_tep_d` | Coração · paraesternal eixo curto | Shiba S, Van Keer J (2024) | [Open-i (NLM) · PubMed Central PMC11089799](https://openi.nlm.nih.gov/detailedresult?img=PMC11089799_12245_2024_639_Fig1_HTML&req=4) | [CC BY 4.0 · recortada](https://creativecommons.org/licenses/by/4.0/) |
 | `us_tvp_b` | V. femoral comum E · sem e com compressão | Tian En Jason T et al. (2020) | [Open-i (NLM) · PubMed Central PMC7267864](https://openi.nlm.nih.gov/detailedresult?img=PMC7267864_CRIM2020-2324637.002&req=4) | [CC BY 4.0 · recortada](https://creativecommons.org/licenses/by/4.0/) |
 | `us_tvp_c` | V. femoral comum E · Doppler colorido | Tian En Jason T et al. (2020) | [Open-i (NLM) · PubMed Central PMC7267864](https://openi.nlm.nih.gov/detailedresult?img=PMC7267864_CRIM2020-2324637.002&req=4) | [CC BY 4.0 · recortada](https://creativecommons.org/licenses/by/4.0/) |
+| `us_vci_k` | Veia cava inferior · modo M | Kent A et al. | [Open-i (NLM) · PubMed Central PMC4286845](https://openi.nlm.nih.gov/detailedresult?img=PMC4286845_ATM-10-44-g001&req=4) | [CC BY-NC-SA 3.0 · recortada](https://creativecommons.org/licenses/by-nc-sa/3.0/) |
+| `us_vci_p` | Veia cava inferior · modo M | Wang J et al. (2020) | [Open-i (NLM) · PubMed Central PMC7328945](https://openi.nlm.nih.gov/detailedresult?img=PMC7328945_medi-99-e20873-g003&req=4) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `us_veia_n2` | V. femoral · sem e com compressão | Kumar A et al. | [Open-i (NLM) · PubMed Central PMC5520589](https://openi.nlm.nih.gov/detailedresult?img=PMC5520589_JOACP-33-181-g001&req=4) | [CC BY-NC-SA 4.0 · recortada](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
+| `us_ves_n` | Vesícula biliar | Burke EP et al. (2019) | [Open-i (NLM) · PubMed Central PMC6526558](https://openi.nlm.nih.gov/detailedresult?img=PMC6526558_CRIS2019-2356702.001&req=4) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 ## Referências dos casos
 
@@ -232,7 +258,7 @@ suas referências. As listas ficam em `js/referencias.js` e `js/referencias2.js`
 | `js/referencias2.js` | Referências dos casos de `casos2.js` |
 | `js/exames_reais.js` | Catálogo das imagens reais: arquivo, créditos, licença, descrição original traduzida, achados marcados e quais casos usam cada imagem |
 | `img/exames/` | Imagens reais dos exames (até 1000 px) e miniaturas em `mini/` |
-| `js/imagens.js` | Escolha entre imagem real e ilustração, desenho das ilustrações (raio-X, tomografia, ultrassom, modo M e Doppler), achados e miniaturas |
+| `js/imagens.js` | Escolha das imagens reais de cada caso e exame, marcação dos achados e miniaturas (sem imagem real, só o laudo) |
 | `js/clinica.js` | Chegada dos pacientes no ritmo escolhido, fluxo dos pacientes, piora, resposta imediata ao tratamento, ficha, visor de imagens, avaliação e pontuação |
 | `js/rcp.js` | Minijogo de RCP |
 | `js/atores.js` | Pacientes e equipe em 3D, ambulância com sirene e trânsito |

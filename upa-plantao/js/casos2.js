@@ -658,7 +658,7 @@
       ex: {
         ecg: 'Supradesnivelamento difuso do segmento ST, côncavo, em quase todas as derivações, com infradesnivelamento do segmento PR (e supra de PR em aVR). Sem imagem em espelho.',
         trop: 'Troponina I ultrassensível: 14 ng/L (VR < 34). Negativa.',
-        pocus: 'Pequeno derrame pericárdico (lâmina posterior de 6 mm), sem colapso das câmaras direitas. VE com contração normal.',
+        pocus: 'Derrame pericárdico pequeno a moderado, em volta do coração (na frente do VD e atrás do VE), sem colapso das câmaras direitas. VE com contração normal.',
         hemo: 'Hb 14,8 g/dL · Leucócitos 11.200/mm³ · Plaquetas 260.000/mm³',
         rx: 'Área cardíaca normal, campos pulmonares limpos.'
       },
@@ -1281,7 +1281,7 @@
         abd: 'Flácido, sem dor.'
       },
       ex: {
-        rx: 'Velamento da metade inferior do hemitórax esquerdo, com apagamento do seio costofrênico (hemotórax). Fraturas do 6º ao 8º arcos costais à esquerda. Sem pneumotórax visível, mediastino centrado.',
+        rx: 'Radiografia no leito (AP): hemitórax esquerdo difusamente mais velado que o direito, pelo sangue espalhado no dorso com o paciente deitado (hemotórax). Fraturas desviadas do 5º ao 8º arcos costais à esquerda. Sem pneumotórax visível, mediastino centrado.',
         pocus: 'Grande coleção de líquido na base esquerda, acima do diafragma (hemotórax). FAST abdominal negativo. Pericárdio sem derrame. Deslizamento pleural presente à direita.',
         hemo: 'Hb 10,6 g/dL · Ht 32% · Leucócitos 13.800/mm³ · Plaquetas 220.000/mm³',
         lactato: 'Lactato 3,6 mmol/L.',

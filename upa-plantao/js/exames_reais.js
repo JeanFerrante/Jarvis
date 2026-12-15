@@ -1,8 +1,38 @@
 /* Plantão na UPA — imagens reais de bancos didáticos (outros pacientes), com créditos e licenças.
    Gerado por gera_reais.py: Wikimedia Commons e Open-i (NLM: MedPix®, Indiana University Chest X-ray, PubMed Central).
-   Uso pessoal e didático, não comercial. VIS[exame][caso]: id de imagem real ou número da vista desenhada. */
+   Uso pessoal e didático, não comercial. VIS[exame][caso]: ids das imagens; [] = só laudo. */
 window.UPA_REAIS = {
  "IMG": {
+  "rx_asma_w": {
+   "src": "img/exames/rx_asma_w.jpg",
+   "mini": "img/exames/mini/rx_asma_w.jpg",
+   "tit": "Tórax · PA",
+   "banco": "Wikimedia Commons",
+   "autor": "O'Dea",
+   "lic": "CC BY-SA 3.0",
+   "licUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Chest_x-ray_-_posteroanterior_view.jpg",
+   "ach": [
+    {
+     "t": "seta",
+     "x": 0.22,
+     "y": 0.79,
+     "dx": 0.12,
+     "dy": 0.12,
+     "txt": "Diafragma rebaixado e retificado"
+    },
+    {
+     "t": "seta",
+     "x": 0.7,
+     "y": 0.45,
+     "dx": 0.14,
+     "dy": -0.2,
+     "txt": "Pulmões hiperinsuflados, sem consolidação"
+    }
+   ],
+   "orig": "Radiografia de tórax em PA. Achatamento leve do diafragma, que pode indicar doença pulmonar obstrutiva. Pulmões limpos. Sem pneumotórax ou derrame. Coração e vasos pulmonares sem alterações. Sem doença aguda. (Eletrodos do ECG visíveis.)",
+   "origDe": "legenda do autor no Commons"
+  },
   "rx_colles_m0": {
    "src": "img/exames/rx_colles_m0.jpg",
    "mini": "img/exames/mini/rx_colles_m0.jpg",
@@ -129,6 +159,36 @@ window.UPA_REAIS = {
    "orig": "Edema pulmonar em “asa de borboleta” na descompensação cardíaca (legenda original em alemão: Schmetterlingsödem bei kardialer Dekompensation).",
    "origDe": "legenda do autor no Commons"
   },
+  "rx_htx_k": {
+   "src": "img/exames/rx_htx_k.jpg",
+   "mini": "img/exames/mini/rx_htx_k.jpg",
+   "tit": "Tórax · AP no leito",
+   "banco": "Open-i (NLM) · PubMed Central PMC6911856",
+   "autor": "Kim KT, Chang SW (2019)",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC6911856_gr1&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.865,
+     "y": 0.37,
+     "rx": 0.075,
+     "ry": 0.15,
+     "txt": "Fraturas desviadas de arcos costais à esquerda"
+    },
+    {
+     "t": "seta",
+     "x": 0.71,
+     "y": 0.4,
+     "dx": -0.16,
+     "dy": -0.3,
+     "txt": "Hemitórax E mais velado: sangue deitado no dorso"
+    }
+   ],
+   "orig": "Radiografia inicial de tórax de um homem de 47 anos que caiu de 4 metros de altura: fraturas desviadas do 5º ao 8º arcos costais à esquerda, com movimento paradoxal (tórax instável), e hemotórax. Foi drenado (toracostomia fechada) e depois operado para fixação das costelas.",
+   "origDe": "legenda do artigo"
+  },
   "rx_normal": {
    "src": "img/exames/rx_normal.jpg",
    "mini": "img/exames/mini/rx_normal.jpg",
@@ -163,6 +223,36 @@ window.UPA_REAIS = {
    ],
    "orig": "Achados: doença do espaço aéreo no lobo inferior direito, vista por trás da cúpula diafragmática direita no PA e bem vista também no perfil. Restante dos pulmões limpo. Coração e vasos pulmonares normais; contornos do mediastino normais. Impressão: pneumonia do lobo inferior direito.",
    "origDe": "laudo do radiologista, Indiana University"
+  },
+  "rx_pnx_w": {
+   "src": "img/exames/rx_pnx_w.jpg",
+   "mini": "img/exames/mini/rx_pnx_w.jpg",
+   "tit": "Tórax · PA",
+   "banco": "Wikimedia Commons",
+   "autor": "Hellerhoff",
+   "lic": "CC BY-SA 3.0",
+   "licUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:09-01-Pneumothorax.png",
+   "ach": [
+    {
+     "t": "seta",
+     "x": 0.3,
+     "y": 0.62,
+     "dx": 0.16,
+     "dy": 0.2,
+     "txt": "Borda do pulmão D colapsado junto ao hilo"
+    },
+    {
+     "t": "seta",
+     "x": 0.2,
+     "y": 0.33,
+     "dx": 0.2,
+     "dy": -0.2,
+     "txt": "Sem trama vascular: ar na pleura"
+    }
+   ],
+   "orig": "Pneumotórax na radiografia de tórax (lado direito).",
+   "origDe": "legenda do autor no Commons"
   },
   "rx_pnxh_o": {
    "src": "img/exames/rx_pnxh_o.jpg",
@@ -332,6 +422,28 @@ window.UPA_REAIS = {
     }
    ],
    "orig": "TC helicoidal com contraste: defeito irregular no meio do parênquima esplênico, estendendo-se até a cápsula. Líquido junto ao fígado e ao baço, compatível com hemoperitônio. Sem extravasamento ativo de contraste neste paciente estável. Homem de 20 anos, acidente de mountain bike.",
+   "origDe": "achados do caso no MedPix"
+  },
+  "tc_col_m": {
+   "src": "img/exames/tc_col_m.jpg",
+   "mini": "img/exames/mini/tc_col_m.jpg",
+   "tit": "TC de abdome · vesícula",
+   "banco": "Open-i (NLM) · MedPix®",
+   "autor": "MedPix®, caso MPX2131 · Vojta LRV",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=MPX2131_synpic27160&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.35,
+     "y": 0.33,
+     "rx": 0.075,
+     "ry": 0.08,
+     "txt": "Vesícula distendida, parede grossa com realce e septações"
+    }
+   ],
+   "orig": "Homem de 77 anos com dor no hipocôndrio direito. TC axial com contraste: vesícula biliar aumentada, com parede muito espessada (> 3 mm), com realce e septações internas. O ultrassom mostrou cálculo com sombra no colo: colecistite aguda calculosa.",
    "origDe": "achados do caso no MedPix"
   },
   "tc_crn_m3": {
@@ -562,6 +674,72 @@ window.UPA_REAIS = {
    "orig": "TC de crânio sem contraste no AVC isquêmico agudo: sinal da fita insular. No lado esquerdo do paciente (seta vermelha, à direita da imagem), o córtex da ínsula perdeu o contraste com a substância branca vizinha e se apaga, um sinal precoce de isquemia no território da artéria cerebral média esquerda. No lado direito (seta amarela), a fita insular normal, para comparação. Setas do autor original.",
    "origDe": "legenda do autor no Commons"
   },
+  "tc_sbo_p": {
+   "src": "img/exames/tc_sbo_p.jpg",
+   "mini": "img/exames/mini/tc_sbo_p.jpg",
+   "tit": "TC de abdome · coronal (alças)",
+   "banco": "Open-i (NLM) · PubMed Central PMC5742011",
+   "autor": "Chan DL et al. (2017)",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC5742011_gr1&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.62,
+     "y": 0.45,
+     "rx": 0.2,
+     "ry": 0.17,
+     "txt": "Alças de delgado dilatadas, cheias de líquido"
+    }
+   ],
+   "orig": "Mulher com dor e distensão abdominal. TC coronal: obstrução aguda do intestino delgado, com ponto de transição e fecalização (conteúdo com aspecto de fezes) no íleo distal. A causa era endometriose no íleo; no adulto, a causa mais comum são as bridas.",
+   "origDe": "legenda do artigo"
+  },
+  "tc_uret_m0": {
+   "src": "img/exames/tc_uret_m0.jpg",
+   "mini": "img/exames/mini/tc_uret_m0.jpg",
+   "tit": "TC sem contraste · pelve",
+   "banco": "Open-i (NLM) · MedPix®",
+   "autor": "MedPix®, caso MPX1689 · Tillman BGT",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=MPX1689_synpic48728&req=4",
+   "ach": [
+    {
+     "t": "seta",
+     "x": 0.555,
+     "y": 0.53,
+     "dx": 0.2,
+     "dy": 0.2,
+     "txt": "Cálculo de 6 mm no ureter distal E"
+    }
+   ],
+   "orig": "Homem de 51 anos com dor súbita e forte no flanco esquerdo e sangue na urina. TC sem contraste: cálculo denso no ureter distal esquerdo, com cerca de 6 mm (0,59 cm), e espessamento da parede do ureter em volta (sinal do anel de partes moles).",
+   "origDe": "achados do caso no MedPix"
+  },
+  "tc_uret_m2": {
+   "src": "img/exames/tc_uret_m2.jpg",
+   "mini": "img/exames/mini/tc_uret_m2.jpg",
+   "tit": "TC sem contraste · coronal (rins)",
+   "banco": "Open-i (NLM) · MedPix®",
+   "autor": "MedPix®, caso MPX1689 · Tillman BGT",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=MPX1689_synpic48730&req=4",
+   "ach": [
+    {
+     "t": "seta",
+     "x": 0.64,
+     "y": 0.4,
+     "dx": 0.2,
+     "dy": 0.25,
+     "txt": "Rim E com pelve dilatada: hidronefrose leve"
+    }
+   ],
+   "orig": "Mesmo paciente, TC coronal: hidronefrose leve no rim esquerdo, a montante do cálculo obstrutivo (ele tinha dois cálculos no ureter esquerdo). Achado incidental: músculo psoas esquerdo menor, por atrofia de uma miosite antiga.",
+   "origDe": "achados do caso no MedPix"
+  },
   "us_apend_o0": {
    "src": "img/exames/us_apend_o0.jpg",
    "mini": "img/exames/mini/us_apend_o0.jpg",
@@ -606,6 +784,36 @@ window.UPA_REAIS = {
    "orig": "Corte transversal na fossa ilíaca direita: apêndice inflamado de 8 mm, não compressível, com aspecto em alvo (luz com líquido e submucosa ecogênica preservada) e gordura periapendicular ecogênica.",
    "origDe": "achados do caso no MedPix"
   },
+  "us_col_m": {
+   "src": "img/exames/us_col_m.jpg",
+   "mini": "img/exames/mini/us_col_m.jpg",
+   "tit": "Vesícula biliar · colo",
+   "banco": "Open-i (NLM) · MedPix®",
+   "autor": "MedPix®, caso MPX1707 · Sutcliffe JBS",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=MPX1707_synpic21450&req=4",
+   "ach": [
+    {
+     "t": "seta",
+     "x": 0.515,
+     "y": 0.525,
+     "dx": 0.2,
+     "dy": -0.2,
+     "txt": "Cálculo impactado no colo"
+    },
+    {
+     "t": "seta",
+     "x": 0.525,
+     "y": 0.72,
+     "dx": -0.2,
+     "dy": 0.1,
+     "txt": "Sombra acústica posterior"
+    }
+   ],
+   "orig": "Colecistite aguda: dor súbita no hipocôndrio direito com vômitos. Ultrassom em corte axial pelo colo da vesícula biliar (GB) mostra cálculo (medido com os marcadores), parede espessada para 4 mm (pouco visível neste corte) e sinal de Murphy ultrassonográfico positivo. A cintilografia não mostrou a vesícula; a colecistectomia confirmou colecistite aguda com um cálculo grande.",
+   "origDe": "achados do caso no MedPix"
+  },
   "us_cons_p0": {
    "src": "img/exames/us_cons_p0.jpg",
    "mini": "img/exames/mini/us_cons_p0.jpg",
@@ -634,8 +842,8 @@ window.UPA_REAIS = {
    "tit": "Pelve · fundo de saco",
    "banco": "Open-i (NLM) · PubMed Central PMC3988603",
    "autor": "Santhosh VR et al. (2014)",
-   "lic": "CC BY-NC-SA 4.0",
-   "licUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+   "lic": "CC BY-NC-SA 3.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
    "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC3988603_JCIS-4-14-g003&req=4",
    "ach": [
     {
@@ -656,8 +864,8 @@ window.UPA_REAIS = {
    "tit": "Vesícula biliar",
    "banco": "Open-i (NLM) · PubMed Central PMC3988603",
    "autor": "Santhosh VR et al. (2014)",
-   "lic": "CC BY-NC-SA 4.0",
-   "licUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+   "lic": "CC BY-NC-SA 3.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
    "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC3988603_JCIS-4-14-g002&req=4",
    "ach": [
     {
@@ -678,8 +886,8 @@ window.UPA_REAIS = {
    "tit": "Base D · derrame",
    "banco": "Open-i (NLM) · PubMed Central PMC3988603",
    "autor": "Santhosh VR et al. (2014)",
-   "lic": "CC BY-NC-SA 4.0",
-   "licUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+   "lic": "CC BY-NC-SA 3.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
    "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC3988603_JCIS-4-14-g004&req=4",
    "ach": [
     {
@@ -759,6 +967,36 @@ window.UPA_REAIS = {
    ],
    "orig": "Útero com eco endometrial e sem gestação intrauterina.",
    "origDe": "achados do caso no MedPix"
+  },
+  "us_estrat_l": {
+   "src": "img/exames/us_estrat_l.jpg",
+   "mini": "img/exames/mini/us_estrat_l.jpg",
+   "tit": "Pulmão · modo B e modo M",
+   "banco": "Open-i (NLM) · PubMed Central PMC3522086",
+   "autor": "Lichtenstein DA, Mauriat P (2012)",
+   "lic": "CC BY 2.5",
+   "licUrl": "https://creativecommons.org/licenses/by/2.5/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC3522086_CPR-8-217_F7&req=4",
+   "ach": [
+    {
+     "t": "seta",
+     "x": 0.8,
+     "y": 0.56,
+     "dx": 0.0,
+     "dy": -0.36,
+     "txt": "Modo M só com linhas horizontais: sinal da estratosfera"
+    },
+    {
+     "t": "seta",
+     "x": 0.3,
+     "y": 0.55,
+     "dx": 0.0,
+     "dy": 0.28,
+     "txt": "Só linhas A, sem linhas B"
+    }
+   ],
+   "orig": "Pneumotórax. À esquerda, a imagem em tempo real congelada (que não mostra a falta de deslizamento) tem só linhas A, repetições da linha pleural. À direita, o modo M mostra ausência total de movimento na linha pleural (setas pretas): só linhas horizontais, o sinal da estratosfera (ou do código de barras). Figura de um artigo de revisão de D. Lichtenstein sobre ultrassom pulmonar no paciente grave.",
+   "origDe": "legenda do artigo"
   },
   "us_juv_p0": {
    "src": "img/exames/us_juv_p0.jpg",
@@ -856,14 +1094,66 @@ window.UPA_REAIS = {
    "orig": "Painel (E) de uma figura de ultrassom pulmonar: consolidação extensa com broncograma aéreo. (Recorte da figura original.)",
    "origDe": "legenda do artigo"
   },
+  "us_peri_4": {
+   "src": "img/exames/us_peri_4.jpg",
+   "mini": "img/exames/mini/us_peri_4.jpg",
+   "tit": "Coração · apical 4 câmaras",
+   "banco": "Open-i (NLM) · PubMed Central PMC3732623",
+   "autor": "Ozkan H et al. (2013)",
+   "lic": "CC BY 3.0",
+   "licUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC3732623_CRIM.RHEUMATOLOGY2013-985914.003&req=4",
+   "ach": [
+    {
+     "t": "seta",
+     "x": 0.37,
+     "y": 0.5,
+     "dx": -0.17,
+     "dy": 0.16,
+     "txt": "Derrame pericárdico ao lado do VE"
+    }
+   ],
+   "orig": "Mesmo paciente, corte apical de 4 câmaras: derrame pericárdico (PE) ao lado do ventrículo esquerdo (LV); LA: átrio esquerdo. Pleuropericardite aguda.",
+   "origDe": "legenda do artigo"
+  },
+  "us_peri_l": {
+   "src": "img/exames/us_peri_l.jpg",
+   "mini": "img/exames/mini/us_peri_l.jpg",
+   "tit": "Coração · paraesternal eixo longo",
+   "banco": "Open-i (NLM) · PubMed Central PMC3732623",
+   "autor": "Ozkan H et al. (2013)",
+   "lic": "CC BY 3.0",
+   "licUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC3732623_CRIM.RHEUMATOLOGY2013-985914.002&req=4",
+   "ach": [
+    {
+     "t": "seta",
+     "x": 0.33,
+     "y": 0.69,
+     "dx": 0.2,
+     "dy": 0.18,
+     "txt": "Líquido atrás do VE (derrame)"
+    },
+    {
+     "t": "seta",
+     "x": 0.43,
+     "y": 0.19,
+     "dx": -0.2,
+     "dy": -0.08,
+     "txt": "Líquido na frente do VD"
+    }
+   ],
+   "orig": "Ecocardiograma transtorácico, corte paraesternal de eixo longo, num homem de 61 anos com pleuropericardite aguda (dor torácica, falta de ar e atrito pericárdico): derrame pericárdico (PE) em volta do coração, na frente do ventrículo direito (RV) e atrás do ventrículo esquerdo (LV); LA: átrio esquerdo. Melhorou com a suspensão do remédio suspeito e ibuprofeno.",
+   "origDe": "legenda do artigo"
+  },
   "us_pop_k": {
    "src": "img/exames/us_pop_k.jpg",
    "mini": "img/exames/mini/us_pop_k.jpg",
    "tit": "V. poplítea D · Doppler e compressão",
    "banco": "Open-i (NLM) · PubMed Central PMC5040579",
    "autor": "Cm C, George MA",
-   "lic": "CC BY-NC-SA 4.0",
-   "licUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+   "lic": "CC BY-NC-SA 3.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
    "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC5040579_JOCR-6-72-g002&req=4",
    "ach": [
     {
@@ -938,6 +1228,58 @@ window.UPA_REAIS = {
    "orig": "Ultrassom 6 dias após cirurgia plástica (redução de mamas, abdominoplastia e lipoaspiração) numa mulher de 36 anos sem sintomas. No corte axial aparecem a artéria tibial posterior esquerda e 3 veias tibiais posteriores (em geral são 2), à esquerda sem compressão. À direita, com compressão, as veias não colapsam: trombose venosa profunda nas 3 veias. Dias depois, a paciente teve embolia pulmonar. (“V”: veia; “A”: artéria.)",
    "origDe": "legenda do artigo"
   },
+  "us_tep_4": {
+   "src": "img/exames/us_tep_4.jpg",
+   "mini": "img/exames/mini/us_tep_4.jpg",
+   "tit": "Coração · apical 4 câmaras",
+   "banco": "Open-i (NLM) · PubMed Central PMC2810585",
+   "autor": "Hama Y et al. (2005)",
+   "lic": "CC BY-NC 3.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc/3.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC2810585_ymj-46-733-g002&req=4",
+   "ach": [
+    {
+     "t": "seta",
+     "x": 0.26,
+     "y": 0.42,
+     "dx": -0.1,
+     "dy": -0.3,
+     "txt": "VD e AD muito dilatados (VD maior que o VE)"
+    },
+    {
+     "t": "seta",
+     "x": 0.55,
+     "y": 0.5,
+     "dx": 0.2,
+     "dy": 0.06,
+     "txt": "Septo desviado para o VE"
+    }
+   ],
+   "orig": "Homem de 33 anos com falta de ar em repouso e síncope há 2 dias, depois de duas viagens longas: embolia pulmonar maciça. Corte apical de 4 câmaras: ventrículo direito (RV) e átrio direito (RA) muito dilatados, com os septos interventricular e interatrial desviados para o ventrículo esquerdo (LV) e o átrio esquerdo (LA).",
+   "origDe": "legenda do artigo"
+  },
+  "us_tep_d": {
+   "src": "img/exames/us_tep_d.jpg",
+   "mini": "img/exames/mini/us_tep_d.jpg",
+   "tit": "Coração · paraesternal eixo curto",
+   "banco": "Open-i (NLM) · PubMed Central PMC11089799",
+   "autor": "Shiba S, Van Keer J (2024)",
+   "lic": "CC BY 4.0 · recortada",
+   "licUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC11089799_12245_2024_639_Fig1_HTML&req=4",
+   "ach": [
+    {
+     "t": "seta",
+     "x": 0.57,
+     "y": 0.45,
+     "dx": 0.25,
+     "dy": -0.2,
+     "txt": "Septo achatado: VE em “D” pelo VD dilatado"
+    }
+   ],
+   "orig": "Mulher com embolia pulmonar, encontrada em desconforto respiratório, taquicárdica, hipoxêmica e hipotensa. Ecocardiograma transtorácico, corte paraesternal de eixo curto: ventrículo direito dilatado, com o septo interventricular achatado em “D” na sístole (seta vermelha). (Recorte do painel A da figura.)",
+   "origDe": "legenda do artigo"
+  },
   "us_tvp_b": {
    "src": "img/exames/us_tvp_b.jpg",
    "mini": "img/exames/mini/us_tvp_b.jpg",
@@ -998,6 +1340,50 @@ window.UPA_REAIS = {
    "orig": "Corte longitudinal da veia femoral comum esquerda com Doppler colorido: nenhum sinal de fluxo dentro da veia, o que confirma a trombose venosa profunda. Painel (c) recortado da mesma figura.",
    "origDe": "legenda do artigo"
   },
+  "us_vci_k": {
+   "src": "img/exames/us_vci_k.jpg",
+   "mini": "img/exames/mini/us_vci_k.jpg",
+   "tit": "Veia cava inferior · modo M",
+   "banco": "Open-i (NLM) · PubMed Central PMC4286845",
+   "autor": "Kent A et al.",
+   "lic": "CC BY-NC-SA 3.0 · recortada",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC4286845_ATM-10-44-g001&req=4",
+   "ach": [
+    {
+     "t": "seta",
+     "x": 0.75,
+     "y": 0.7,
+     "dx": 0.0,
+     "dy": -0.17,
+     "txt": "Diâmetro mínimo bem menor que o máximo: VCI colapsa"
+    }
+   ],
+   "orig": "Veia cava inferior (IVC) ao ultrassom, janela subxifoide longitudinal, com a linha do modo M atravessando a veia. No traçado de baixo (tempo da esquerda para a direita), o diâmetro máximo (d max) e o mínimo (d min) durante a respiração: a diferença entre eles dá o índice de colapsabilidade, usado para estimar o volume dentro dos vasos. (Recorte: só a parte do ultrassom.)",
+   "origDe": "legenda do artigo"
+  },
+  "us_vci_p": {
+   "src": "img/exames/us_vci_p.jpg",
+   "mini": "img/exames/mini/us_vci_p.jpg",
+   "tit": "Veia cava inferior · modo M",
+   "banco": "Open-i (NLM) · PubMed Central PMC7328945",
+   "autor": "Wang J et al. (2020)",
+   "lic": "CC BY 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC7328945_medi-99-e20873-g003&req=4",
+   "ach": [
+    {
+     "t": "seta",
+     "x": 0.7,
+     "y": 0.6,
+     "dx": 0.0,
+     "dy": 0.22,
+     "txt": "VCI larga (2,8 cm) e sem variação com a respiração: pletórica"
+    }
+   ],
+   "orig": "Homem de 57 anos com embolia pulmonar maciça (trombose ligada a cateter venoso central na jugular). Modo M da veia cava inferior: veia alargada (2,81 cm) e fixa, sem variação com a respiração.",
+   "origDe": "legenda do artigo"
+  },
   "us_veia_n2": {
    "src": "img/exames/us_veia_n2.jpg",
    "mini": "img/exames/mini/us_veia_n2.jpg",
@@ -1027,6 +1413,19 @@ window.UPA_REAIS = {
    ],
    "orig": "Doppler venoso em pacientes de UTI: veia femoral normal e compressível (“Normal Compressible Vein”). FA: artéria femoral; FV: veia femoral. À esquerda, a veia sem compressão; à direita, achatada pelo transdutor. Os dois painéis da coluna “normal” da figura original foram postos lado a lado; a figura mostra também uma veia trombosada.",
    "origDe": "legenda do artigo"
+  },
+  "us_ves_n": {
+   "src": "img/exames/us_ves_n.jpg",
+   "mini": "img/exames/mini/us_ves_n.jpg",
+   "tit": "Vesícula biliar",
+   "banco": "Open-i (NLM) · PubMed Central PMC6526558",
+   "autor": "Burke EP et al. (2019)",
+   "lic": "CC BY 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC6526558_CRIS2019-2356702.001&req=4",
+   "ach": [],
+   "orig": "Ultrassom de abdome numa mulher de 50 anos com dor abdominal aguda, com suspeita inicial de colecistite: vesícula biliar (GALLBLADDER) sem sinais de colecistite e sem cálculos. (A causa da dor era outra: volvo de intestino médio.)",
+   "origDe": "legenda do artigo"
   }
  },
  "VIS": {
@@ -1043,27 +1442,40 @@ window.UPA_REAIS = {
    "dengue": [
     "rx_derr_o1"
    ],
+   "asma": [
+    "rx_asma_w"
+   ],
    "eap": [
     "rx_eap"
    ],
    "dpoc": [
     "rx_dpoc_o1"
    ],
+   "pneumotorax": [
+    "rx_pnx_w"
+   ],
    "pnxhiper": [
     "rx_pnxh_o"
-   ]
+   ],
+   "hemotorax": [
+    "rx_htx_k"
+   ],
+   "trauma": []
   },
   "rx_abd": {
+   "_": [],
    "obstrucao": [
     "rxa_sbo_m1",
     "rxa_sbo_m2"
    ]
   },
   "rx_ext": {
+   "_": [],
    "fratura": [
     "rx_colles_m0",
     "rx_colles_m1"
-   ]
+   ],
+   "entorse": []
   },
   "tc_cranio": {
    "_": [
@@ -1087,6 +1499,7 @@ window.UPA_REAIS = {
    ]
   },
   "tc_abd": {
+   "_": [],
    "apendicite": [
     "tc_apend_o"
    ],
@@ -1095,11 +1508,23 @@ window.UPA_REAIS = {
    ],
    "trauma": [
     "tc_baco_o"
+   ],
+   "colica": [
+    "tc_uret_m0",
+    "tc_uret_m2"
+   ],
+   "colecistite": [
+    "tc_col_m"
+   ],
+   "obstrucao": [
+    "tc_sbo_p"
    ]
   },
   "usg_abd": {
+   "_": [
+    "us_ves_n"
+   ],
    "colica": [
-    0,
     "us_juv_p0"
    ],
    "apendicite": [
@@ -1109,49 +1534,50 @@ window.UPA_REAIS = {
    "dengue": [
     "us_dng_p7",
     "us_dng_p0"
-   ]
+   ],
+   "colecistite": [
+    "us_col_m"
+   ],
+   "pielo": [],
+   "pancreatite": []
   },
   "usg_pelv": {
    "_F": [
     "us_ect_o6"
    ],
+   "_M": [],
    "ectopica": [
     "us_ect_o6",
     "us_ect_o10",
     "us_ect_o11"
-   ]
+   ],
+   "preeclampsia": [],
+   "hiperemese": []
   },
   "pocus": {
    "_": [
-    "us_praia_p1",
-    1
+    "us_praia_p1"
    ],
    "pac": [
-    "us_cons_p0",
-    1
+    "us_cons_p0"
    ],
    "dengue": [
-    0,
+    "us_vci_k",
     "us_dng_p0",
     "us_dng_p8"
    ],
    "iam": [
-    0,
-    "us_praia_p1"
+    "us_lus_A"
    ],
    "eap": [
     "us_lus_B",
-    1,
-    2
+    "us_vci_p"
    ],
    "sepse": [
-    0,
-    1,
+    "us_vci_k",
     "us_lus_E"
    ],
    "pcr": [
-    0,
-    1,
     "us_praia_p1"
    ],
    "dpoc": [
@@ -1159,15 +1585,27 @@ window.UPA_REAIS = {
     "us_lus_A"
    ],
    "trauma": [
-    0,
-    1,
     "us_praia_p1"
    ],
    "tep": [
-    0,
-    1,
+    "us_tep_d",
+    "us_tep_4",
+    "us_vci_p",
     "us_pop_k"
-   ]
+   ],
+   "pneumotorax": [
+    "us_estrat_l"
+   ],
+   "pnxhiper": [
+    "us_estrat_l",
+    "us_vci_p"
+   ],
+   "pericardite": [
+    "us_peri_l",
+    "us_peri_4"
+   ],
+   "hemotorax": [],
+   "ectopica": []
   },
   "doppler": {
    "_": [
@@ -1178,12 +1616,10 @@ window.UPA_REAIS = {
     "us_tvp_c"
    ],
    "tep": [
-    "us_pop_k",
-    0
+    "us_pop_k"
    ],
    "tvpdistal": [
-    "us_ptv_t",
-    0
+    "us_ptv_t"
    ]
   }
  }

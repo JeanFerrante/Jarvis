@@ -848,27 +848,7 @@
     try { return IMG.vistas(p.caso, id, p.sexo); } catch (err) { console.error(err); return []; }
   };
   const chaveMini = (p, id, i) => `${p.caso}|${id}|${p.sexo}|${i}`;
-  // Miniaturas são geradas uma por vez, fora do quadro atual, e guardadas.
-  const filaMini = [];
-  const geraMini = () => {
-    const f = filaMini[0];
-    if (!f) return;
-    let url = '';
-    try { url = IMG.miniatura(...f.a); } catch (err) { console.error(err); }
-    filaMini.shift();
-    if (url) document.querySelectorAll('img[data-mk]').forEach(im => { if (im.dataset.mk === f.k) im.src = url; });
-    if (filaMini.length) setTimeout(geraMini, 20);
-  };
-  const miniUrl = (p, id, i) => {
-    const u = IMG.temMini(p.caso, id, p.sexo, i);
-    if (u) return u;
-    const k = chaveMini(p, id, i);
-    if (!filaMini.some(f => f.k === k)) {
-      filaMini.push({ k, a: [p.caso, id, p.sexo, i] });
-      if (filaMini.length === 1) setTimeout(geraMini, 30);
-    }
-    return '';
-  };
+  const miniUrl = (p, id, i) => { try { return IMG.temMini(p.caso, id, p.sexo, i); } catch (err) { console.error(err); return ''; } };
   const srcMini = (p, id, i) => { const u = miniUrl(p, id, i); return u ? `src="${u}"` : ''; };
   const visor = { p: null, ex: null, i: 0, ach: false, volta: null, tok: 0 };
   const fotos = new Map();
@@ -901,17 +881,13 @@
         c.fillStyle = '#000'; c.fillRect(0, 0, cv.width, cv.height);
         c.fillStyle = '#ccd'; c.font = '20px sans-serif'; c.fillText('Não deu para abrir esta imagem.', 24, 40);
       });
-    } else if (im) {
-      cv.width = im.cv.width; cv.height = im.cv.height;
-      c.drawImage(im.cv, 0, 0);
-      if (visor.ach && im.ach.length) IMG.anota(c, im.ach, cv.width, cv.height);
     }
     const cred = $('#v-cred');
     if (im && im.real) {
       const lic = im.licUrl ? `<a href="${esc(im.licUrl)}" target="_blank" rel="noopener">${esc(im.lic)}</a>` : esc(im.lic);
       const fonte = im.url ? `<a href="${esc(im.url)}" target="_blank" rel="noopener">${esc(im.banco)}</a>` : esc(im.banco);
       cred.innerHTML = `Imagem real de banco didático (outro paciente): ${esc(im.autor)} · ${fonte} · ${lic}`;
-    } else cred.textContent = 'Ilustração desenhada pelo jogo (sem imagem real para esta vista).';
+    } else cred.textContent = '';
     const nAch = im ? im.ach.length : 0;
     $('#v-tit').textContent = U.EXA[ex].n;
     $('#v-sub').textContent = `${n > 1 ? `Imagem ${i + 1} de ${n} · ` : ''}${vs[i].tit} · ${p.nome}, ${p.idade} anos`;
