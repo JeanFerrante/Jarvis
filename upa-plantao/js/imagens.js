@@ -459,16 +459,26 @@ window.UPA_IMG = (() => {
       const [dl, dc] = camada(W, H);
       dc.save();
       dc.clip(hemi[k]);
-      const topoLat = S.cp - a, topoMed = S.pk + 0.01;
-      dc.fillStyle = cz(0.5);
+      // derrame volumoso (hemotórax): a opacidade sobe também junto ao mediastino e apaga a cúpula
+      const grande = Math.max(0, a - 0.08);
+      const topoLat = S.cp - a, topoMed = S.pk + 0.01 - grande * 0.8;
+      dc.fillStyle = cz(grande ? 0.62 : 0.5);
       dc.beginPath();
       dc.moveTo(X(S, 0.41), Y(topoLat));
-      dc.bezierCurveTo(X(S, 0.36), Y(topoLat + a * 0.45), X(S, 0.28), Y(topoMed + 0.006), X(S, 0.12), Y(topoMed + 0.02));
-      dc.lineTo(X(S, 0.12), H); dc.lineTo(X(S, 0.42), H);
+      if (grande) {
+        // menisco largo: alto junto à parede, descendo em curva até o mediastino (atrás do coração)
+        dc.bezierCurveTo(X(S, 0.33), Y(topoLat + 0.03), X(S, 0.22), Y(topoMed + 0.045), X(S, 0.05), Y(topoMed + 0.06));
+        dc.lineTo(X(S, 0.05), H);
+      } else {
+        dc.bezierCurveTo(X(S, 0.36), Y(topoLat + a * 0.45), X(S, 0.28), Y(topoMed + 0.006), X(S, 0.12), Y(topoMed + 0.02));
+        dc.lineTo(X(S, 0.12), H);
+      }
+      dc.lineTo(X(S, 0.42), H);
       dc.closePath(); dc.fill();
       dc.restore();
-      desfoca(dl, 2);
-      c.drawImage(dl, 0, 0);
+      desfoca(dl, grande ? 3 : 2);
+      // 'lighten': o derrame só clareia o que é mais escuro que ele (o coração continua por cima)
+      c.save(); c.globalCompositeOperation = 'lighten'; c.drawImage(dl, 0, 0); c.restore();
       if (!dr.semRotulo) ach.push({ t: 'seta', x: X(S, 0.355) / W, y: Y(S.cp - a * 0.45) / H, dx: S.s * 0.06, dy: -0.2, txt: `Derrame pleural ${k === 'D' ? 'à direita' : 'à esquerda'}: seio costofrênico velado (menisco)` });
     }
     // edema: asa de borboleta peri-hilar + linhas B de Kerley
@@ -1701,8 +1711,13 @@ window.UPA_IMG = (() => {
     const ut = pts([[130, 150], [260, 120], [420, 130], [520, 170], [510, 250], [420, 290], [260, 280], [140, 230]]);
     enche(c, ut, 0.5);
     traco(c, [[170, 200], [300, 196], [470, 205]], 0.92, o.gest ? 4 : 9);
-    if (o.gest) { ov(c, 340, 200, 30, 22, 0.02); c.strokeStyle = cz(0.9); c.lineWidth = 4; elipse(c, 340, 200, 30, 22); c.stroke(); }
-    const ach = [{ t: 'seta', x: 0.5, y: 0.42, dx: 0.0, dy: -0.28, txt: o.liquido ? 'Útero sem saco gestacional, endométrio decidualizado' : 'Útero de aspecto normal' }];
+    const G = o.gest === 2 ? 1.9 : 1; // 2: gestação de ~9 semanas, com embrião
+    if (o.gest) {
+      ov(c, 340, 200, 30 * G, 22 * G, 0.02); c.strokeStyle = cz(0.9); c.lineWidth = 4; elipse(c, 340, 200, 30 * G, 22 * G); c.stroke();
+      if (G > 1) { ov(c, 352, 210, 17, 9, 0.62); c.strokeStyle = cz(0.85); c.lineWidth = 2; elipse(c, 312, 186, 7, 7); c.stroke(); }
+    }
+    const ach = [{ t: 'seta', x: 0.5, y: 0.42, dx: 0.0, dy: -0.28, txt: o.gest ? 'Saco gestacional dentro do útero (gestação tópica)' : o.liquido ? 'Útero sem saco gestacional, endométrio decidualizado' : 'Útero de aspecto normal' }];
+    if (G > 1) ach.push({ t: 'seta', x: 352 / UW, y: 210 / UH, dx: 0.14, dy: 0.24, txt: 'Embrião com batimentos (CCN de 9 semanas)' }, { t: 'seta', x: 312 / UW, y: 186 / UH, dx: -0.16, dy: -0.12, txt: 'Vesícula vitelínica' });
     if (o.liquido) {
       const liq = pts([[300, 300], [470, 300], [580, 330], [560, 400], [420, 410], [320, 370]]);
       enche(c, liq, 0.1);
@@ -1896,11 +1911,20 @@ window.UPA_IMG = (() => {
     enche(c, cav, 0.02);
     // músculos papilares
     ov(c, cx - (lvR - lvE) * 0.55, cy + (lvR - lvE) * 0.55, 13, 10, 0.5); ov(c, cx + (lvR - lvE) * 0.55, cy + (lvR - lvE) * 0.5, 13, 10, 0.5);
-    c.strokeStyle = cz(0.9); c.lineWidth = 5; c.beginPath(); c.ellipse(cx - 10, cy - 10, lvR + 18 + (rv - 1) * 25, lvR + 12, 0, -0.15, Math.PI * 1.05); c.stroke();
+    const per = o.derrame ? 26 : 0;
+    if (per) {
+      // faixa anecoica entre o epicárdio e o pericárdio, maior atrás do VE
+      const anel = new Path2D();
+      anel.ellipse(cx - 10, cy - 4, lvR + 18 + per + (rv - 1) * 25, lvR + 12 + per, 0, -0.12, Math.PI * 1.06);
+      anel.ellipse(cx - 10, cy - 10, lvR + 9 + (rv - 1) * 25, lvR + 5, 0, Math.PI * 1.06, -0.12, true);
+      c.fillStyle = cz(0.015); c.fill(anel);
+    }
+    c.strokeStyle = cz(0.9); c.lineWidth = 5; c.beginPath(); c.ellipse(cx - 10, cy - 10 + (per ? 6 : 0), lvR + 18 + per + (rv - 1) * 25, lvR + 12 + per, 0, -0.15, Math.PI * 1.05); c.stroke();
     const ach = [];
     if (o.d) ach.push({ t: 'seta', x: (cx - 20) / UW, y: (cy - 58) / UH, dx: 0.18, dy: -0.15, txt: 'Septo retificado: VE em "D"' }, { t: 'seta', x: (cx - 110) / UW, y: (cy - 60) / UH, dx: -0.1, dy: 0.3, txt: 'VD dilatado' });
     else if (o.dilatado) ach.push({ t: 'seta', x: cx / UW, y: cy / UH, dx: 0.2, dy: 0.22, txt: 'VE dilatado, paredes finas' });
     else if (o.hiper) ach.push({ t: 'seta', x: cx / UW, y: cy / UH, dx: 0.2, dy: 0.22, txt: 'VE pequeno e hiperdinâmico' });
+    else if (o.derrame) ach.push({ t: 'seta', x: cx / UW, y: (cy + lvR + 22) / UH, dx: 0.2, dy: 0.06, txt: 'Derrame pericárdico pequeno (faixa anecoica)' }, { t: 'seta', x: (cx - 30) / UW, y: cy / UH, dx: -0.22, dy: -0.2, txt: 'VE com contração preservada, sem colapso do VD' });
     else ach.push({ t: 'seta', x: cx / UW, y: cy / UH, dx: 0.2, dy: 0.22, txt: 'VE redondo, VD em crescente: proporção normal' }, { t: 'seta', x: (cx + 105) / UW, y: (cy + 60) / UH, dx: 0.06, dy: 0.18, txt: 'Pericárdio sem derrame' });
     return { cv: finalizaUS(E, g, { rot: 'PARAESTERNAL · EIXO CURTO', preset: 'CARDÍACO', foco: 0.55 }), ach };
   };
@@ -2095,7 +2119,8 @@ window.UPA_IMG = (() => {
       pneumotorax: [['rxTorax', { pnx: { lado: 'D' } }, TX]],
       dpoc: [['rxTorax', { hiper: 2 }, TX]],
       trauma: [['rxTorax', { fx: { lado: 'E', arcos: [9, 10] } }, TX]],
-      pnxhiper: [['rxTorax', { pnx: { lado: 'E', tensao: 1 } }, TX]]
+      pnxhiper: [['rxTorax', { pnx: { lado: 'E', tensao: 1 } }, TX]],
+      hemotorax: [['rxTorax', { derrame: [{ lado: 'E', alt: 0.27 }], fx: { lado: 'E', arcos: [6, 7, 8] } }, TX]]
     },
     rx_abd: {
       _: [['rxAbdome', {}, 'Abdome · deitado (AP)']],
@@ -2135,12 +2160,14 @@ window.UPA_IMG = (() => {
     usg_pelv: {
       _: sexo => sexo === 'F' ? [['usUtero', {}, 'Útero · transvaginal']] : [['usPelve', {}, 'Pelve · bexiga e próstata']],
       ectopica: [['usUtero', { liquido: 1 }, 'Útero · transvaginal'], ['usAnexo', {}, 'Anexo D · transvaginal']],
-      preeclampsia: [['usFeto', {}, 'Obstétrico · biometria']]
+      preeclampsia: [['usFeto', {}, 'Obstétrico · biometria']],
+      hiperemese: [['usUtero', { gest: 2 }, 'Útero · gestação de 9 semanas']]
     },
     doppler: {
       _: [['usVeia', {}, 'V. femoral comum E · compressão']],
       tvp: [['usVeia', { trombo: 1, local: 'V. FEMORAL COMUM E · TRANSVERSAL' }, 'V. femoral comum E · compressão']],
-      tep: [['usVeia', { trombo: 1, local: 'V. POPLÍTEA E · TRANSVERSAL' }, 'V. poplítea E · compressão']]
+      tep: [['usVeia', { trombo: 1, local: 'V. POPLÍTEA D · TRANSVERSAL' }, 'V. poplítea D · compressão']],
+      tvpdistal: [['usVeia', { trombo: 1, local: 'VV. TIBIAIS POSTERIORES E' }, 'Vv. tibiais posteriores E · compressão']]
     },
     pocus: {
       _: [PRAIA, FAST_N],
@@ -2151,11 +2178,13 @@ window.UPA_IMG = (() => {
       sepse: [['usMVE', { hiper: 1, septo: 1.4, post: 1.3, fc: 120 }, 'VE · modo M'], ['usMVCI', {}, 'Veia cava inferior · modo M'], ['usPulmao', { tipo: 'consolida' }, 'Pulmão · base E']],
       pcr: [['usMVE', { post: 0 }, 'VE · modo M'], ['usPSAX', {}, 'Coração · eixo curto'], PRAIA],
       ectopica: [['usFast', { liquido: 1 }, 'FAST · janela hepatorrenal (Morison)'], ['usPelve', { liquido: 1, debris: 1 }, 'FAST · pelve']],
-      tep: [['usPSAX', { d: 1 }, 'Coração · eixo curto'], ['usA4C', { vd: 1 }, 'Coração · apical 4 câmaras'], ['usVeia', { trombo: 1, local: 'V. POPLÍTEA E · TRANSVERSAL' }, 'V. poplítea E · compressão']],
+      tep: [['usPSAX', { d: 1 }, 'Coração · eixo curto'], ['usA4C', { vd: 1 }, 'Coração · apical 4 câmaras'], ['usVeia', { trombo: 1, local: 'V. POPLÍTEA D · TRANSVERSAL' }, 'V. poplítea D · compressão']],
       pneumotorax: [['usMPulmao', { tipo: 'codigo' }, 'Hemitórax D anterior · modo M'], ['usMPulmao', { tipo: 'ponto' }, 'Hemitórax D lateral · modo M']],
       dpoc: [PRAIA, ['usPulmao', { tipo: 'A' }, 'Pulmão · modo B']],
       trauma: [['usFast', { baco: 1, liquido: 1 }, 'FAST · janela esplenorrenal'], ['usPelve', { liquido: 1 }, 'FAST · pelve'], PRAIA],
-      pnxhiper: [['usMPulmao', { tipo: 'codigo' }, 'Hemitórax E · modo M'], ['usMVCI', { pletorica: 1 }, 'Veia cava inferior · modo M']]
+      pnxhiper: [['usMPulmao', { tipo: 'codigo' }, 'Hemitórax E · modo M'], ['usMVCI', { pletorica: 1 }, 'Veia cava inferior · modo M']],
+      hemotorax: [['usPulmao', { tipo: 'derrame', lado: 'E' }, 'Base E · derrame (hemotórax)'], FAST_N, PRAIA],
+      pericardite: [['usPSAX', { derrame: 1 }, 'Coração · eixo curto']]
     }
   };
   // Imagens reais de bancos didáticos (js/exames_reais.js): REAL[id] = { src, mini, tit, banco, autor, lic,
@@ -2170,8 +2199,16 @@ window.UPA_IMG = (() => {
     if (typeof L === 'function') L = L(sexo);
     return L.map(([fn, op, tit]) => ({ fn, op: Object.assign({ fem: sexo === 'F' }, op), tit }));
   };
+  // Caso com img: 'outro' (ou { exame: 'outro' }) usa as vistas daquele caso; semImg: [exames] mostra só o laudo.
+  const CASO = id => (window.UPA && window.UPA.CASO && window.UPA.CASO[id]) || null;
   const vistas = (caso, ex, sexo) => {
+    const cs = CASO(caso);
+    if (cs && cs.semImg && cs.semImg.includes(ex)) return [];
+    const ali = cs && cs.img && (typeof cs.img === 'string' ? cs.img : cs.img[ex]);
+    if (ali) caso = ali;
     const D = desenhadas(caso, ex, sexo), t = VISR()[ex];
+    // Caso com desenho próprio (alterado) e sem imagem real própria: fica o desenho, e não a imagem real normal.
+    if (t && !t[caso] && VIS[ex] && VIS[ex][caso]) return D;
     const L = t && (t[caso] || t[sexo === 'F' ? '_F' : '_M'] || t._);
     if (!L || !L.length) return D;
     const out = L.map(it => typeof it === 'number' ? D[it] : REAL()[it] && { real: it, tit: REAL()[it].tit });

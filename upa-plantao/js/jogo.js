@@ -28,7 +28,7 @@
   // ---------------------------------------------------------------- estado de tela
   let tela = 'carregando'; // carregando | inicio | jogo
   let JOG = null; // personagem do jogador
-  const cfgPadrao = { sexo: 'M', pele: U.PELES[1], dur: 360 };
+  const cfgPadrao = { sexo: 'M', pele: U.PELES[1], dur: 360, ritmo: 1 };
   let cfg = Object.assign({}, cfgPadrao, U.guarda.ler('upa-cfg', {}));
   const modalAberto = () => !$('#resultado').hidden || !$('#pausa').hidden || !$('#fim').hidden || !$('#inicio').hidden;
   const ritmo = () => {
@@ -82,6 +82,8 @@
     else if (e.code === 'KeyC') { if (!e.repeat) recentra = true; }
     else if (e.key === 'Tab') { e.preventDefault(); $('#fila').hidden = !$('#fila').hidden; }
     else if (e.code === 'KeyM') { Som.alterna(); U.aviso(Som.ligado ? 'Som ligado' : 'Som desligado'); }
+    else if (e.key === '+' || e.key === '=' || e.code === 'NumpadAdd') { if (!e.repeat) passoRitmo(1); }
+    else if (e.key === '-' || e.key === '_' || e.code === 'NumpadSubtract') { if (!e.repeat) passoRitmo(-1); }
     else if (e.key === 'Escape' || e.code === 'KeyP') { e.preventDefault(); pausa(); }
     if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
   });
@@ -532,6 +534,7 @@
     const marca = (sel, v) => document.querySelectorAll(`${sel} [data-v]`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
     marca('#op-sexo', cfg.sexo);
     marca('#op-dur', cfg.dur);
+    marca('#op-ritmo', cfg.ritmo);
     const rec = U.guarda.ler('upa-recorde', null);
     $('#recorde').hidden = !rec;
     if (rec) $('#recorde').textContent = `Seu recorde: ${rec.pts} pontos (${rec.data}).`;
@@ -548,6 +551,7 @@
   escolhe('#op-sexo', 'sexo', v => v);
   escolhe('#op-pele', 'pele', v => v);
   escolhe('#op-dur', 'dur', v => +v);
+  escolhe('#op-ritmo', 'ritmo', v => (v === 'auto' ? 'auto' : +v));
   const mostraInicio = () => {
     tela = 'inicio';
     U.fechaFicha(true);
@@ -563,6 +567,7 @@
     if (JOG) { U.descartaHumano(JOG); JOG = null; }
     U.S = U.estadoNovo(cfg);
     U.S.agenda = [];
+    U.S.porta = null;
     U.painel('', '');
     camera.clearViewOffset();
     montaInicio();
@@ -579,6 +584,7 @@
     camIni = true;
     ultMin = -1;
     $('#turno').textContent = `Plantão noturno · até ${U.hora(s.dur)}`;
+    marcaRitmo();
     if (!retomado) {
       banner(`PLANTÃO NOTURNO<small>UPA 24h Vila Esperança · ${U.hora(0)} às ${U.hora(s.dur)}</small>`, 4);
       setTimeout(() => U.dica('inicio', 'Sua mesa fica no Consultório 1 (ponto branco no radar). Pacientes da espera são chamados de lá com E. Os graves vão direto para leito.'), 1200);
@@ -595,10 +601,47 @@
     if (tela !== 'jogo' || modalAberto()) return;
     $('#p-som').textContent = `Som: ${Som.ligado ? 'ligado' : 'desligado'}`;
     $('#p-graf').textContent = `Gráficos: ${U.graf === 'alta' ? 'alta qualidade' : 'leves'}`;
+    marcaRitmo();
     $('#pausa').hidden = false;
     setTimeout(() => $('#p-voltar').focus(), 30);
   };
   const despausa = () => { $('#pausa').hidden = true; cena.focus(); };
+
+  // ---------------------------------------------------------------- ritmo de chegada (menu, pausa e teclas + / −)
+  const ritmoAtual = () => (U.S && U.S.cfg && U.S.cfg.ritmo != null ? U.S.cfg.ritmo : cfg.ritmo ?? 1);
+  const marcaRitmo = () => {
+    const r = String(ritmoAtual());
+    document.querySelectorAll('#p-ritmo [data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === r)));
+    const el = $('#ritmo-hud');
+    if (el) {
+      el.hidden = r === '1';
+      el.textContent = r === 'auto' ? 'Chegada automática' : `Chegada: ${U.nomeRitmo(r).toLowerCase()}`;
+    }
+  };
+  const mudaRitmo = (v, avisar) => {
+    cfg.ritmo = v;
+    if (U.S && U.S.cfg) U.S.cfg.ritmo = v;
+    U.guarda.gravar('upa-cfg', cfg);
+    marcaRitmo();
+    if (avisar) {
+      const x = v === 'auto' ? 'automático: mais pacientes com a espera vazia, menos quando ela enche' : `${U.nomeRitmo(v).toLowerCase()} (×${String(v).replace('.', ',')})`;
+      U.aviso(`Chegada de pacientes: ${x}. Teclas + e − ajustam.`);
+    }
+  };
+  const NIVEIS = U.RITMOS.filter(r => r.v !== 'auto').map(r => r.v);
+  const passoRitmo = d => {
+    if (tela !== 'jogo') return;
+    const r = ritmoAtual();
+    const i = r === 'auto' ? NIVEIS.indexOf(1) : NIVEIS.indexOf(+r);
+    const j = Math.max(0, Math.min(NIVEIS.length - 1, (i < 0 ? NIVEIS.indexOf(1) : i) + d));
+    mudaRitmo(NIVEIS[j], true);
+  };
+  $('#p-ritmo').addEventListener('click', e => {
+    const b = e.target.closest('[data-v]');
+    if (!b) return;
+    Som.clique();
+    mudaRitmo(b.dataset.v === 'auto' ? 'auto' : +b.dataset.v, false);
+  });
 
   $('#p-voltar').addEventListener('click', despausa);
   $('#p-som').addEventListener('click', () => { Som.init(); Som.alterna(); $('#p-som').textContent = `Som: ${Som.ligado ? 'ligado' : 'desligado'}`; });
@@ -626,7 +669,8 @@
     const novoRec = !rec || s.pontos > rec.pts;
     if (novoRec) U.guarda.gravar('upa-recorde', { pts: s.pontos, data: new Date().toLocaleDateString('pt-BR') });
     const conc = media >= 85 ? 'Plantão exemplar.' : media >= 65 ? 'Bom plantão.' : media >= 40 ? 'Plantão regular: revise as pérolas clínicas.' : 'Plantão difícil: revise as condutas e tente de novo.';
-    $('#fim-sub').textContent = `${U.hora(s.dur)}: hora de passar o plantão. ${conc}${novoRec && s.pontos > 0 ? ' Novo recorde!' : ''}${restam ? ` ${restam} paciente${restam > 1 ? 's' : ''} em atendimento passa${restam > 1 ? 'm' : ''} para o próximo plantonista.` : ''}`;
+    const rit = s.cfg && s.cfg.ritmo != null && String(s.cfg.ritmo) !== '1' ? ` Chegada de pacientes: ${U.nomeRitmo(s.cfg.ritmo).toLowerCase()}.` : '';
+    $('#fim-sub').textContent = `${U.hora(s.dur)}: hora de passar o plantão. ${conc}${rit}${novoRec && s.pontos > 0 ? ' Novo recorde!' : ''}${restam ? ` ${restam} paciente${restam > 1 ? 's' : ''} em atendimento passa${restam > 1 ? 'm' : ''} para o próximo plantonista.` : ''}`;
     const num = [[s.pontos, 'pontos'], [s.st.atend, 'atendimentos'], [media, 'nota média'], [s.st.obitos, 'óbitos'], [s.st.evasoes, 'evasões'], [s.st.rce, 'RCE']];
     $('#fim-num').innerHTML = num.map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join('');
     $('#fim-reg').innerHTML = s.log.length

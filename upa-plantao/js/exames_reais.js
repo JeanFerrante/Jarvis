@@ -404,6 +404,112 @@ window.UPA_REAIS = {
    "orig": "Hematoma extradural temporo-occipital direito, com leve efeito de massa sobre o ventrículo lateral direito. Menino de 5 anos após queda de um carrinho de supermercado, com letargia e cefaleia (imagem de outro paciente, usada aqui pelo formato típico do hematoma).",
    "origDe": "achados do caso no MedPix"
   },
+  "tc_hic_m0": {
+   "src": "img/exames/tc_hic_m0.jpg",
+   "mini": "img/exames/mini/tc_hic_m0.jpg",
+   "tit": "TC de crânio · hematoma intraparenquimatoso",
+   "banco": "Open-i (NLM) · MedPix®",
+   "autor": "MedPix®, caso MPX1754 · Talise PT",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=MPX1754_synpic51420&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.578,
+     "y": 0.55,
+     "rx": 0.075,
+     "ry": 0.07,
+     "txt": "Hematoma no tálamo e núcleos da base E"
+    },
+    {
+     "t": "seta",
+     "x": 0.5,
+     "y": 0.578,
+     "dx": -0.24,
+     "dy": -0.1,
+     "txt": "Sangue no III ventrículo"
+    }
+   ],
+   "orig": "Homem de 75 anos, hipertenso crônico, com fraqueza e perda de sensibilidade súbitas no lado direito: hemorragia aguda no tálamo e nos núcleos da base esquerdos, de até 3 cm, que se estende para o terceiro ventrículo e os ventrículos laterais, com leve desvio da linha média. Hemorragia intracerebral hipertensiva.",
+   "origDe": "achados do caso no MedPix"
+  },
+  "tc_hsa_m1": {
+   "src": "img/exames/tc_hsa_m1.jpg",
+   "mini": "img/exames/mini/tc_hsa_m1.jpg",
+   "tit": "TC de crânio · fissuras",
+   "banco": "Open-i (NLM) · MedPix®",
+   "autor": "MedPix®, caso MPX1397 · Gage KG",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=MPX1397_synpic31412&req=4",
+   "ach": [
+    {
+     "t": "seta",
+     "x": 0.565,
+     "y": 0.39,
+     "dx": 0.16,
+     "dy": -0.22,
+     "txt": "Sangue na fissura inter-hemisférica"
+    },
+    {
+     "t": "seta",
+     "x": 0.79,
+     "y": 0.49,
+     "dx": 0.1,
+     "dy": 0.22,
+     "txt": "Sangue na fissura sylviana E"
+    },
+    {
+     "t": "seta",
+     "x": 0.36,
+     "y": 0.56,
+     "dx": -0.12,
+     "dy": 0.2,
+     "txt": "Corno temporal dilatado"
+    }
+   ],
+   "orig": "Mesma paciente, corte um pouco acima: sangue hiperdenso nos sulcos e fissuras (hemorragia subaracnoide) e cornos temporais dilatados pela hidrocefalia.",
+   "origDe": "achados do caso no MedPix"
+  },
+  "tc_hsa_m3": {
+   "src": "img/exames/tc_hsa_m3.jpg",
+   "mini": "img/exames/mini/tc_hsa_m3.jpg",
+   "tit": "TC de crânio · cisternas da base",
+   "banco": "Open-i (NLM) · MedPix®",
+   "autor": "MedPix®, caso MPX1397 · Gage KG",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=MPX1397_synpic31411&req=4",
+   "ach": [
+    {
+     "t": "seta",
+     "x": 0.6,
+     "y": 0.415,
+     "dx": 0.18,
+     "dy": -0.24,
+     "txt": "Sangue nas cisternas da base"
+    },
+    {
+     "t": "seta",
+     "x": 0.37,
+     "y": 0.51,
+     "dx": -0.12,
+     "dy": 0.24,
+     "txt": "Corno temporal dilatado (hidrocefalia)"
+    },
+    {
+     "t": "seta",
+     "x": 0.5,
+     "y": 0.66,
+     "dx": 0.2,
+     "dy": 0.17,
+     "txt": "IV ventrículo dilatado"
+    }
+   ],
+   "orig": "Mulher de 27 anos com “a pior dor de cabeça da vida”: TC sem contraste com hemorragia subaracnoide densa nas cisternas suprasselar e da base e ao longo do tentório. Hidrocefalia: cornos temporais e quarto ventrículo dilatados. Ruptura de aneurisma, confirmada na angiografia.",
+   "origDe": "achados do caso no MedPix"
+  },
   "tc_panc_o0": {
    "src": "img/exames/tc_panc_o0.jpg",
    "mini": "img/exames/mini/tc_panc_o0.jpg",
@@ -425,6 +531,36 @@ window.UPA_REAIS = {
    ],
    "orig": "TC do abdome superior: pâncreas difusamente aumentado e edemaciado, de contornos mal definidos, com flegmão ao redor (tecido de partes moles substituindo a gordura retroperitoneal). Homem de 54 anos: pancreatite aguda.",
    "origDe": "achados do caso no MedPix"
+  },
+  "tc_ribbon": {
+   "src": "img/exames/tc_ribbon.jpg",
+   "mini": "img/exames/mini/tc_ribbon.jpg",
+   "tit": "TC de crânio · ínsula (núcleos da base)",
+   "banco": "Wikimedia Commons",
+   "autor": "Shazia Mirza e Sankalp Gokhale",
+   "lic": "CC BY 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by/4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:CT_of_insular_ribbon_sign.png",
+   "ach": [
+    {
+     "t": "seta",
+     "x": 0.745,
+     "y": 0.395,
+     "dx": 0.02,
+     "dy": 0.27,
+     "txt": "Ínsula E sem a “fita”: isquemia precoce"
+    },
+    {
+     "t": "seta",
+     "x": 0.262,
+     "y": 0.405,
+     "dx": -0.01,
+     "dy": 0.27,
+     "txt": "Ínsula D normal"
+    }
+   ],
+   "orig": "TC de crânio sem contraste no AVC isquêmico agudo: sinal da fita insular. No lado esquerdo do paciente (seta vermelha, à direita da imagem), o córtex da ínsula perdeu o contraste com a substância branca vizinha e se apaga, um sinal precoce de isquemia no território da artéria cerebral média esquerda. No lado direito (seta amarela), a fita insular normal, para comparação. Setas do autor original.",
+   "origDe": "legenda do autor no Commons"
   },
   "us_apend_o0": {
    "src": "img/exames/us_apend_o0.jpg",
@@ -720,6 +856,36 @@ window.UPA_REAIS = {
    "orig": "Painel (E) de uma figura de ultrassom pulmonar: consolidação extensa com broncograma aéreo. (Recorte da figura original.)",
    "origDe": "legenda do artigo"
   },
+  "us_pop_k": {
+   "src": "img/exames/us_pop_k.jpg",
+   "mini": "img/exames/mini/us_pop_k.jpg",
+   "tit": "V. poplítea D · Doppler e compressão",
+   "banco": "Open-i (NLM) · PubMed Central PMC5040579",
+   "autor": "Cm C, George MA",
+   "lic": "CC BY-NC-SA 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC5040579_JOCR-6-72-g002&req=4",
+   "ach": [
+    {
+     "t": "seta",
+     "x": 0.665,
+     "y": 0.4,
+     "dx": -0.12,
+     "dy": -0.22,
+     "txt": "Com compressão, a veia com trombo não colapsa"
+    },
+    {
+     "t": "seta",
+     "x": 0.655,
+     "y": 0.58,
+     "dx": -0.12,
+     "dy": 0.17,
+     "txt": "Artéria poplítea (fluxo em vermelho)"
+    }
+   ],
+   "orig": "Menino de 12 anos com perna direita inchada após trauma leve no tornozelo: falha de enchimento dentro da veia poplítea direita (“RT POP.V”). À esquerda, Doppler colorido; à direita, com compressão (“COMPRESSION”), a veia com trombo (“THROMBUS POP.V”) não se deixa achatar, ao lado da artéria poplítea (“POP.A”). Trombose venosa profunda poplítea, tratada com heparina de baixo peso molecular.",
+   "origDe": "legenda do artigo"
+  },
   "us_praia_p1": {
    "src": "img/exames/us_praia_p1.jpg",
    "mini": "img/exames/mini/us_praia_p1.jpg",
@@ -910,7 +1076,14 @@ window.UPA_REAIS = {
    ],
    "avc": [
     "tc_avc_a",
-    1
+    "tc_ribbon"
+   ],
+   "avch": [
+    "tc_hic_m0"
+   ],
+   "hsa": [
+    "tc_hsa_m3",
+    "tc_hsa_m1"
    ]
   },
   "tc_abd": {
@@ -989,6 +1162,11 @@ window.UPA_REAIS = {
     0,
     1,
     "us_praia_p1"
+   ],
+   "tep": [
+    0,
+    1,
+    "us_pop_k"
    ]
   },
   "doppler": {
@@ -1000,6 +1178,10 @@ window.UPA_REAIS = {
     "us_tvp_c"
    ],
    "tep": [
+    "us_pop_k",
+    0
+   ],
+   "tvpdistal": [
     "us_ptv_t",
     0
    ]

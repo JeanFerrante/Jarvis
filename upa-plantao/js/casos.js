@@ -673,7 +673,7 @@ window.UPA_DADOS = (() => {
       },
       ex: {
         ecg: 'Fibrilação atrial com resposta ventricular de cerca de 95 bpm. Sem supra de ST.',
-        tc_cranio: 'Sem sangramento intracraniano. Artéria cerebral média esquerda hiperdensa, sem área extensa de isquemia estabelecida (ASPECTS 9).',
+        tc_cranio: 'Sem sangramento intracraniano. Artéria cerebral média esquerda hiperdensa e perda da fita insular à esquerda (isquemia precoce), sem área extensa de isquemia estabelecida (ASPECTS 9).',
         coag: 'TAP 94% · INR 1,1 · TTPa 31 s (sem efeito da varfarina suspensa).'
       },
       dx: 'AVC agudo dentro da janela para trombólise',
@@ -1150,23 +1150,23 @@ window.UPA_DADOS = (() => {
     {
       id: 'tep', via: 'porta', cor: 'laranja', sexo: 'F', idade: [25, 40],
       fala: 'Do nada me deu uma falta de ar e uma dor do lado do peito que piora quando eu respiro. Meu coração tá disparado.',
-      hda: 'Falta de ar súbita há 3 h, com dor torácica à direita que piora ao respirar e palpitação. Há 1 semana, dor na panturrilha esquerda. Usa anticoncepcional oral combinado e fuma. Nega febre ou tosse com catarro.',
+      hda: 'Falta de ar súbita há 3 h, com dor torácica à direita que piora ao respirar e palpitação. Há 1 semana, dor na panturrilha direita. Usa anticoncepcional oral combinado e fuma. Nega febre ou tosse com catarro.',
       ant: 'Tabagista.', uso: 'Anticoncepcional oral combinado.', alergia: 'Nega.',
       sv: { pa: '112x74', fc: 118, fr: 26, sat: 90, t: 37.2 },
       ef: {
         geral: 'Ansiosa, taquipneica, corada.',
         cv: 'Taquicárdica, segunda bulha hiperfonética no foco pulmonar.',
         resp: 'Murmúrio vesicular presente bilateralmente, sem ruídos adventícios.',
-        pele: 'Panturrilha esquerda edemaciada e dolorosa à palpação.'
+        pele: 'Panturrilha direita edemaciada e dolorosa à palpação.'
       },
       ex: {
         ecg: 'Taquicardia sinusal, FC 116 bpm. Padrão S1Q3T3 e inversão de onda T de V1 a V3.',
-        pocus: 'VD dilatado (VD/VE > 1), com sinal de McConnell e septo retificado. Veia cava inferior pletórica. À compressão, veia poplítea esquerda não compressível, com trombo.',
+        pocus: 'VD dilatado (VD/VE > 1), com sinal de McConnell e septo retificado. Veia cava inferior pletórica. À compressão, veia poplítea direita não compressível, com trombo.',
         ddimero: 'D-dímero 4.600 ng/mL (VR < 500).',
         gaso: 'pH 7,48 · pCO₂ 29 mmHg · pO₂ 58 mmHg · HCO₃ 22 mEq/L',
         rx: 'Sem consolidações e sem derrame. Área cardíaca normal.',
         trop: 'Troponina I ultrassensível: 62 ng/L (VR < 34).',
-        doppler: 'TVP aguda nas veias poplítea e tibiais posteriores esquerdas.',
+        doppler: 'TVP aguda nas veias poplítea e tibiais posteriores direitas.',
         bhcg: 'Beta-hCG negativo.'
       },
       dx: 'Tromboembolismo pulmonar agudo (risco intermediário)',

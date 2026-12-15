@@ -24,33 +24,54 @@
     const vs = vistos();
     return U.embaralha(ids.filter(id => !vs.has(id))).concat(U.embaralha(ids.filter(id => vs.has(id))));
   };
+  // Pela porta, os pacientes chegam um a um (U.passoPorta), no ritmo escolhido; a agenda guarda só o SAMU.
   U.geraAgenda = dur => {
-    const porta = D.CASOS.filter(c => c.via === 'porta').map(c => c.id);
     const samu = baralho(D.CASOS.filter(c => c.via === 'samu').map(c => c.id));
     if (U.CASO[samu[0]].chegaEmPCR) samu.push(samu.shift());
-    let deck = [];
-    const tira = filtro => {
-      if (!deck.length) deck = baralho(porta);
-      let i = filtro ? deck.findIndex(id => filtro(U.CASO[id])) : 0;
-      if (i < 0) i = 0;
-      return deck.splice(i, 1)[0];
-    };
-    const ag = [{ t: 1.5, caso: tira(c => c.facil) }];
-    let t = 1.5, n = 1;
-    for (;;) {
-      t += n === 1 ? U.rint(16, 24) : U.rint(30, 52);
-      if (t > dur - 35) break;
-      ag.push({ t, caso: tira(n < 3 ? c => c.facil || c.cor === 'verde' || c.cor === 'azul' : null) });
-      n++;
-    }
+    const ag = [];
     const nS = dur >= 720 ? 3 : 2;
     for (let i = 0; i < nS; i++) ag.push({ t: Math.round(48 + (i * (dur - 110)) / nS + U.rint(0, 22)), caso: samu[i % samu.length] });
     ag.sort((a, b) => a.t - b.t);
     return ag;
   };
 
+  // ---------------------------------------------------------------- ritmo de chegada pela porta
+  // cfg.ritmo: multiplicador (1 = normal) ou 'auto', que acelera com a espera vazia e freia quando ela enche.
+  U.RITMOS = [
+    { v: 0.5, n: 'Bem devagar' }, { v: 0.75, n: 'Devagar' }, { v: 1, n: 'Normal' },
+    { v: 1.5, n: 'Rápido' }, { v: 2, n: 'Muito rápido' }, { v: 'auto', n: 'Automático' }
+  ];
+  U.nomeRitmo = r => (U.RITMOS.find(x => String(x.v) === String(r)) || U.RITMOS[2]).n;
+  const SAIU = new Set(['saindo', 'embarque', 'obito']);
+  // pacientes da porta que ainda não foram vistos pelo médico (recepção, triagem e sala de espera)
+  U.semAtender = s => s.pac.filter(p => p.via === 'porta' && !p.fin && !SAIU.has(p.fase) && p.atendidoEm == null).length;
+  const AUTO = [1.8, 1.35, 1, 0.7, 0.45];
+  U.fatorRitmo = s => {
+    const r = s.cfg && s.cfg.ritmo;
+    if (r === 'auto') return AUTO[Math.min(U.semAtender(s), AUTO.length - 1)];
+    return +r > 0 ? +r : 1;
+  };
+  const tiraPorta = (s, filtro) => {
+    if (!s.deck || !s.deck.length) s.deck = baralho(D.CASOS.filter(c => c.via === 'porta').map(c => c.id));
+    let i = filtro ? s.deck.findIndex(id => filtro(U.CASO[id])) : 0;
+    if (i < 0) i = 0;
+    return s.deck.splice(i, 1)[0];
+  };
+  // Intervalo-base entre chegadas (min, no ritmo normal): o 1º logo no início, o 2º em 16–24 min, depois 30–52.
+  // O ritmo divide o intervalo na hora de decidir; mudar o ritmo no meio do plantão vale já para a próxima chegada.
+  U.passoPorta = () => {
+    const s = S(), pt = s.porta;
+    if (!pt || s.t > s.dur - 35 || s.t < pt.de + pt.int / U.fatorRitmo(s)) return;
+    const leve = c => c.facil || c.cor === 'verde' || c.cor === 'azul';
+    chegaPorta(tiraPorta(s, pt.n === 0 ? c => c.facil : pt.n < 3 ? leve : null));
+    pt.n++;
+    pt.de = s.t;
+    pt.int = pt.n === 1 ? U.rint(16, 24) : U.rint(30, 52);
+  };
+
   U.estadoNovo = cfg => ({
     v: 1, cfg, t: 0, dur: cfg.dur, pontos: 0, pac: [], prox: 1, agenda: U.geraAgenda(cfg.dur),
+    porta: { de: 0, int: 1.5, n: 0 }, deck: [],
     log: [], st: { atend: 0, obitos: 0, evasoes: 0, rce: 0, transf: 0 }, dicas: {}, sel: null,
     jog: { x: U.INICIO.x, z: U.INICIO.z, ry: U.INICIO.ry }, cam: { yaw: 0, pitch: 0.3, dist: 4.4 },
     amb: [], ambProx: 1, acel: false, fim: false
@@ -378,7 +399,8 @@
     if (p.aplic[id] != null) return;
     const antes = vitais(p);
     p.aplic[id] = S().t;
-    if (id === 'diazepam') p.convulsiona = false;
+    const c = U.CASO[p.caso];
+    if ((c.paraCrise || ['diazepam', 'midazolam']).includes(id)) p.convulsiona = false;
     resposta(p, id, antes);
   };
   U.aplicaRx = aplica;
@@ -391,6 +413,7 @@
       if (U.CASO[ev.caso].via === 'samu') chegaSamu(ev.caso);
       else chegaPorta(ev.caso);
     }
+    U.passoPorta();
     filaPara('esp_balcao', 'balcao', 'balcao');
     filaPara('esp_triagem', 'triagem', 'triagem');
     for (const p of s.pac.slice()) {

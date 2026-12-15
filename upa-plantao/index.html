@@ -35,6 +35,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 #turno{font-size:17px;font-weight:500;color:#dfe6ec;display:block;margin-top:4px}
 #pontos{font-size:28px;font-weight:700;color:#9ef0c6;display:block;margin-top:8px}
 #vel{font-size:20px;color:#ffd25a;display:block;margin-top:4px}
+#ritmo-hud{font-size:14px;color:#9fe3d6;display:block;margin-top:2px}
+.dica-op{width:100%;color:var(--suave);font-size:13px;line-height:1.35}
 #radar{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));width:176px;height:176px;border-radius:50%;box-shadow:0 0 0 4px #0b0d10,0 0 0 6px rgba(255,255,255,.55)}
 #fila{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:300px;max-height:calc(100% - 140px);overflow:auto;background:rgba(9,12,16,.78);color:#eef2f5;border-radius:10px;padding:10px 10px 6px;pointer-events:auto;font-size:14px}
 #fila h2{margin:0 0 6px;font:600 18px var(--hud);display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:space-between;align-items:baseline}
@@ -115,8 +117,8 @@ body.toque #sino svg{width:26px;height:26px}
 
 /* ---------- telas e modais ---------- */
 .tela{position:fixed;inset:0;z-index:20;overflow:auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-#inicio{display:flex;align-items:center;background:linear-gradient(90deg,rgba(6,9,14,.82) 0%,rgba(6,9,14,.35) 55%,rgba(6,9,14,0) 100%)}
-.capa{width:min(500px,100%);background:var(--papel);color:var(--tinta);border-radius:14px;padding:26px 26px 20px;margin-left:clamp(0px,5vw,72px);box-shadow:0 24px 60px rgba(0,0,0,.45);border-top:10px solid var(--teal)}
+#inicio{display:flex;align-items:flex-start;background:linear-gradient(90deg,rgba(6,9,14,.82) 0%,rgba(6,9,14,.35) 55%,rgba(6,9,14,0) 100%)}
+.capa{margin-top:auto;margin-bottom:auto;width:min(500px,100%);background:var(--papel);color:var(--tinta);border-radius:14px;padding:26px 26px 20px;margin-left:clamp(0px,5vw,72px);box-shadow:0 24px 60px rgba(0,0,0,.45);border-top:10px solid var(--teal)}
 .capa .selo{margin:0;color:var(--teal2);font-weight:600;font-size:15px}
 .capa h1{font:700 clamp(38px,6vw,52px)/1.05 var(--hud);margin:4px 0 10px}
 .capa p{margin:0 0 14px;color:var(--suave)}
@@ -358,7 +360,7 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
 <div id="vinheta" aria-hidden="true"></div>
 
 <div id="hud" hidden>
-  <div id="relogio" class="hudtxt"><b id="hora">19:00</b><span id="turno">Plantão noturno</span><b id="pontos">0 pts</b><span id="vel" hidden>Tempo ×4</span></div>
+  <div id="relogio" class="hudtxt"><b id="hora">19:00</b><span id="turno">Plantão noturno</span><b id="pontos">0 pts</b><span id="vel" hidden>Tempo ×4</span><span id="ritmo-hud" hidden></span></div>
   <div id="etiquetas" aria-hidden="true"></div>
   <canvas id="radar" width="352" height="352" aria-hidden="true"></canvas>
   <aside id="fila" aria-label="Pacientes na unidade"><h2>Pacientes <small id="nfila"></small></h2><ol id="lista"></ol></aside>
@@ -391,6 +393,15 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
         <button type="button" class="seg" data-v="360" aria-pressed="true">Meio plantão · 19h–01h</button>
         <button type="button" class="seg" data-v="720" aria-pressed="false">Plantão inteiro · 19h–07h</button>
       </fieldset>
+      <fieldset id="op-ritmo"><legend>Chegada de pacientes pela porta</legend>
+        <button type="button" class="seg" data-v="0.5" aria-pressed="false">Bem devagar</button>
+        <button type="button" class="seg" data-v="0.75" aria-pressed="false">Devagar</button>
+        <button type="button" class="seg" data-v="1" aria-pressed="true">Normal</button>
+        <button type="button" class="seg" data-v="1.5" aria-pressed="false">Rápido</button>
+        <button type="button" class="seg" data-v="2" aria-pressed="false">Muito rápido</button>
+        <button type="button" class="seg" data-v="auto" aria-pressed="false">Automático</button>
+        <small class="dica-op">Automático: acelera com a espera vazia e freia quando ela enche. Muda também no plantão (pausa ou teclas + e −).</small>
+      </fieldset>
     </div>
     <button id="comecar" class="primario" type="button">Começar plantão</button>
     <p id="recorde" hidden></p>
@@ -403,6 +414,7 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
         <kbd>Setas</kbd><span>girar e inclinar a câmera · <kbd>C</kbd> volta para trás do médico</span>
         <kbd>E</kbd><span>chamar ou atender o paciente à sua frente</span>
         <kbd>T</kbd><span>acelerar o tempo quando estiver tudo calmo</span>
+        <kbd>+ −</kbd><span>mais ou menos pacientes chegando pela porta (também no menu e na pausa)</span>
         <kbd>Tab</kbd><span>mostrar ou esconder a fila</span>
         <kbd>Esc</kbd><span>fechar a ficha ou pausar</span>
         <kbd>Espaço</kbd><span>compressões torácicas na RCP</span>
@@ -494,12 +506,21 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
       <button id="p-graf" class="secundario" type="button">Gráficos: alta qualidade</button>
       <button id="p-reiniciar" class="secundario" type="button">Recomeçar do zero</button>
     </div>
+    <div class="opcoes"><fieldset id="p-ritmo"><legend>Chegada de pacientes pela porta</legend>
+      <button type="button" class="seg" data-v="0.5" aria-pressed="false">Bem devagar</button>
+      <button type="button" class="seg" data-v="0.75" aria-pressed="false">Devagar</button>
+      <button type="button" class="seg" data-v="1" aria-pressed="true">Normal</button>
+      <button type="button" class="seg" data-v="1.5" aria-pressed="false">Rápido</button>
+      <button type="button" class="seg" data-v="2" aria-pressed="false">Muito rápido</button>
+      <button type="button" class="seg" data-v="auto" aria-pressed="false">Automático</button>
+    </fieldset></div>
     <div class="teclas" style="margin-top:16px">
       <kbd>W A S D</kbd><span>andar · <kbd>Shift</kbd> corre</span>
       <kbd>Setas</kbd><span>câmera · <kbd>C</kbd> recentraliza</span>
       <kbd>Clique duplo</kbd><span>olhar livre com o mouse</span>
       <kbd>E</kbd><span>chamar ou atender</span>
       <kbd>T</kbd><span>acelerar o tempo</span>
+      <kbd>+ −</kbd><span>mais ou menos pacientes chegando</span>
       <kbd>1 a 6</kbd><span>abas da ficha</span>
     </div>
   </div>
@@ -518,7 +539,9 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
 
 <script src="vendor/three.min.js"></script>
 <script src="js/casos.js"></script>
+<script src="js/casos2.js"></script>
 <script src="js/referencias.js"></script>
+<script src="js/referencias2.js"></script>
 <script src="js/base.js"></script>
 <script src="js/mundo.js"></script>
 <script src="js/pessoas.js"></script>
