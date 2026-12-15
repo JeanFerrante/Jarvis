@@ -75,9 +75,18 @@
       return;
     }
     if (digitando()) return;
+    if (encP && /^[1-9]$/.test(e.key)) {
+      const b = menuEnc.querySelectorAll('button[data-k]')[+e.key - 1];
+      if (b && !b.disabled && b.dataset.k !== 'x') escolheEnc(b.dataset.k);
+      else Som.falha();
+      e.preventDefault();
+      return;
+    }
+    if (encP && e.key === 'Escape') { e.preventDefault(); fechaEnc(); return; }
     teclas[e.code] = true;
     if (e.key === 'Shift') teclas.Shift = true;
     if (e.code === 'KeyE' || e.key === 'Enter') { if (!e.repeat) agir(); e.preventDefault(); }
+    else if (e.code === 'KeyQ') { if (!e.repeat) abreEnc(); }
     else if (e.code === 'KeyT') { if (!e.repeat) alternaTempo(); }
     else if (e.code === 'KeyC') { if (!e.repeat) recentra = true; }
     else if (e.key === 'Tab') { e.preventDefault(); $('#fila').hidden = !$('#fila').hidden; }
@@ -172,6 +181,7 @@
   jEl.addEventListener('pointerup', soltaJoy);
   jEl.addEventListener('pointercancel', soltaJoy);
   $('#bt-agir').addEventListener('click', () => agir());
+  $('#bt-enc').addEventListener('click', () => abreEnc());
   $('#bt-correr').addEventListener('click', () => { correToque = !correToque; $('#bt-correr').classList.toggle('on', correToque); });
   $('#btn-fila').addEventListener('click', () => $('#fila').classList.toggle('aberta'));
   $('#btn-pausa').addEventListener('click', () => pausa());
@@ -246,18 +256,63 @@
     }
     const p = a.p, cor = p.cor ? D.CORES[p.cor].hex : null;
     if (p.fase === 'pcr') return { txt: `Iniciar RCP em ${p.nome}`, cor: '#ff2b3d', ok: true, fn: () => U.abreRCP(p) };
-    if (!p.cor) return { txt: `${U.primeiro(p)} ainda vai passar pela classificação de risco`, ok: false };
-    if (U.naEspera(p)) {
-      if (U.ocupado('cons')) return { txt: 'Consultório ocupado: libere-o antes de chamar', cor, ok: false };
-      return { txt: `Chamar ${U.primeiro(p)} para o Consultório 1`, cor, ok: true, fn: () => U.chamar(p) };
+    const c = U.CASO[p.caso];
+    if (p.transp && c.chegaEmPCR && !p.posPCR) return { txt: `${U.primeiro(p)} chega em parada, com o SAMU fazendo RCP: vá junto até o leito`, cor, ok: false };
+    // Q: encaminhar a outro setor (o menu só aparece se houver para onde levar)
+    const enc = U.opcoesEncaminhar(p).length > 0 ? p : null;
+    if (U.podeAtenderAqui(p)) {
+      if (U.naEspera(p) && !U.ocupado('cons')) return { txt: `Chamar ${U.primeiro(p)} para o Consultório 1`, cor, ok: true, fn: () => U.chamar(p), enc };
+      return { txt: `Atender ${p.nome} aqui`, cor, ok: true, fn: () => U.atendeAqui(p), enc };
     }
-    if (U.atendivel(p)) return { txt: `${p.fin ? 'Rever ficha de' : 'Atender'} ${p.nome}`, cor, ok: true, fn: () => U.abreFicha(p) };
-    return { txt: `${U.primeiro(p)}: ${U.status(p).toLowerCase()}`, cor, ok: false };
+    if (U.atendivel(p)) {
+      const onde = p.fin ? '' : p.transp ? ' na maca' : p.fase === 'movendo' ? ' no caminho' : '';
+      return { txt: `${p.fin ? 'Rever ficha de' : 'Atender'} ${p.nome}${onde}`, cor, ok: true, fn: () => U.abreFicha(p), enc };
+    }
+    return { txt: `${U.primeiro(p)}: ${U.status(p).toLowerCase()}`, cor, ok: false, enc };
   };
+  // ---------------------------------------------------------------- encaminhar (Q)
+  let encP = null;
+  const menuEnc = $('#encaminha');
+  // Com o menu aberto, o paciente para e espera a decisão (a maca do SAMU também).
+  const fechaEnc = () => { if (encP) encP.segura = false; encP = null; menuEnc.hidden = true; menuEnc.dataset.h = ''; };
+  const pertoDe = p => U.S.pac.includes(p) && Math.hypot(p.x - U.S.jog.x, p.z - U.S.jog.z) < 2.6;
+  const desenhaEnc = () => {
+    const ops = encP ? U.opcoesEncaminhar(encP) : [];
+    if (!ops.length) { fechaEnc(); return; }
+    const tq = document.body.classList.contains('toque');
+    const html = `<b>Encaminhar ${esc(U.primeiro(encP))}${encP.cor ? '' : ' (você classifica)'}</b>` +
+      ops.map((o, i) => `<button type="button" data-k="${o.k}"${o.ok ? '' : ' disabled'}>${tq ? '' : `<kbd>${i + 1}</kbd>`}${esc(o.txt)}</button>`).join('') +
+      (tq ? '' : '<button type="button" data-k="x" class="fechar"><kbd>Q</kbd>Fechar</button>'); // no toque, Levar de novo fecha
+    if (menuEnc.dataset.h !== html) { menuEnc.innerHTML = html; menuEnc.dataset.h = html; }
+    menuEnc.hidden = false;
+  };
+  const abreEnc = () => {
+    if (!acaoAgora || !acaoAgora.enc) { if (acaoAgora) Som.falha(); return; }
+    if (encP) { fechaEnc(); return; }
+    Som.init();
+    Som.clique();
+    encP = acaoAgora.enc;
+    encP.segura = true;
+    desenhaEnc();
+  };
+  const escolheEnc = k => {
+    const p = encP;
+    if (!p) return;
+    if (k === 'x') { fechaEnc(); return; }
+    fechaEnc();
+    U.encaminha(p, k);
+  };
+  menuEnc.addEventListener('click', e => {
+    const b = e.target.closest('button[data-k]');
+    if (!b || b.disabled) return;
+    escolheEnc(b.dataset.k);
+    $('#cena').focus();
+  });
   let acaoAgora = null;
   const agir = () => {
     if (tela !== 'jogo' || modalAberto() || U.fichaAtual() || U.rcpAtivo()) return;
     Som.init();
+    if (encP) fechaEnc();
     if (acaoAgora && acaoAgora.ok) acaoAgora.fn();
     else if (acaoAgora) Som.falha();
   };
@@ -470,13 +525,20 @@
   };
   const atualizaPrompt = () => {
     const pr = $('#prompt');
-    if (tela !== 'jogo' || modalAberto() || U.fichaAtual() || U.rcpAtivo()) { pr.hidden = true; acaoAgora = null; return; }
+    const btEnc = $('#bt-enc');
+    if (tela !== 'jogo' || modalAberto() || U.fichaAtual() || U.rcpAtivo()) { pr.hidden = true; acaoAgora = null; btEnc.hidden = true; if (encP) fechaEnc(); return; }
     acaoAgora = acaoDe(alvoAtual());
+    // o menu de encaminhar fecha se você se afastar do paciente
+    if (encP && !pertoDe(encP)) fechaEnc();
+    else if (encP) desenhaEnc();
+    btEnc.hidden = !(acaoAgora && acaoAgora.enc);
     if (!acaoAgora) { pr.hidden = true; return; }
     pr.hidden = false;
     pr.classList.toggle('inativo', !acaoAgora.ok);
-    const k = document.body.classList.contains('toque') ? 'Agir' : 'E';
-    const html = `<kbd>${k}</kbd>${acaoAgora.cor ? `<span class="cor" style="background:${acaoAgora.cor}"></span>` : ''}<span>${esc(acaoAgora.txt)}</span>`;
+    const tq = document.body.classList.contains('toque');
+    const k = tq ? 'Agir' : 'E';
+    const q = acaoAgora.enc && !tq ? '<i class="sep"></i><kbd>Q</kbd><span>Encaminhar</span>' : '';
+    const html = `<kbd>${k}</kbd>${acaoAgora.cor ? `<span class="cor" style="background:${acaoAgora.cor}"></span>` : ''}<span>${esc(acaoAgora.txt)}</span>${q}`;
     if (pr.dataset.h !== html) { pr.innerHTML = html; pr.dataset.h = html; }
   };
   const atualizaCodigo = () => {
@@ -587,7 +649,7 @@
     marcaRitmo();
     if (!retomado) {
       banner(`PLANTÃO NOTURNO<small>UPA 24h Vila Esperança · ${U.hora(0)} às ${U.hora(s.dur)}</small>`, 4);
-      setTimeout(() => U.dica('inicio', 'Sua mesa fica no Consultório 1 (ponto branco no radar). Pacientes da espera são chamados de lá com E. Os graves vão direto para leito.'), 1200);
+      setTimeout(() => U.dica('inicio', 'Sua mesa fica no Consultório 1 (ponto branco no radar): dali você chama a espera com E. Mas não precisa esperar ninguém sentar: perto de qualquer paciente, E atende ali mesmo e Q encaminha a outro setor.'), 1200);
     }
     cena.focus();
   };

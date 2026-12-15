@@ -51,7 +51,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 #lista em.atr{color:#ff8a8a;font-weight:600}
 #lista em.ok{color:#9ef0c6;font-weight:600}
 #lista .vazia{display:block;color:#aab5bf;padding:6px 2px;cursor:default}
-#etiquetas{position:absolute;inset:0;overflow:hidden}
+#etiquetas{position:absolute;inset:0;overflow:hidden;z-index:0}
 .etq{position:absolute;left:0;top:0;transform-origin:50% 100%;display:flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border-radius:7px;background:rgba(9,12,16,.8);color:#fff;font:600 14px/1.25 Inter,sans-serif;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.35);margin-top:-6px}
 .etq i{width:7px;align-self:stretch;min-height:20px;border-radius:4px;background:var(--c)}
 .etq em{font-style:normal;font-weight:500;color:#c9d2da}
@@ -66,6 +66,15 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 #prompt kbd{display:inline-grid;place-items:center;min-width:32px;height:32px;border-radius:8px;background:#fff;color:#111;font:700 16px var(--hud)}
 #prompt .cor{width:12px;height:12px;border-radius:50%;flex:none}
 #prompt.inativo kbd{background:#59636d;color:#dfe5ea}
+#prompt.inativo .sep~kbd{background:#fff;color:#111}
+#prompt .sep{width:1px;align-self:stretch;background:rgba(255,255,255,.28);margin:0 2px}
+#encaminha{position:absolute;left:50%;bottom:calc(max(24px,env(safe-area-inset-bottom)) + 64px);transform:translateX(-50%);background:#0b0f14;color:#fff;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:260px;max-width:calc(100% - 32px);pointer-events:auto;box-shadow:0 8px 28px rgba(0,0,0,.45);z-index:4}
+#encaminha b{font:600 14px var(--hud);padding:2px 6px 4px;color:#cfd8df}
+#encaminha button{display:flex;gap:10px;align-items:center;text-align:left;background:#1c232b;color:#fff;border:0;border-radius:9px;padding:7px 10px;font:500 15px var(--hud);min-height:40px;cursor:pointer}
+#encaminha button:hover:not(:disabled),#encaminha button:focus-visible{background:#2f3a46;outline:none}
+#encaminha button:disabled{opacity:.45;cursor:default}
+#encaminha button.fechar{background:transparent;color:#cfd8df}
+#encaminha kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:7px;background:#fff;color:#111;font:700 14px var(--hud)}
 #avisos{position:absolute;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);width:clamp(260px,calc(100% - 640px),520px);display:grid;gap:8px;justify-items:center}
 .aviso{background:rgba(9,12,16,.9);color:#fff;border-left:5px solid var(--teal2);border-radius:8px;padding:9px 14px;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.35);animation:entra .25s ease-out}
 .aviso.alerta{border-left-color:var(--alerta)}
@@ -102,12 +111,16 @@ body.toque #toque{display:block}
 #bt-agir{right:max(22px,env(safe-area-inset-right));bottom:max(96px,calc(env(safe-area-inset-bottom) + 80px));width:84px;height:84px;background:#0d6b5f}
 #bt-correr{right:max(118px,calc(env(safe-area-inset-right) + 100px));bottom:max(30px,env(safe-area-inset-bottom))}
 #bt-correr.on{background:#a8741a}
+#bt-enc{right:max(118px,calc(env(safe-area-inset-right) + 100px));bottom:max(118px,calc(env(safe-area-inset-bottom) + 104px));background:#1f4f8a;font-size:14px}
 body.toque #radar{width:112px;height:112px;left:auto;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));bottom:auto}
 body.toque #fila{display:none;top:136px}
 body.toque #fila.aberta{display:block;width:min(300px,calc(100% - 24px))}
 body.toque #btn-fila{display:block;position:absolute;right:max(12px,env(safe-area-inset-right));top:132px;pointer-events:auto;background:rgba(9,12,16,.8);color:#fff;border:0;border-radius:10px;padding:8px 12px;font:600 15px var(--hud);min-height:44px}
 body.toque #btn-pausa{bottom:auto;top:max(12px,env(safe-area-inset-top));right:max(132px,calc(env(safe-area-inset-right) + 132px))}
 body.toque #prompt{bottom:auto;top:46%}
+body.toque #encaminha{top:auto;bottom:calc(54% + 8px);display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:7px;min-width:0;width:min(380px,calc(100% - 24px))}
+body.toque #encaminha b{grid-column:1/-1;font-size:13px;padding:0 4px 2px}
+body.toque #encaminha button{font-size:13.5px;min-height:38px;padding:5px 9px;line-height:1.15}
 body.toque #avisos{top:calc(max(12px,env(safe-area-inset-top)) + 136px);width:calc(100% - 32px)}
 body.toque .aviso{font-size:14px;padding:7px 12px}
 body.toque #sino{top:max(12px,env(safe-area-inset-top));left:calc(max(16px,env(safe-area-inset-left)) + 214px);width:auto;flex-direction:row;gap:8px}
@@ -370,10 +383,12 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
   <div id="banner" class="hudtxt" hidden></div>
   <div id="codigo" class="hudtxt" hidden></div>
   <div id="prompt" hidden></div>
+  <div id="encaminha" role="menu" aria-label="Encaminhar paciente" hidden></div>
   <button id="btn-pausa" type="button">Pausa</button>
   <div id="toque">
     <div id="joy"><i></i></div>
     <button class="bt" id="bt-agir" type="button">Agir</button>
+    <button class="bt" id="bt-enc" type="button" hidden>Levar</button>
     <button class="bt" id="bt-correr" type="button">Correr</button>
   </div>
 </div>
@@ -382,7 +397,7 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
   <div class="capa">
     <p class="selo">UPA 24h Vila Esperança · plantão noturno</p>
     <h1>Plantão na UPA</h1>
-    <p class="lead">Você é o médico plantonista. Chame os pacientes da sala de espera, examine, peça exames, prescreva e decida quem tem alta, quem fica em observação e quem precisa de vaga, enquanto a fila cresce e o SAMU chega com emergências.</p>
+    <p class="lead">Você é o médico plantonista. Atenda quem chega já na recepção ou chame da sala de espera, receba o SAMU na maca, examine, peça exames, prescreva e decida quem tem alta, quem fica em observação e quem precisa de vaga, enquanto a fila cresce.</p>
     <div class="opcoes">
       <fieldset id="op-sexo"><legend>Seu personagem</legend>
         <button type="button" class="seg" data-v="M" aria-pressed="true">Médico</button>
@@ -412,7 +427,8 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
         <kbd>Shift</kbd><span>correr</span>
         <kbd>Mouse</kbd><span>arraste para girar a câmera; clique duplo solta o olhar livre (Esc devolve o cursor); roda: zoom</span>
         <kbd>Setas</kbd><span>girar e inclinar a câmera · <kbd>C</kbd> volta para trás do médico</span>
-        <kbd>E</kbd><span>chamar ou atender o paciente à sua frente</span>
+        <kbd>E</kbd><span>atender o paciente à sua frente, onde ele estiver: entrando, na recepção, na triagem (você classifica na hora), na sala de espera ou na maca do SAMU, antes do leito</span>
+        <kbd>Q</kbd><span>encaminhar o paciente à sua frente direto ao Consultório 1, à Sala vermelha, ao corredor, à Observação ou à Medicação (escolha com 1 a 6); na maca do SAMU, escolhe o leito</span>
         <kbd>T</kbd><span>acelerar o tempo quando estiver tudo calmo</span>
         <kbd>+ −</kbd><span>mais ou menos pacientes chegando pela porta (também no menu e na pausa)</span>
         <kbd>Tab</kbd><span>mostrar ou esconder a fila</span>
@@ -518,7 +534,8 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
       <kbd>W A S D</kbd><span>andar · <kbd>Shift</kbd> corre</span>
       <kbd>Setas</kbd><span>câmera · <kbd>C</kbd> recentraliza</span>
       <kbd>Clique duplo</kbd><span>olhar livre com o mouse</span>
-      <kbd>E</kbd><span>chamar ou atender</span>
+      <kbd>E</kbd><span>atender onde o paciente estiver</span>
+      <kbd>Q</kbd><span>encaminhar a outro setor</span>
       <kbd>T</kbd><span>acelerar o tempo</span>
       <kbd>+ −</kbd><span>mais ou menos pacientes chegando</span>
       <kbd>1 a 6</kbd><span>abas da ficha</span>

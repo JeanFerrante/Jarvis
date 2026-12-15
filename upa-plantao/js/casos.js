@@ -886,16 +886,16 @@ window.UPA_DADOS = (() => {
       perola: 'Cistite em mulher não grávida, sem febre e sem dor lombar, dispensa exames: o diagnóstico é clínico. Primeira linha: fosfomicina 3 g em dose única ou nitrofurantoína por 5 dias. Quinolonas ficam para infecções mais graves. Febre, calafrios ou Giordano positivo sugerem pielonefrite. Em gestantes, homens e recorrências, peça urocultura.'
     },
     {
-      id: 'entorse', via: 'porta', cor: 'verde', sexo: 'F', idade: [18, 40], facil: true,
+      id: 'entorse', via: 'porta', cor: 'verde', sexo: 'M', idade: [18, 40], facil: true,
       fala: 'Torci o pé descendo do ônibus. Ouvi um estalo e não consigo pisar direito.',
-      hda: 'Entorse em inversão do tornozelo direito há 2 h. Dor e inchaço na face lateral. Não consegue dar quatro passos apoiando o pé. Nega outros traumas.',
-      ant: 'Hígida.', uso: 'Nenhum.', alergia: 'Nega.',
+      hda: 'Entorse em inversão do tornozelo esquerdo há 2 h. Dor e inchaço na face lateral. Não consegue dar quatro passos apoiando o pé. Nega outros traumas.',
+      ant: 'Hígido.', uso: 'Nenhum.', alergia: 'Nega.',
       sv: { pa: '120x78', fc: 88, fr: 16, sat: 99, t: 36.5 },
       ef: {
-        pele: 'Edema e equimose na face lateral do tornozelo direito. Dor à palpação da borda posterior do maléolo lateral. Base do 5º metatarso, navicular e maléolo medial indolores. Pulsos pediosos presentes, sensibilidade preservada.'
+        pele: 'Edema e equimose na face lateral do tornozelo esquerdo. Dor à palpação da borda posterior do maléolo lateral. Base do 5º metatarso, navicular e maléolo medial indolores. Pulsos pediosos presentes, sensibilidade preservada.'
       },
       ex: {
-        rx_ext: 'Tornozelo direito (frente, perfil e mortise): sem fraturas, mortise preservada. Aumento de partes moles na face lateral.'
+        rx_ext: 'Tornozelo esquerdo (frente, perfil e mortise): sem fraturas. Maléolos medial, lateral e posterior íntegros. Encaixe (mortise) congruente, com espaço articular uniforme e sem alargamento da sindesmose.'
       },
       dx: 'Entorse de tornozelo, sem fratura',
       ddx: ['Fratura de maléolo lateral', 'Fratura da base do 5º metatarso', 'Lesão da sindesmose', 'Ruptura do tendão de Aquiles', 'Gota aguda'],

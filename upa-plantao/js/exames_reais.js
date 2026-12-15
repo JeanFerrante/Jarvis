@@ -314,6 +314,96 @@ window.UPA_REAIS = {
    "orig": "Indicação: falta de ar. Achados: pulmões com volumes baixos. Cicatriz ou atelectasia subsegmentar na base direita. No lobo inferior esquerdo, doença do espaço aéreo compatível com pneumonia. Sem pneumotórax. Coração e mediastino estáveis para os volumes pulmonares. Impressão: pneumonia do lobo inferior esquerdo e mínima atelectasia na base direita.",
    "origDe": "laudo do radiologista, Indiana University"
   },
+  "rx_tz_f": {
+   "src": "img/exames/rx_tz_f.jpg",
+   "mini": "img/exames/mini/rx_tz_f.jpg",
+   "tit": "Tornozelo E · frente",
+   "banco": "Wikimedia Commons",
+   "autor": "Mikael Häggström",
+   "lic": "CC0",
+   "licUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "url": "https://commons.wikimedia.org/wiki/File:X-ray_of_normal_ankle_-_frontal.jpg",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.83,
+     "y": 0.72,
+     "rx": 0.1,
+     "ry": 0.07,
+     "txt": "Maléolo lateral íntegro, sem traço de fratura"
+    },
+    {
+     "t": "circ",
+     "x": 0.15,
+     "y": 0.685,
+     "rx": 0.09,
+     "ry": 0.05,
+     "txt": "Maléolo medial íntegro"
+    }
+   ],
+   "orig": "Radiografia do tornozelo de um homem de 24 anos, de frente, feita por dor que persistia 3 semanas depois de uma entorse. Não se veem lesões.",
+   "origDe": "legenda do autor no Commons"
+  },
+  "rx_tz_m": {
+   "src": "img/exames/rx_tz_m.jpg",
+   "mini": "img/exames/mini/rx_tz_m.jpg",
+   "tit": "Tornozelo E · mortise (rotação interna de 15°)",
+   "banco": "Wikimedia Commons",
+   "autor": "Mikael Häggström",
+   "lic": "CC0",
+   "licUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "url": "https://commons.wikimedia.org/wiki/File:X-ray_of_normal_ankle_-_15_degrees_internal_rotation.jpg",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.48,
+     "y": 0.655,
+     "rx": 0.24,
+     "ry": 0.05,
+     "txt": "Encaixe (mortise) congruente: espaço articular uniforme"
+    },
+    {
+     "t": "circ",
+     "x": 0.88,
+     "y": 0.71,
+     "rx": 0.08,
+     "ry": 0.07,
+     "txt": "Maléolo lateral íntegro"
+    }
+   ],
+   "orig": "Radiografia do tornozelo do mesmo homem de 24 anos com rotação interna de 15° (incidência do encaixe, ou mortise), feita por dor que persistia 3 semanas depois de uma entorse. Não se veem lesões.",
+   "origDe": "legenda do autor no Commons"
+  },
+  "rx_tz_p": {
+   "src": "img/exames/rx_tz_p.jpg",
+   "mini": "img/exames/mini/rx_tz_p.jpg",
+   "tit": "Tornozelo E · perfil",
+   "banco": "Wikimedia Commons",
+   "autor": "Mikael Häggström",
+   "lic": "CC0",
+   "licUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "url": "https://commons.wikimedia.org/wiki/File:X-ray_of_normal_ankle_-_lateral.jpg",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.42,
+     "y": 0.515,
+     "rx": 0.2,
+     "ry": 0.05,
+     "txt": "Articulação tibiotalar congruente"
+    },
+    {
+     "t": "circ",
+     "x": 0.6,
+     "y": 0.49,
+     "rx": 0.06,
+     "ry": 0.05,
+     "txt": "Maléolo posterior sem fratura"
+    }
+   ],
+   "orig": "Radiografia do tornozelo do mesmo homem de 24 anos em perfil (um pouco subótima, sem enxergar a articulação totalmente de lado), feita por dor que persistia 3 semanas depois de uma entorse. Não se veem lesões.",
+   "origDe": "legenda do autor no Commons"
+  },
   "rxa_sbo_m1": {
    "src": "img/exames/rxa_sbo_m1.jpg",
    "mini": "img/exames/mini/rxa_sbo_m1.jpg",
@@ -1475,7 +1565,11 @@ window.UPA_REAIS = {
     "rx_colles_m0",
     "rx_colles_m1"
    ],
-   "entorse": []
+   "entorse": [
+    "rx_tz_f",
+    "rx_tz_m",
+    "rx_tz_p"
+   ]
   },
   "tc_cranio": {
    "_": [

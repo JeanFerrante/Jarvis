@@ -128,6 +128,7 @@
     ((depois === 'aguarda' || depois === 'internado' || depois === 'vaga') && !!a && LEITOS.has(a.area));
   U.vaiPara = (p, seatId, depois, alvo) => {
     const a = seatId ? U.ASSENTOS[seatId] : null;
+    p.segura = false;
     p.pressa = comPressa(a, depois);
     p.seat = seatId || null;
     p.alvo = a ? { x: a.ax, z: a.az } : alvo || pontoEspera();
@@ -171,6 +172,7 @@
       const ch = cadeiraEspera();
       U.vaiPara(p, ch, 'esp_balcao');
     }
+    U.dica('porta', 'Paciente novo entrando. Não precisa esperar a ficha e a triagem: chegue perto e aperte E para atender ali mesmo (você classifica na hora), ou Q para mandar direto ao consultório, à sala vermelha, à observação ou à medicação.');
   };
   const chegaSamu = casoId => {
     const p = novoPac(casoId), c = caso(p);
@@ -183,7 +185,7 @@
     Som.sino();
     const eta = U.etaSamu ? U.etaSamu().find(e => e.pid === p.id) : null;
     aviso(`SAMU a caminho: ${c.resumo}. Chegada em cerca de ${eta ? eta.min : 8} min pela entrada de ambulâncias.`, 'alerta', 9);
-    U.dica('samu', 'Emergências do SAMU entram pela porta lateral da Sala Vermelha. Esteja lá quando a ambulância chegar.');
+    U.dica('samu', 'Emergências do SAMU entram pela porta lateral da Sala Vermelha. Receba a maca na porta: dá para atender ainda na maca (E) e escolher o leito (Q).');
   };
   // A ambulância chegou ao pátio: desembarca o paciente.
   U.ambNoPatio = job => {
@@ -194,12 +196,13 @@
       p.z = 15.4;
       p.ry = Math.PI;
       p.transp = true;
-      p.chegada = null;
+      // O relógio clínico começa no desembarque: dá para examinar, pedir exames e medicar ainda na maca.
+      p.chegada = S().t;
       p.atendidoEm = null;
       p.stab = 70;
-      const s = livres('sv')[0] || livres('corr')[0] || livres('obs')[0];
+      const s = leitoPara(p);
       U.vaiPara(p, s ? s.id : null, 'aguarda', s ? null : { x: 40, z: 9 });
-      aviso(`${p.nome} chegou com o SAMU. Vai para ${s ? s.nome : 'a Sala vermelha'}.`, 'alerta');
+      aviso(`${p.nome} chegou com o SAMU${s ? `. Vai para ${s.nome}` : ', mas não há leito livre: fica na maca até vagar um'}. Dá para atender já na maca.`, 'alerta');
     } else if (job.tipo === 'transf') {
       p.transp = true;
       U.vaiPara(p, null, 'embarque', { x: 43.1, z: 15.6 });
@@ -209,17 +212,23 @@
   // ---------------------------------------------------------------- filas internas
   const filaPara = (fase, seat, depois) => {
     if (ocupado(seat)) return;
-    const q = S().pac.filter(p => p.fase === fase).sort((a, b) => a.criado - b.criado)[0];
+    const q = S().pac.filter(p => p.fase === fase && !p.segura).sort((a, b) => a.criado - b.criado)[0];
     if (q) U.vaiPara(q, seat, depois);
+  };
+  const stabInicial = cor => (cor === 'vermelho' ? 72 : cor === 'laranja' ? 80 : 90);
+  // Leito livre conforme a gravidade: vermelho (e quem vem do SAMU) na sala vermelha; laranja na observação.
+  const leitoPara = p => {
+    const ordemA = p.cor === 'laranja' ? ['obs', 'corr', 'sv'] : ['sv', 'corr', 'obs'];
+    for (const k of ordemA) { const l = livres(k)[0]; if (l) return l; }
+    return null;
   };
   const classifica = p => {
     const c = caso(p), s = S();
     p.cor = c.cor;
     p.chegada = null;
-    p.stab = p.cor === 'vermelho' ? 72 : p.cor === 'laranja' ? 80 : 90;
+    p.stab = stabInicial(p.cor);
     let seat = null;
-    if (p.cor === 'vermelho') seat = livres('sv')[0] || livres('corr')[0] || livres('obs')[0];
-    else if (p.cor === 'laranja') seat = livres('obs')[0] || livres('corr')[0] || livres('sv')[0];
+    if (p.cor === 'vermelho' || p.cor === 'laranja') seat = leitoPara(p);
     if (!seat) { const ch = cadeiraEspera(); seat = ch && U.ASSENTOS[ch]; }
     U.vaiPara(p, seat ? seat.id : null, 'aguarda');
     const cor = CORES[p.cor];
@@ -228,13 +237,37 @@
     if (grave) { Som.alerta(); s.acel = false; } else Som.aviso();
     U.dica('classif', p.cor === 'vermelho' || p.cor === 'laranja'
       ? 'Pacientes graves vão direto para leito: atenda-os onde estão. A cor da pulseira diz o tempo máximo de espera.'
-      : 'Pacientes da sala de espera precisam ser chamados: vá à sua mesa no Consultório 1 e aperte E, ou aperte E ao lado do paciente.');
+      : 'Pacientes da sala de espera precisam ser chamados: vá à sua mesa no Consultório 1 e aperte E, ou chegue perto do paciente (E chama ou atende ali, Q encaminha).');
+  };
+  // Classificação feita pelo próprio médico, quando ele assume o paciente antes da triagem.
+  const assume = p => {
+    const s = S();
+    if (!p.cor) {
+      p.cor = caso(p).cor;
+      p.stab = stabInicial(p.cor);
+      const cor = CORES[p.cor], grave = p.cor === 'vermelho' || p.cor === 'laranja';
+      aviso(`Você classificou ${p.nome}: ${cor.n.toLowerCase()} (${cor.s.toLowerCase()}).`, grave ? 'alerta' : '');
+      if (grave) s.acel = false;
+    }
+    if (p.chegada == null) p.chegada = s.t;
   };
 
   // ---------------------------------------------------------------- chamar e atender
   const ordem = p => (p.cor ? CORES[p.cor].ordem : 9);
-  const naEspera = p => p.fase === 'aguarda' && (!p.seat || U.ASSENTOS[p.seat].area === 'espera');
+  // Na sala de espera, ainda sem médico (quem está na maca do SAMU nunca conta como espera).
+  const naEspera = p => p.fase === 'aguarda' && !p.transp && p.atendidoEm == null && (!p.seat || U.ASSENTOS[p.seat].area === 'espera');
   U.naEspera = naEspera;
+  const areaDe = p => { const a = p.seat && U.ASSENTOS[p.seat]; return a ? a.area : null; };
+  const PRE = new Set(['balcao', 'esp_balcao', 'triagem', 'esp_triagem']);
+  // Ainda fora de um local de atendimento e sem médico: entrando, na recepção, na triagem,
+  // na sala de espera ou a caminho dela. O médico pode atendê-lo ali mesmo ou encaminhá-lo.
+  const foraDoAtendimento = p => {
+    if (p.atendidoEm != null || p.transp || p.fin) return false;
+    if (PRE.has(p.fase)) return true;
+    if (p.fase === 'movendo') return PRE.has(p.depois) || (p.depois === 'aguarda' && (!p.seat || areaDe(p) === 'espera'));
+    return naEspera(p);
+  };
+  U.podeAtenderAqui = foraDoAtendimento;
   U.prioridade = (a, b) => ordem(a) - ordem(b) || (a.chegada ?? 1e9) - (b.chegada ?? 1e9);
   U.proximoDaFila = () => {
     const s = S(), sel = s.pac.find(p => p.id === s.sel && naEspera(p));
@@ -252,7 +285,80 @@
     aviso(`Chamando ${p.nome} ao Consultório 1.`, 'bom');
     return true;
   };
-  U.atendivel = p => ['consulta', 'medicacao', 'internado', 'vaga'].includes(p.fase) || (p.fase === 'aguarda' && !naEspera(p));
+  // Atendível: já num local de atendimento, ou a caminho de um (inclusive na maca do SAMU,
+  // antes de chegar ao leito, e quem foi chamado e ainda está andando até o consultório).
+  const DEST_ATEND = new Set(['consulta', 'medicacao', 'aguarda', 'internado', 'vaga']);
+  U.atendivel = p => ['consulta', 'medicacao', 'internado', 'vaga'].includes(p.fase) || (p.fase === 'aguarda' && !naEspera(p)) ||
+    (p.fase === 'movendo' && DEST_ATEND.has(p.depois) && (p.transp || p.atendidoEm != null || LEITOS.has(areaDe(p))));
+  // Atender ali mesmo: na recepção, na triagem, na espera ou no caminho. O médico classifica na
+  // hora, o paciente para onde está e a ficha abre. Ao fechar a ficha, ele segue para o lugar certo.
+  U.atendeAqui = p => {
+    const s = S();
+    assume(p);
+    if (p.fase === 'movendo') {
+      p.seat = null;
+      p.alvo = null;
+      p.depois = null;
+      p.postura = 'pe';
+      if (RT[p.id]) RT[p.id].cam = null;
+    }
+    p.fase = 'aguarda';
+    p.tm = s.t;
+    p.aqui = true;
+    if (p.postura === 'pe' && s.jog) p.ry = Math.atan2(s.jog.x - p.x, s.jog.z - p.z);
+    U.abreFicha(p);
+  };
+  // Depois de atendido fora de um local de atendimento: grave vai para leito; com exame ou
+  // medicação pendente, para a Medicação; senão aguarda a reavaliação na sala de espera.
+  const segueDepois = p => {
+    p.aqui = false;
+    const a = p.seat && U.ASSENTOS[p.seat];
+    const pend = Object.keys(p.ex).length || Object.keys(p.rx).length;
+    let l = null, depois = 'aguarda';
+    if (p.cor === 'vermelho' || p.cor === 'laranja') l = leitoPara(p);
+    if (!l && pend) { l = livres('med')[0] || null; if (l) depois = 'medicacao'; }
+    if (!l) {
+      if (a && a.area === 'espera') return;
+      const ch = cadeiraEspera();
+      l = ch ? U.ASSENTOS[ch] : null;
+    }
+    U.vaiPara(p, l ? l.id : null, depois);
+    aviso(`${U.primeiro(p)} foi ${l ? `para ${l.area === 'espera' ? 'a sala de espera' : l.nome}` : 'aguardar na sala de espera'}${pend ? '. Volte quando os resultados saírem' : ''}.`, '');
+  };
+  // Encaminhar (tecla Q): leva o paciente a outro setor sem passar pela fila da recepção.
+  const SETORES = [['cons', 'Consultório 1'], ['sv', 'Sala vermelha'], ['corr', 'Maca do corredor'], ['obs', 'Observação'], ['med', 'Medicação']];
+  const FASES_ENC = new Set(['aguarda', 'consulta', 'medicacao', 'movendo', ...PRE]);
+  U.opcoesEncaminhar = p => {
+    if (!p || p.fin || !FASES_ENC.has(p.fase)) return [];
+    if ((p.fase === 'movendo' && !(PRE.has(p.depois) || DEST_ATEND.has(p.depois))) || ['internado', 'vaga'].includes(p.depois)) return [];
+    const c = caso(p);
+    if (p.transp && c.chegaEmPCR && !p.posPCR) return [];
+    const deitado = p.transp || (p.postura === 'deit' && p.fase !== 'movendo');
+    const atual = areaDe(p), ops = [];
+    if (!deitado && foraDoAtendimento(p)) ops.push({ k: 'aqui', txt: 'Atender aqui', ok: true });
+    for (const [k, n] of SETORES) {
+      if (deitado && !LEITOS.has(k)) continue;
+      if (k === atual) continue;
+      const livre = k === 'cons' ? (ocupado('cons') ? 0 : 1) : livres(k).length;
+      ops.push({ k, txt: !livre ? `${n} (ocupado)` : k === 'cons' ? n : `${n} (${livre} ${livre > 1 ? 'livres' : 'livre'})`, ok: livre > 0 });
+    }
+    return ops;
+  };
+  U.encaminha = (p, k) => {
+    const o = U.opcoesEncaminhar(p).find(x => x.k === k);
+    if (!o || !o.ok) { Som.falha(); return false; }
+    if (k === 'aqui') { U.atendeAqui(p); return true; }
+    assume(p);
+    p.aqui = false;
+    if (k === 'cons') return U.chamar(p);
+    const s = S(), j = s.jog;
+    const l = livres(k).sort((a, b) => (j ? Math.hypot(a.x - j.x, a.z - j.z) - Math.hypot(b.x - j.x, b.z - j.z) : 0))[0];
+    if (p.postura === 'deit' && p.fase !== 'movendo') p.transp = true; // de leito para leito, vai de maca
+    U.vaiPara(p, l.id, k === 'med' ? 'medicacao' : 'aguarda');
+    Som.chamada();
+    aviso(`${p.nome} → ${l.nome}.`, 'bom');
+    return true;
+  };
 
   // ---------------------------------------------------------------- parada e óbito
   const iniciaPCR = (p, seg, chegou) => {
@@ -271,6 +377,8 @@
     p.fase = 'pcr';
     p.convulsiona = false;
     p.pcr = { rest: seg, ritmo: c.ritmo || 'aesp', chegou: !!chegou };
+    p.aqui = false;
+    if (U.fichaAtual && U.fichaAtual() === p) U.fechaFicha(true);
     s.acel = false;
     Som.alerta();
     aviso(`CÓDIGO AZUL: ${p.nome} em parada cardiorrespiratória (${U.local(p)}). Vá até o leito e inicie a RCP!`, 'alerta', 9);
@@ -344,7 +452,7 @@
   // Sala vermelha: a equipe está no leito e faz na hora. Em outros lugares, a enfermagem leva alguns minutos.
   const naSalaVermelha = p => {
     const a = p.seat && U.ASSENTOS[p.seat];
-    return !!a && a.area === 'sv' && p.fase !== 'movendo';
+    return (!!a && a.area === 'sv' && p.fase !== 'movendo') || (p.transp && p.via === 'samu');
   };
   U.naSalaVermelha = naSalaVermelha;
   const atrasoEnf = (p, m) => (naSalaVermelha(p) ? 0 : m.t ?? 2);
@@ -418,11 +526,15 @@
     filaPara('esp_triagem', 'triagem', 'triagem');
     for (const p of s.pac.slice()) {
       const c = caso(p);
-      if (p.fase === 'balcao' && s.t - p.tm > 1.3) {
+      if (p.segura) { /* o médico está decidindo para onde mandar */ } else if (p.fase === 'balcao' && s.t - p.tm > 1.3) {
         if (!ocupado('triagem')) U.vaiPara(p, 'triagem', 'triagem');
         else U.vaiPara(p, cadeiraEspera(), 'esp_triagem');
       } else if (p.fase === 'triagem' && s.t - p.tm > 2.6) classifica(p);
       if (p.fase === 'obito' && s.t - p.tObito > 30) { U.remove(p); continue; }
+      if (p.fase === 'aguarda' && p.transp && !p.seat && !p.segura) {
+        const l = leitoPara(p);
+        if (l) { U.vaiPara(p, l.id, 'aguarda'); aviso(`Leito livre: ${p.nome} vai da maca para ${l.nome}.`, ''); }
+      }
       if (p.fase === 'pcr') {
         if (!U.rcpAtivo || !U.rcpAtivo(p)) {
           p.pcr.rest -= dtReal;
@@ -508,6 +620,8 @@
     if (p.fase === 'movendo' && p.depois === 'saindo') return 'saindo';
     const a = p.seat && U.ASSENTOS[p.seat];
     if (a) return a.nome;
+    if (p.transp) return 'na maca do SAMU';
+    if (p.aqui) return 'Recepção';
     if (p.fase === 'movendo') return 'em deslocamento';
     return 'sala de espera';
   };
@@ -525,6 +639,8 @@
       default: break;
     }
     if (p.fase === 'movendo' && p.depois === 'saindo') return 'Indo embora';
+    if (p.transp && p.fase === 'movendo' && p.depois === 'aguarda') return `Na maca do SAMU, indo para ${p.seat ? U.ASSENTOS[p.seat].nome : 'a Sala vermelha'}`;
+    if (p.transp && p.fase === 'aguarda' && !p.seat) return 'Na maca, aguardando leito';
     if (p.fase === 'movendo' && p.seat === 'cons') return 'Indo ao consultório';
     if (p.fase === 'movendo' && !p.cor) return 'Chegando à recepção';
     const prontos = Object.keys(p.ex).filter(id => s.t >= p.ex[id].pronto && !p.exVisto[id]).length;
@@ -533,6 +649,7 @@
     if (pend) return `${U.local(p)} · aguardando exames`;
     if (p.atendidoEm == null && naEspera(p)) return `Na espera há ${Math.round(s.t - p.chegada)} min`;
     if (p.atendidoEm == null) return `${U.local(p)} · aguardando médico`;
+    if (p.fase === 'aguarda' && !p.fin && areaDe(p) === 'espera') return 'Sala de espera · aguardando reavaliação';
     return U.local(p);
   };
   // leitos com monitor multiparamétrico
@@ -731,9 +848,12 @@
     if (p.dest === 'obs') p.altaT = s.t + U.rint(90, 160);
     else p.vagaT = s.t + (p.cor === 'vermelho' || p.posPCR ? U.rint(20, 45) : U.rint(45, 100));
     const fase = p.dest === 'obs' ? 'internado' : 'vaga';
+    p.aqui = false;
     if (noLeito) { p.fase = fase; return; }
-    const l = livres('obs')[0] || livres('corr')[0];
+    const l = livres('obs')[0] || livres('corr')[0] || livres('sv')[0];
     if (l) U.vaiPara(p, l.id, fase);
+    // sem leito: não fica preso no balcão nem na triagem
+    else if (!a || a.area === 'balcao' || a.area === 'triagem') U.vaiPara(p, cadeiraEspera(), fase);
     else p.fase = fase;
   };
 
@@ -778,6 +898,7 @@
     $('#ficha').hidden = true;
     document.body.classList.remove('ficha-aberta');
     if (!p || silencio) return;
+    if (p.aqui && p.fase === 'aguarda' && !p.fin) segueDepois(p);
     if (p.fase === 'consulta' && !p.fin) {
       const pend = Object.keys(p.ex).length || Object.keys(p.rx).length;
       if (pend) {
@@ -801,7 +922,7 @@
   // linha do monitor no cabeçalho da ficha, para quem está monitorizado
   const monitorLinha = p => {
     const a = p.seat && U.ASSENTOS[p.seat];
-    if (p.fase === 'pcr' || !(a && LEITO_MON.has(a.area)) && p.aplic.mov == null) return '';
+    if (p.fase === 'pcr' || !(a && LEITO_MON.has(a.area)) && !(p.transp && p.via === 'samu') && p.aplic.mov == null) return '';
     const sv = vitais(p);
     const v = (k, txt) => `<span class="${alterado(k, sv[k]) ? 'alt' : ''}">${txt}</span>`;
     return `<div class="monitor" aria-label="Monitor">${v('pa', `PA ${sv.pa}`)}${v('fc', `FC ${sv.fc}`)}${v('sat', `SpO₂ ${sv.sat}%`)}${v('fr', `FR ${sv.fr}`)}</div>`;

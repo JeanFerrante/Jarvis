@@ -48,7 +48,7 @@
       if (p.fase === 'a_caminho') continue;
       const r = RT[p.id] || criaAtor(p), H = r.H, c = U.CASO[p.caso];
       let vel = 0;
-      if (p.fase === 'movendo') {
+      if (p.fase === 'movendo' && !p.segura) {
         if (!p.alvo) p.alvo = { x: p.x, z: p.z };
         // com pressa: corre (a maca também), e não desacelera com a ficha aberta
         vel = p.pressa ? (p.transp ? 3.3 : p.idade >= 65 ? 3.6 : 5.4) * Math.max(1, fator)

@@ -37,16 +37,35 @@ também funciona na maioria dos navegadores.
 
 - **W A S D**: andar. **Shift**: correr.
 - Câmera: arrastar com o mouse (qualquer botão) ou **setas** para girar; roda do mouse para zoom; **C** volta a câmera para trás do médico; clique duplo prende o mouse para olhar livre (Esc solta).
-- **E**: chamar o próximo paciente (na sua mesa do Consultório 1), chamar um paciente da espera, atender quem está em leito ou iniciar a RCP.
+- **E**: atender o paciente à sua frente onde ele estiver (entrando pela porta, no balcão da recepção, na triagem, na sala de espera, a caminho de um leito ou na maca do SAMU), chamar o próximo paciente (na sua mesa do Consultório 1) ou iniciar a RCP.
+- **Q**: encaminhar o paciente à sua frente direto a outro setor: Consultório 1, Sala vermelha, maca do corredor, Observação ou Medicação (escolha com **1** a **6**; o menu mostra quantos lugares estão livres). Na maca do SAMU, escolhe o leito.
 - **T**: acelerar o tempo. **Tab**: mostrar ou esconder a fila. **Esc**: limpar a busca, fechar a ficha ou pausar.
 - **+ e −**: mais ou menos pacientes chegando pela porta (veja Ritmo de chegada).
-- No celular: joystick à esquerda, botões **Agir** e **Correr** à direita; arrastar gira a câmera e o gesto de pinça dá zoom.
+- No celular: joystick à esquerda, botões **Agir**, **Levar** (encaminhar) e **Correr** à direita; arrastar gira a câmera e o gesto de pinça dá zoom.
 
 Fluxo de cada paciente: recepção → classificação de risco (Protocolo de
 Manchester) → espera ou leito → atendimento na ficha (anamnese, sinais vitais,
 exame físico, exames, prescrição) → conduta (diagnóstico e destino: alta,
 observação ou vaga pela regulação). Cada atendimento recebe nota, com
 explicação e uma pérola clínica.
+
+**Atendimento sem fila obrigatória.** Ninguém precisa sentar na recepção para
+ser atendido. Chegue perto de quem acabou de entrar, está no balcão ou na
+triagem: **E** atende ali mesmo (você faz a classificação de risco na hora e o
+paciente para onde está) e **Q** manda direto ao setor certo, sem passar pela
+fila. Ao fechar a ficha de quem foi atendido fora de um local de atendimento,
+ele segue sozinho: grave vai para leito, quem tem exame ou medicação pendente
+vai para a Medicação e o resto aguarda reavaliação na espera (de onde **E**
+reabre a ficha). Quem está andando até o consultório ou até um leito também
+pode ser atendido no caminho.
+
+**SAMU atendido na maca.** Assim que a ambulância chega ao pátio, o paciente
+já pode ser atendido na maca, antes de chegar ao leito: a ficha abre, o
+monitor do SAMU mostra os sinais vitais e a medicação é dada na hora, como na
+sala vermelha. **Q** troca o leito de destino. Se não houver leito livre, a
+maca espera no corredor e sobe sozinha para o primeiro leito que vagar. Quem
+chega em parada segue com o SAMU fazendo RCP até o leito, onde começa o código
+azul.
 
 Quem é chamado ao consultório ou vai para leito (sala vermelha, corredor,
 observação), medicação ou sala de procedimentos vai correndo, para não segurar
@@ -139,7 +158,7 @@ laudo do caso aparece a descrição original da imagem, traduzida, e embaixo o
 autor, o banco (com link) e a licença. Os laudos dos casos foram ajustados para
 bater com essas imagens (lado, tamanho e sinais).
 
-São 58 imagens reais: pneumonia, consolidação no leito, derrame, edema agudo
+São 61 imagens reais: pneumonia, consolidação no leito, derrame, edema agudo
 (asa de borboleta), DPOC, pneumotórax hipertensivo, obstrução intestinal em pé e
 deitado, fratura de Colles em PA e perfil, TC de crânio normal, hematoma
 extradural em lente biconvexa, AVC com artéria cerebral média hiperdensa e
@@ -157,14 +176,17 @@ volumoso, hiperinsuflação na asma, derrame pericárdico na pericardite (eixo l
 e 4 câmaras), VD dilatado com septo em “D” na TEP, sinal da estratosfera no modo M,
 veia cava colapsável (dengue e sepse) e pletórica (EAP e TEP) no modo M,
 colecistite no ultrassom e na TC, vesícula normal, cálculo de 6 mm no ureter
-distal esquerdo com hidronefrose na TC e obstrução de delgado na TC.
+distal esquerdo com hidronefrose na TC e obstrução de delgado na TC. Na décima
+segunda rodada entrou o raio-X de tornozelo normal da entorse, em frente,
+perfil e mortise (rotação interna de 15°), de um homem de 24 anos com dor
+depois de uma entorse.
 
 **Só imagem real, nada desenhado.** O jogo não desenha mais nenhuma imagem.
 Quando não há imagem real aberta que combine com o achado do caso, o exame
 mostra só o laudo, sem miniatura. Ficam só com o laudo, por enquanto: ultrassom
 do hemotórax, FAST positivo (trauma e ectópica), raio-X das costelas no trauma,
 ultrassom dos rins (pielonefrite e cólica) e do pâncreas, gestação de 9 semanas
-e biometria fetal, raio-X de tornozelo, de mão e de abdome normais, TC de
+e biometria fetal, raio-X de mão e de abdome normais, TC de
 abdome normal e pelve masculina. O Radiopaedia bloqueia download automático,
 por isso não entrou.
 
@@ -188,6 +210,9 @@ apenas redimensionadas; painéis de figuras CC BY e CC BY-NC-SA foram recortados
 | `rx_pnx_w` | Tórax · PA | Hellerhoff | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:09-01-Pneumothorax.png) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | `rx_pnxh_o` | Tórax · AP no leito | MedPix®, caso MPX2299 · O'Connor BMO | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX2299_synpic45682&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `rx_sepse_o` | Tórax · AP no leito | Indiana University / Indiana Network for Patient Care | [Open-i (NLM) · Indiana University Chest X-ray Collection](https://openi.nlm.nih.gov/detailedresult?img=CXR808_IM-2341-2001&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
+| `rx_tz_f` | Tornozelo E · frente | Mikael Häggström | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:X-ray_of_normal_ankle_-_frontal.jpg) | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
+| `rx_tz_m` | Tornozelo E · mortise (rotação interna de 15°) | Mikael Häggström | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:X-ray_of_normal_ankle_-_15_degrees_internal_rotation.jpg) | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
+| `rx_tz_p` | Tornozelo E · perfil | Mikael Häggström | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:X-ray_of_normal_ankle_-_lateral.jpg) | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 | `rxa_sbo_m1` | Abdome · em pé | MedPix®, caso MPX1419 · Shogan PJS | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1419_synpic43431&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `rxa_sbo_m2` | Abdome · deitado (AP) | MedPix®, caso MPX1419 · Shogan PJS | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1419_synpic43432&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `tc_apend_o` | TC de abdome · fossa ilíaca D | MedPix®, caso MPX1081 · Patterson RAP | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1081_synpic24311&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
