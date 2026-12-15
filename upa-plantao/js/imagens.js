@@ -1232,7 +1232,7 @@ window.UPA_IMG = (() => {
         c.fillStyle = cz(0.49);
         c.fill(curva([[0.14, 0.28], [0.25, 0.19], [0.22, 0.24], [0.13, 0.35], [0.11, 0.5], [0.09, 0.44]].map(q => P(...q))));
         c.fill(curva([[0.35, 0.73], [0.42, 0.72], [0.4, 0.75], [0.33, 0.77]].map(q => P(...q))));
-        ach.push({ t: 'seta', x: 0.8, y: 0.56, dx: -0.16, dy: -0.36, txt: 'Laceração esplênica profunda, até o hilo (grau IV)' });
+        ach.push({ t: 'seta', x: 0.8, y: 0.56, dx: -0.16, dy: -0.36, txt: 'Laceração esplênica profunda, até a cápsula' });
         ach.push({ t: 'seta', x: 0.9, y: 0.55, dx: 0.0, dy: 0.32, txt: 'Hematoma periesplênico' });
         ach.push({ t: 'seta', x: 0.12, y: 0.4, dx: 0.08, dy: -0.27, txt: 'Hemoperitônio peri-hepático' });
       }
@@ -1327,7 +1327,7 @@ window.UPA_IMG = (() => {
       if (o.apendicite) {
         estranha.push([0.37, 0.56, 60]);
         circ(0.365, 0.565, 11, 0.7); circ(0.365, 0.565, 6, 0.42); circ(0.368, 0.56, 3.5, 1);
-        ach.push({ t: 'seta', x: 0.38, y: 0.575, dx: 0.17, dy: 0.24, txt: 'Apêndice espessado (11 mm) com realce da parede' });
+        ach.push({ t: 'seta', x: 0.38, y: 0.575, dx: 0.17, dy: 0.24, txt: 'Apêndice espessado com realce da parede' });
         ach.push({ t: 'seta', x: 0.368, y: 0.56, dx: -0.1, dy: -0.36, txt: 'Apendicolito' });
         ach.push({ t: 'circ', x: 0.37, y: 0.56, rx: 0.09, ry: 0.11, txt: 'Densificação da gordura periapendicular' });
       } else { circ(0.36, 0.56, 6, 0.6); circ(0.36, 0.56, 3, 0.2); }
@@ -2158,12 +2158,24 @@ window.UPA_IMG = (() => {
       pnxhiper: [['usMPulmao', { tipo: 'codigo' }, 'Hemitórax E · modo M'], ['usMVCI', { pletorica: 1 }, 'Veia cava inferior · modo M']]
     }
   };
-  const vistas = (caso, ex, sexo) => {
+  // Imagens reais de bancos didáticos (js/exames_reais.js): REAL[id] = { src, mini, tit, banco, autor, lic,
+  // licUrl, url, ach, orig }; VISR[exame][caso] = lista de vistas. '_' vale para todos; '_F'/'_M' pelo sexo.
+  // Cada item da lista é o id de uma imagem real ou um número: a vista desenhada de mesmo índice em VIS.
+  const REAL = () => (window.UPA_REAIS && window.UPA_REAIS.IMG) || {};
+  const VISR = () => (window.UPA_REAIS && window.UPA_REAIS.VIS) || {};
+  const desenhadas = (caso, ex, sexo) => {
     const t = VIS[ex];
     if (!t) return [];
     let L = t[caso] || t._;
     if (typeof L === 'function') L = L(sexo);
     return L.map(([fn, op, tit]) => ({ fn, op: Object.assign({ fem: sexo === 'F' }, op), tit }));
+  };
+  const vistas = (caso, ex, sexo) => {
+    const D = desenhadas(caso, ex, sexo), t = VISR()[ex];
+    const L = t && (t[caso] || t[sexo === 'F' ? '_F' : '_M'] || t._);
+    if (!L || !L.length) return D;
+    const out = L.map(it => typeof it === 'number' ? D[it] : REAL()[it] && { real: it, tit: REAL()[it].tit });
+    return out.every(Boolean) ? out : D;
   };
   // imagens grandes ficam num cache curto (cada uma ocupa ~1 MB); as miniaturas, num cache permanente.
   const grandes = new Map(), minis = new Map();
@@ -2172,6 +2184,7 @@ window.UPA_IMG = (() => {
     if (grandes.has(k)) { const v = grandes.get(k); grandes.delete(k); grandes.set(k, v); return v; }
     const v = vistas(caso, ex, sexo)[i];
     if (!v) return null;
+    if (v.real) { const f = REAL()[v.real]; return Object.assign({ real: true, id: v.real, ach: [] }, f); }
     semeia(k);
     const r = DES[v.fn](v.op);
     const out = { cv: r.cv, ach: r.ach || [], tit: v.tit };
@@ -2184,6 +2197,7 @@ window.UPA_IMG = (() => {
     if (minis.has(k)) return minis.get(k);
     const im = imagem(caso, ex, sexo, i);
     if (!im) return '';
+    if (im.real) return im.mini || im.src;
     const h = Math.round((larg * im.cv.height) / im.cv.width), t = tela(larg, h), c = t.getContext('2d');
     c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
     c.drawImage(im.cv, 0, 0, larg, h);
@@ -2191,7 +2205,11 @@ window.UPA_IMG = (() => {
     minis.set(k, url);
     return url;
   };
-  const temMini = (caso, ex, sexo, i, larg = 132) => minis.get(`${caso}|${ex}|${sexo}|${i}|${larg}`) || '';
+  const temMini = (caso, ex, sexo, i, larg = 132) => {
+    const v = vistas(caso, ex, sexo)[i];
+    if (v && v.real) { const f = REAL()[v.real]; return f.mini || f.src; }
+    return minis.get(`${caso}|${ex}|${sexo}|${i}|${larg}`) || '';
+  };
 
   const DES = { rxTorax, rxAbdome, rxMembro, tcCranio, tcAbdome, usRim, usFast, usPelve, usVesicula, usApendice, usBexigaCalculo, usPancreas, usUtero, usAnexo, usFeto, usVeia, usPulmao, usPSAX, usA4C, usMPulmao, usMVE, usMVCI };
   return Object.assign({ anota, semeia, vistas, imagem, miniatura, temMini, VIS }, DES);

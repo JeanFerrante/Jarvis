@@ -1,0 +1,857 @@
+/* Plantão na UPA — imagens reais de bancos didáticos (outros pacientes), com créditos e licenças.
+   Gerado por gera_reais.py: Wikimedia Commons e Open-i (NLM: MedPix®, Indiana University Chest X-ray, PubMed Central).
+   Uso pessoal e didático, não comercial. VIS[exame][caso]: id de imagem real ou número da vista desenhada. */
+window.UPA_REAIS = {
+ "IMG": {
+  "rx_colles_m0": {
+   "src": "img/exames/rx_colles_m0.jpg",
+   "mini": "img/exames/mini/rx_colles_m0.jpg",
+   "tit": "Punho · PA",
+   "banco": "Open-i (NLM) · MedPix®",
+   "autor": "MedPix®, caso MPX1572 · Shogan PJS",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=MPX1572_synpic38125&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.4,
+     "y": 0.535,
+     "rx": 0.14,
+     "ry": 0.06,
+     "txt": "Fratura transversa do rádio distal"
+    }
+   ],
+   "orig": "Fratura transversa do rádio distal, da face volar à dorsal, com impacção, angulação e desvio dorsais acentuados do fragmento distal, sem acometer a articulação. Rádio encurtado (desvio em baioneta). Sem fratura do estiloide ulnar. Mulher de 53 anos após queda com a mão espalmada: fratura de Colles (Frykman I).",
+   "origDe": "achados do caso no MedPix"
+  },
+  "rx_colles_m1": {
+   "src": "img/exames/rx_colles_m1.jpg",
+   "mini": "img/exames/mini/rx_colles_m1.jpg",
+   "tit": "Punho · perfil",
+   "banco": "Open-i (NLM) · MedPix®",
+   "autor": "MedPix®, caso MPX1572 · Shogan PJS",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=MPX1572_synpic38124&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.58,
+     "y": 0.72,
+     "rx": 0.13,
+     "ry": 0.08,
+     "txt": "Angulação dorsal do fragmento distal (“garfo”)"
+    }
+   ],
+   "orig": "Perfil do punho: fratura transversa do rádio distal com impacção e angulação e desvio dorsais acentuados do fragmento distal (deformidade em “dorso de garfo”), sem acometimento articular.",
+   "origDe": "achados do caso no MedPix"
+  },
+  "rx_derr_o1": {
+   "src": "img/exames/rx_derr_o1.jpg",
+   "mini": "img/exames/mini/rx_derr_o1.jpg",
+   "tit": "Tórax · PA",
+   "banco": "Open-i (NLM) · Indiana University Chest X-ray Collection",
+   "autor": "Indiana University / Indiana Network for Patient Care",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=CXR3451_IM-1674-1001&req=4",
+   "ach": [
+    {
+     "t": "seta",
+     "x": 0.19,
+     "y": 0.575,
+     "dx": 0.12,
+     "dy": 0.17,
+     "txt": "Seio costofrênico D velado: pequeno derrame"
+    }
+   ],
+   "orig": "Achados: coração de tamanho normal, mediastino estável, linfonodos calcificados. Pequeno derrame pleural à direita versus espessamento pleural; deformidades de arcos costais inferiores direitos (antigas). Impressão: velamento estável do seio costofrênico direito, por pequeno derrame ou espessamento.",
+   "origDe": "laudo do radiologista, Indiana University"
+  },
+  "rx_dpoc_o1": {
+   "src": "img/exames/rx_dpoc_o1.jpg",
+   "mini": "img/exames/mini/rx_dpoc_o1.jpg",
+   "tit": "Tórax · PA",
+   "banco": "Open-i (NLM) · Indiana University Chest X-ray Collection",
+   "autor": "Indiana University / Indiana Network for Patient Care",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=CXR3995_IM-2046-1001&req=4",
+   "ach": [
+    {
+     "t": "seta",
+     "x": 0.3,
+     "y": 0.795,
+     "dx": -0.0,
+     "dy": 0.13,
+     "txt": "Cúpulas diafragmáticas rebaixadas e retificadas"
+    },
+    {
+     "t": "circ",
+     "x": 0.36,
+     "y": 0.45,
+     "rx": 0.13,
+     "ry": 0.22,
+     "txt": "Pulmões hiperinsuflados"
+    }
+   ],
+   "orig": "Achados: silhueta cardiomediastinal e vasos pulmonares normais. Pulmões discretamente hiperinsuflados, com retificação dos diafragmas e aumento do espaço claro retroesternal. Resolução de infiltrados bibasais prévios. Sem consolidação focal, pneumotórax ou derrame. Impressão: hiperinsuflação com alterações crônicas de enfisema.",
+   "origDe": "laudo do radiologista, Indiana University"
+  },
+  "rx_eap": {
+   "src": "img/exames/rx_eap.jpg",
+   "mini": "img/exames/mini/rx_eap.jpg",
+   "tit": "Tórax · AP",
+   "banco": "Wikimedia Commons",
+   "autor": "Hellerhoff",
+   "lic": "CC BY-SA 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Schmetterlingsoedem_bei_kardialer_Dekompensation_64W_-_CR_ap_-_001.jpg",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.33,
+     "y": 0.46,
+     "rx": 0.14,
+     "ry": 0.2,
+     "txt": "Edema alveolar peri-hilar"
+    },
+    {
+     "t": "circ",
+     "x": 0.68,
+     "y": 0.46,
+     "rx": 0.13,
+     "ry": 0.2,
+     "txt": "“Asa de borboleta”"
+    }
+   ],
+   "orig": "Edema pulmonar em “asa de borboleta” na descompensação cardíaca (legenda original em alemão: Schmetterlingsödem bei kardialer Dekompensation).",
+   "origDe": "legenda do autor no Commons"
+  },
+  "rx_normal": {
+   "src": "img/exames/rx_normal.jpg",
+   "mini": "img/exames/mini/rx_normal.jpg",
+   "tit": "Tórax · PA",
+   "banco": "Wikimedia Commons",
+   "autor": "Mikael Häggström",
+   "lic": "CC0",
+   "licUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "url": "https://commons.wikimedia.org/wiki/File:Normal_posteroanterior_(PA)_chest_radiograph_(X-ray).jpg",
+   "ach": [],
+   "orig": "Radiografia de tórax em PA de mulher de 21 anos com dor no hemitórax esquerdo após trombada num jogo de futebol. Tórax normal, sem sinais de lesão. “Dx” e “Sin” marcam os lados direito e esquerdo.",
+   "origDe": "legenda do autor no Commons"
+  },
+  "rx_pac_o6": {
+   "src": "img/exames/rx_pac_o6.jpg",
+   "mini": "img/exames/mini/rx_pac_o6.jpg",
+   "tit": "Tórax · PA",
+   "banco": "Open-i (NLM) · Indiana University Chest X-ray Collection",
+   "autor": "Indiana University / Indiana Network for Patient Care",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=CXR3108_IM-1457-1001&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.3,
+     "y": 0.66,
+     "rx": 0.11,
+     "ry": 0.11,
+     "txt": "Consolidação no lobo inferior D"
+    }
+   ],
+   "orig": "Achados: doença do espaço aéreo no lobo inferior direito, vista por trás da cúpula diafragmática direita no PA e bem vista também no perfil. Restante dos pulmões limpo. Coração e vasos pulmonares normais; contornos do mediastino normais. Impressão: pneumonia do lobo inferior direito.",
+   "origDe": "laudo do radiologista, Indiana University"
+  },
+  "rx_pnxh_o": {
+   "src": "img/exames/rx_pnxh_o.jpg",
+   "mini": "img/exames/mini/rx_pnxh_o.jpg",
+   "tit": "Tórax · AP no leito",
+   "banco": "Open-i (NLM) · MedPix®",
+   "autor": "MedPix®, caso MPX2299 · O'Connor BMO",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=MPX2299_synpic45682&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.67,
+     "y": 0.38,
+     "rx": 0.13,
+     "ry": 0.2,
+     "txt": "Sem trama pulmonar à E"
+    },
+    {
+     "t": "seta",
+     "x": 0.6,
+     "y": 0.5,
+     "dx": -0.15,
+     "dy": 0.33,
+     "txt": "Borda do pulmão E colapsado"
+    },
+    {
+     "t": "seta",
+     "x": 0.43,
+     "y": 0.15,
+     "dx": -0.22,
+     "dy": 0.1,
+     "txt": "Traqueia e mediastino desviados para a D"
+    }
+   ],
+   "orig": "Radiografia de tórax AP (portátil): pneumotórax volumoso à esquerda, com desvio da traqueia e do mediastino para a direita. O pulmão direito continua aerado. Ossos e partes moles sem alterações. Diagnóstico: pneumotórax hipertensivo, resolvido com descompressão pleural e drenagem torácica.",
+   "origDe": "achados do caso no MedPix"
+  },
+  "rx_sepse_o": {
+   "src": "img/exames/rx_sepse_o.jpg",
+   "mini": "img/exames/mini/rx_sepse_o.jpg",
+   "tit": "Tórax · AP no leito",
+   "banco": "Open-i (NLM) · Indiana University Chest X-ray Collection",
+   "autor": "Indiana University / Indiana Network for Patient Care",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=CXR808_IM-2341-2001&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.67,
+     "y": 0.62,
+     "rx": 0.12,
+     "ry": 0.12,
+     "txt": "Consolidação no lobo inferior E"
+    }
+   ],
+   "orig": "Indicação: falta de ar. Achados: pulmões com volumes baixos. Cicatriz ou atelectasia subsegmentar na base direita. No lobo inferior esquerdo, doença do espaço aéreo compatível com pneumonia. Sem pneumotórax. Coração e mediastino estáveis para os volumes pulmonares. Impressão: pneumonia do lobo inferior esquerdo e mínima atelectasia na base direita.",
+   "origDe": "laudo do radiologista, Indiana University"
+  },
+  "rxa_sbo_m1": {
+   "src": "img/exames/rxa_sbo_m1.jpg",
+   "mini": "img/exames/mini/rxa_sbo_m1.jpg",
+   "tit": "Abdome · em pé",
+   "banco": "Open-i (NLM) · MedPix®",
+   "autor": "MedPix®, caso MPX1419 · Shogan PJS",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=MPX1419_synpic43431&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.5,
+     "y": 0.38,
+     "rx": 0.22,
+     "ry": 0.09,
+     "txt": "Níveis hidroaéreos em alturas diferentes"
+    }
+   ],
+   "orig": "Radiografia de abdome em pé (AP): níveis hidroaéreos em alturas diferentes no mesoabdome, delgado dilatado e pouco gás projetado sobre o reto. (Caso do MedPix: obstrução por tumor de ceco num homem de 42 anos.)",
+   "origDe": "achados do caso no MedPix"
+  },
+  "rxa_sbo_m2": {
+   "src": "img/exames/rxa_sbo_m2.jpg",
+   "mini": "img/exames/mini/rxa_sbo_m2.jpg",
+   "tit": "Abdome · deitado (AP)",
+   "banco": "Open-i (NLM) · MedPix®",
+   "autor": "MedPix®, caso MPX1419 · Shogan PJS",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=MPX1419_synpic43432&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.6,
+     "y": 0.26,
+     "rx": 0.32,
+     "ry": 0.15,
+     "txt": "Alças de delgado distendidas"
+    }
+   ],
+   "orig": "Radiografia de abdome deitado (AP): alças de intestino delgado dilatadas, fezes no quadrante inferior direito e pouco gás sobre o reto.",
+   "origDe": "achados do caso no MedPix"
+  },
+  "tc_apend_o": {
+   "src": "img/exames/tc_apend_o.jpg",
+   "mini": "img/exames/mini/tc_apend_o.jpg",
+   "tit": "TC de abdome · fossa ilíaca D",
+   "banco": "Open-i (NLM) · MedPix®",
+   "autor": "MedPix®, caso MPX1081 · Patterson RAP",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=MPX1081_synpic24311&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.29,
+     "y": 0.41,
+     "rx": 0.1,
+     "ry": 0.11,
+     "txt": "Apêndice espessado, gordura densificada"
+    }
+   ],
+   "orig": "TC de abdome com contraste: sinal da “ponta de flecha” no apêndice (contraste do ceco afunilando para o óstio obstruído). Apêndice espessado, possível apendicolito. Íleo terminal e ceco normais, sem edema. Mulher de 34 anos com dor periumbilical migrando para a fossa ilíaca direita há 30 h; apendicite aguda confirmada na cirurgia.",
+   "origDe": "achados do caso no MedPix"
+  },
+  "tc_baco_o": {
+   "src": "img/exames/tc_baco_o.jpg",
+   "mini": "img/exames/mini/tc_baco_o.jpg",
+   "tit": "TC de abdome · baço",
+   "banco": "Open-i (NLM) · MedPix®",
+   "autor": "MedPix®, caso MPX1844 · Herzog LBH",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=MPX1844_synpic20208&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.82,
+     "y": 0.58,
+     "rx": 0.11,
+     "ry": 0.14,
+     "txt": "Laceração esplênica"
+    }
+   ],
+   "orig": "TC helicoidal com contraste: defeito irregular no meio do parênquima esplênico, estendendo-se até a cápsula. Líquido junto ao fígado e ao baço, compatível com hemoperitônio. Sem extravasamento ativo de contraste neste paciente estável. Homem de 20 anos, acidente de mountain bike.",
+   "origDe": "achados do caso no MedPix"
+  },
+  "tc_crn_m3": {
+   "src": "img/exames/tc_crn_m3.jpg",
+   "mini": "img/exames/mini/tc_crn_m3.jpg",
+   "tit": "TC de crânio · fossa posterior",
+   "banco": "Open-i (NLM) · MedPix®",
+   "autor": "MedPix®, caso MPX2388 · Sloan DMS",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=MPX2388_synpic34942&req=4",
+   "ach": [],
+   "orig": "TC de crânio sem contraste, cortes da fossa posterior, poucas horas após a chegada: sem alterações agudas.",
+   "origDe": "achados do caso no MedPix"
+  },
+  "tc_crn_m4": {
+   "src": "img/exames/tc_crn_m4.jpg",
+   "mini": "img/exames/mini/tc_crn_m4.jpg",
+   "tit": "TC de crânio · supratentorial",
+   "banco": "Open-i (NLM) · MedPix®",
+   "autor": "MedPix®, caso MPX2388 · Sloan DMS",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=MPX2388_synpic34943&req=4",
+   "ach": [],
+   "orig": "TC de crânio sem contraste feita poucas horas após a chegada: sem infarto, inflamação ou sangramento (exame considerado normal).",
+   "origDe": "achados do caso no MedPix"
+  },
+  "tc_edh_d1": {
+   "src": "img/exames/tc_edh_d1.jpg",
+   "mini": "img/exames/mini/tc_edh_d1.jpg",
+   "tit": "TC de crânio · corte temporal",
+   "banco": "Open-i (NLM) · MedPix®",
+   "autor": "MedPix®, caso MPX2427 · Kinn ENK",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=MPX2427_synpic4860&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.18,
+     "y": 0.58,
+     "rx": 0.075,
+     "ry": 0.16,
+     "txt": "Hematoma extradural D em lente biconvexa"
+    }
+   ],
+   "orig": "Hematoma extradural temporo-occipital direito, com leve efeito de massa sobre o ventrículo lateral direito. Menino de 5 anos após queda de um carrinho de supermercado, com letargia e cefaleia (imagem de outro paciente, usada aqui pelo formato típico do hematoma).",
+   "origDe": "achados do caso no MedPix"
+  },
+  "tc_edh_d2": {
+   "src": "img/exames/tc_edh_d2.jpg",
+   "mini": "img/exames/mini/tc_edh_d2.jpg",
+   "tit": "TC de crânio · corte mais alto",
+   "banco": "Open-i (NLM) · MedPix®",
+   "autor": "MedPix®, caso MPX2427 · Kinn ENK",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=MPX2427_synpic4861&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.165,
+     "y": 0.56,
+     "rx": 0.075,
+     "ry": 0.17,
+     "txt": "Hematoma extradural D em lente biconvexa"
+    }
+   ],
+   "orig": "Hematoma extradural temporo-occipital direito, com leve efeito de massa sobre o ventrículo lateral direito. Menino de 5 anos após queda de um carrinho de supermercado, com letargia e cefaleia (imagem de outro paciente, usada aqui pelo formato típico do hematoma).",
+   "origDe": "achados do caso no MedPix"
+  },
+  "tc_panc_o0": {
+   "src": "img/exames/tc_panc_o0.jpg",
+   "mini": "img/exames/mini/tc_panc_o0.jpg",
+   "tit": "TC de abdome · pâncreas",
+   "banco": "Open-i (NLM) · MedPix®",
+   "autor": "MedPix®, caso MPX2373 · Galifianakis AG",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=MPX2373_synpic40313&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.52,
+     "y": 0.47,
+     "rx": 0.17,
+     "ry": 0.09,
+     "txt": "Pâncreas aumentado, edemaciado e de contornos borrados"
+    }
+   ],
+   "orig": "TC do abdome superior: pâncreas difusamente aumentado e edemaciado, de contornos mal definidos, com flegmão ao redor (tecido de partes moles substituindo a gordura retroperitoneal). Homem de 54 anos: pancreatite aguda.",
+   "origDe": "achados do caso no MedPix"
+  },
+  "us_apend_o0": {
+   "src": "img/exames/us_apend_o0.jpg",
+   "mini": "img/exames/mini/us_apend_o0.jpg",
+   "tit": "Fossa ilíaca D · longitudinal",
+   "banco": "Open-i (NLM) · MedPix®",
+   "autor": "MedPix®, caso MPX1753 · Shogan PJS",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=MPX1753_synpic48025&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.56,
+     "y": 0.6,
+     "rx": 0.3,
+     "ry": 0.1,
+     "txt": "Apêndice dilatado, de fundo cego, não compressível"
+    }
+   ],
+   "orig": "Ultrassom longitudinal da fossa ilíaca direita: apêndice inflamado — estrutura tubular de fundo cego, dilatada, com líquido, não compressível, de 8 mm, com aumento da ecogenicidade ao redor (infiltração da gordura). Menino de 12 anos com dor na fossa ilíaca direita.",
+   "origDe": "achados do caso no MedPix"
+  },
+  "us_apend_o1": {
+   "src": "img/exames/us_apend_o1.jpg",
+   "mini": "img/exames/mini/us_apend_o1.jpg",
+   "tit": "Fossa ilíaca D · transversal",
+   "banco": "Open-i (NLM) · MedPix®",
+   "autor": "MedPix®, caso MPX1753 · Shogan PJS",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=MPX1753_synpic48026&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.48,
+     "y": 0.5,
+     "rx": 0.12,
+     "ry": 0.13,
+     "txt": "Apêndice em alvo, 8 mm"
+    }
+   ],
+   "orig": "Corte transversal na fossa ilíaca direita: apêndice inflamado de 8 mm, não compressível, com aspecto em alvo (luz com líquido e submucosa ecogênica preservada) e gordura periapendicular ecogênica.",
+   "origDe": "achados do caso no MedPix"
+  },
+  "us_cons_p0": {
+   "src": "img/exames/us_cons_p0.jpg",
+   "mini": "img/exames/mini/us_cons_p0.jpg",
+   "tit": "Pulmão · consolidação",
+   "banco": "Open-i (NLM) · PubMed Central PMC9181291",
+   "autor": "Mongodi S et al. (2022)",
+   "lic": "CC BY 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC9181291_jcm-11-03001-g001&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.75,
+     "y": 0.66,
+     "rx": 0.11,
+     "ry": 0.2,
+     "txt": "Broncograma aéreo arborescente"
+    }
+   ],
+   "orig": "Ultrassom pulmonar com broncograma aéreo linear-arborescente típico, região posterior. (A) Na expiração, padrão “tecidual” de consolidação (c) e pequeno derrame (*). (B) Na inspiração surge o broncograma aéreo (setas amarelas), sinal muito específico de pneumonia.",
+   "origDe": "legenda do artigo"
+  },
+  "us_dng_p0": {
+   "src": "img/exames/us_dng_p0.jpg",
+   "mini": "img/exames/mini/us_dng_p0.jpg",
+   "tit": "Pelve · fundo de saco",
+   "banco": "Open-i (NLM) · PubMed Central PMC3988603",
+   "autor": "Santhosh VR et al. (2014)",
+   "lic": "CC BY-NC-SA 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC3988603_JCIS-4-14-g003&req=4",
+   "ach": [
+    {
+     "t": "seta",
+     "x": 0.44,
+     "y": 0.47,
+     "dx": -0.2,
+     "dy": 0.25,
+     "txt": "Líquido livre ao redor da bexiga"
+    }
+   ],
+   "orig": "Homem de 24 anos com febre e dengue confirmada: quantidade moderada de líquido livre na cavidade peritoneal ao redor da bexiga (“UB”), além de espessamento da parede da vesícula e derrame pleural.",
+   "origDe": "legenda do artigo"
+  },
+  "us_dng_p7": {
+   "src": "img/exames/us_dng_p7.jpg",
+   "mini": "img/exames/mini/us_dng_p7.jpg",
+   "tit": "Vesícula biliar",
+   "banco": "Open-i (NLM) · PubMed Central PMC3988603",
+   "autor": "Santhosh VR et al. (2014)",
+   "lic": "CC BY-NC-SA 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC3988603_JCIS-4-14-g002&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.52,
+     "y": 0.47,
+     "rx": 0.3,
+     "ry": 0.22,
+     "txt": "Parede da vesícula espessada e edemaciada"
+    }
+   ],
+   "orig": "Homem de 32 anos com febre e plaquetopenia, com dengue: parede da vesícula biliar espessada e edemaciada (pontas de seta).",
+   "origDe": "legenda do artigo"
+  },
+  "us_dng_p8": {
+   "src": "img/exames/us_dng_p8.jpg",
+   "mini": "img/exames/mini/us_dng_p8.jpg",
+   "tit": "Base D · derrame",
+   "banco": "Open-i (NLM) · PubMed Central PMC3988603",
+   "autor": "Santhosh VR et al. (2014)",
+   "lic": "CC BY-NC-SA 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC3988603_JCIS-4-14-g004&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.5,
+     "y": 0.79,
+     "rx": 0.24,
+     "ry": 0.06,
+     "txt": "Pequeno derrame pleural D acima do diafragma"
+    }
+   ],
+   "orig": "Mulher de 28 anos com febre, plaquetopenia e dengue: derrame pleural mínimo à direita, acima do diafragma (“RT PLEURAL EFFUSION”).",
+   "origDe": "legenda do artigo"
+  },
+  "us_ect_o10": {
+   "src": "img/exames/us_ect_o10.jpg",
+   "mini": "img/exames/mini/us_ect_o10.jpg",
+   "tit": "Anexo D · transvaginal",
+   "banco": "Open-i (NLM) · MedPix®",
+   "autor": "MedPix®, caso MPX2259 · Yu VYY",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=MPX2259_synpic50689&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.76,
+     "y": 0.5,
+     "rx": 0.11,
+     "ry": 0.11,
+     "txt": "Massa anexial D (gestação ectópica)"
+    }
+   ],
+   "orig": "Massa anexial direita anormal, medida. Mulher G4P3 com sangramento irregular e cólica na fossa ilíaca direita; útero sem gestação intrauterina, ovários normais e massa anexial direita com “anel de fogo”: gravidez ectópica.",
+   "origDe": "achados do caso no MedPix"
+  },
+  "us_ect_o11": {
+   "src": "img/exames/us_ect_o11.jpg",
+   "mini": "img/exames/mini/us_ect_o11.jpg",
+   "tit": "Anexo D · Doppler colorido",
+   "banco": "Open-i (NLM) · MedPix®",
+   "autor": "MedPix®, caso MPX2259 · Yu VYY",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=MPX2259_synpic50690&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.5,
+     "y": 0.5,
+     "rx": 0.14,
+     "ry": 0.11,
+     "txt": "“Anel de fogo” ao redor da massa"
+    }
+   ],
+   "orig": "Doppler colorido mostrando o característico “anel de fogo” ao redor da massa anexial direita (gravidez ectópica).",
+   "origDe": "achados do caso no MedPix"
+  },
+  "us_ect_o6": {
+   "src": "img/exames/us_ect_o6.jpg",
+   "mini": "img/exames/mini/us_ect_o6.jpg",
+   "tit": "Útero · transvaginal",
+   "banco": "Open-i (NLM) · MedPix®",
+   "autor": "MedPix®, caso MPX2259 · Yu VYY",
+   "lic": "CC BY-NC-ND 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=MPX2259_synpic50685&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.47,
+     "y": 0.42,
+     "rx": 0.2,
+     "ry": 0.1,
+     "txt": "Endométrio sem saco gestacional"
+    }
+   ],
+   "orig": "Útero com eco endometrial e sem gestação intrauterina.",
+   "origDe": "achados do caso no MedPix"
+  },
+  "us_juv_p0": {
+   "src": "img/exames/us_juv_p0.jpg",
+   "mini": "img/exames/mini/us_juv_p0.jpg",
+   "tit": "Bexiga · junção ureterovesical",
+   "banco": "Open-i (NLM) · PubMed Central PMC12374378",
+   "autor": "Yang T et al. (2025)",
+   "lic": "CC BY 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC12374378_12894_2025_1890_Fig1_HTML&req=4",
+   "ach": [
+    {
+     "t": "seta",
+     "x": 0.445,
+     "y": 0.745,
+     "dx": -0.13,
+     "dy": -0.28,
+     "txt": "Cálculo na junção ureterovesical"
+    }
+   ],
+   "orig": "Ultrassom de cálculo na junção ureterovesical (estudo sobre a espessura da parede do ureter para prever a eliminação espontânea de cálculos de até 10 mm).",
+   "origDe": "legenda do artigo"
+  },
+  "us_lus_A": {
+   "src": "img/exames/us_lus_A.jpg",
+   "mini": "img/exames/mini/us_lus_A.jpg",
+   "tit": "Pulmão · modo B",
+   "banco": "Open-i (NLM) · PubMed Central PMC11674558",
+   "autor": "Hsu NC et al. (2024)",
+   "lic": "CC BY 4.0 · recortada",
+   "licUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC11674558_diagnostics-14-02799-g002&req=4",
+   "ach": [
+    {
+     "t": "seta",
+     "x": 0.5,
+     "y": 0.42,
+     "dx": 0.22,
+     "dy": 0.1,
+     "txt": "Linha A (reverberação horizontal da pleura)"
+    },
+    {
+     "t": "seta",
+     "x": 0.5,
+     "y": 0.235,
+     "dx": 0.22,
+     "dy": -0.1,
+     "txt": "Linha pleural"
+    }
+   ],
+   "orig": "Painel (A) de uma figura de ultrassom pulmonar: linhas A, padrão do pulmão aerado normal. (Recorte da figura original.)",
+   "origDe": "legenda do artigo"
+  },
+  "us_lus_B": {
+   "src": "img/exames/us_lus_B.jpg",
+   "mini": "img/exames/mini/us_lus_B.jpg",
+   "tit": "Pulmão · linhas B",
+   "banco": "Open-i (NLM) · PubMed Central PMC11674558",
+   "autor": "Hsu NC et al. (2024)",
+   "lic": "CC BY 4.0 · recortada",
+   "licUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC11674558_diagnostics-14-02799-g002&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.44,
+     "y": 0.58,
+     "rx": 0.17,
+     "ry": 0.36,
+     "txt": "Linhas B (artefatos verticais que saem da pleura)"
+    }
+   ],
+   "orig": "Painel (B) de uma figura de ultrassom pulmonar: múltiplas linhas B não confluentes. (Recorte da figura original, que mostra também linhas A, linhas B confluentes e consolidações.)",
+   "origDe": "legenda do artigo"
+  },
+  "us_lus_E": {
+   "src": "img/exames/us_lus_E.jpg",
+   "mini": "img/exames/mini/us_lus_E.jpg",
+   "tit": "Pulmão · consolidação",
+   "banco": "Open-i (NLM) · PubMed Central PMC11674558",
+   "autor": "Hsu NC et al. (2024)",
+   "lic": "CC BY 4.0 · recortada",
+   "licUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC11674558_diagnostics-14-02799-g002&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.5,
+     "y": 0.52,
+     "rx": 0.24,
+     "ry": 0.3,
+     "txt": "Pulmão hepatizado com broncograma aéreo"
+    }
+   ],
+   "orig": "Painel (E) de uma figura de ultrassom pulmonar: consolidação extensa com broncograma aéreo. (Recorte da figura original.)",
+   "origDe": "legenda do artigo"
+  },
+  "us_praia_p1": {
+   "src": "img/exames/us_praia_p1.jpg",
+   "mini": "img/exames/mini/us_praia_p1.jpg",
+   "tit": "Pulmão · modo M",
+   "banco": "Open-i (NLM) · PubMed Central PMC6937355",
+   "autor": "Hussein L et al. (2019)",
+   "lic": "CC BY 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC6937355_13089_2019_150_Fig4_HTML&req=4",
+   "ach": [
+    {
+     "t": "seta",
+     "x": 0.4,
+     "y": 0.79,
+     "dx": 0.2,
+     "dy": 0.1,
+     "txt": "Abaixo da pleura, padrão granular (“areia”)"
+    },
+    {
+     "t": "seta",
+     "x": 0.4,
+     "y": 0.6,
+     "dx": 0.2,
+     "dy": -0.13,
+     "txt": "Acima, linhas paralelas (“mar”)"
+    }
+   ],
+   "orig": "Janela paraesternal dos pulmões no modo M com aspecto de “praia” (seashore), que confirma ausência de pneumotórax.",
+   "origDe": "legenda do artigo"
+  }
+ },
+ "VIS": {
+  "rx": {
+   "_": [
+    "rx_normal"
+   ],
+   "pac": [
+    "rx_pac_o6"
+   ],
+   "sepse": [
+    "rx_sepse_o"
+   ],
+   "dengue": [
+    "rx_derr_o1"
+   ],
+   "eap": [
+    "rx_eap"
+   ],
+   "dpoc": [
+    "rx_dpoc_o1"
+   ],
+   "pnxhiper": [
+    "rx_pnxh_o"
+   ]
+  },
+  "rx_abd": {
+   "obstrucao": [
+    "rxa_sbo_m1",
+    "rxa_sbo_m2"
+   ]
+  },
+  "rx_ext": {
+   "fratura": [
+    "rx_colles_m0",
+    "rx_colles_m1"
+   ]
+  },
+  "tc_cranio": {
+   "_": [
+    "tc_crn_m4",
+    "tc_crn_m3"
+   ],
+   "tce": [
+    "tc_edh_d1",
+    "tc_edh_d2"
+   ]
+  },
+  "tc_abd": {
+   "apendicite": [
+    "tc_apend_o"
+   ],
+   "pancreatite": [
+    "tc_panc_o0"
+   ],
+   "trauma": [
+    "tc_baco_o"
+   ]
+  },
+  "usg_abd": {
+   "colica": [
+    0,
+    "us_juv_p0"
+   ],
+   "apendicite": [
+    "us_apend_o0",
+    "us_apend_o1"
+   ],
+   "dengue": [
+    "us_dng_p7",
+    "us_dng_p0"
+   ]
+  },
+  "usg_pelv": {
+   "_F": [
+    "us_ect_o6"
+   ],
+   "ectopica": [
+    "us_ect_o6",
+    "us_ect_o10",
+    "us_ect_o11"
+   ]
+  },
+  "pocus": {
+   "_": [
+    "us_praia_p1",
+    1
+   ],
+   "pac": [
+    "us_cons_p0",
+    1
+   ],
+   "dengue": [
+    0,
+    "us_dng_p0",
+    "us_dng_p8"
+   ],
+   "iam": [
+    0,
+    "us_praia_p1"
+   ],
+   "eap": [
+    "us_lus_B",
+    1,
+    2
+   ],
+   "sepse": [
+    0,
+    1,
+    "us_lus_E"
+   ],
+   "pcr": [
+    0,
+    1,
+    "us_praia_p1"
+   ],
+   "dpoc": [
+    "us_praia_p1",
+    "us_lus_A"
+   ],
+   "trauma": [
+    0,
+    1,
+    "us_praia_p1"
+   ]
+  }
+ }
+};

@@ -653,7 +653,14 @@
 
   // ---------------------------------------------------------------- modal de resultado
   let aoFecharResultado = null;
-  U.mostraResultado = (tit, sub, nota, conc, itens, perola, fn) => {
+  // Referências e diretrizes do caso, no fim do resultado. Aberto ou fechado: o jogo lembra a última escolha.
+  U.refsDoCaso = id => {
+    const R = window.UPA_REFS;
+    return R && R.casos[id] ? [...R.casos[id], ...R.comum] : [];
+  };
+  const refsEl = $('#r-refs');
+  refsEl.addEventListener('toggle', () => { try { localStorage.setItem('upa-refs', refsEl.open ? '1' : '0'); } catch (e) { /* sem armazenamento */ } });
+  U.mostraResultado = (tit, sub, nota, conc, itens, perola, fn, refs) => {
     $('#r-tit').textContent = tit;
     $('#r-sub').textContent = sub;
     $('#r-nota').textContent = `${nota > 0 ? '+' : ''}${nota} pts`;
@@ -661,6 +668,14 @@
     $('#r-itens').innerHTML = itens.map(i => `<li class="${i.cls}"><span>${esc(i.t)}</span><i>${i.pts > 0 ? '+' : ''}${i.pts}</i></li>`).join('');
     $('#r-perola').innerHTML = perola ? `<b>Pérola clínica</b>${esc(perola)}` : '';
     $('#r-perola').hidden = !perola;
+    refsEl.hidden = !(refs && refs.length);
+    if (refs && refs.length) {
+      let aberto = false;
+      try { aberto = localStorage.getItem('upa-refs') === '1'; } catch (e) { /* sem armazenamento */ }
+      refsEl.innerHTML = `<summary>Referências e diretrizes deste caso (${refs.length})</summary><ol>${refs.map(r => `<li>${esc(r)}</li>`).join('')}</ol>` +
+        (window.UPA_REFS && window.UPA_REFS.nota ? `<p>${esc(window.UPA_REFS.nota)}</p>` : '');
+      refsEl.open = aberto;
+    }
     aoFecharResultado = fn;
     $('#resultado').hidden = false;
     $('#resultado .cartao').scrollTop = 0;
@@ -685,7 +700,7 @@
     registra(p, r.nota, r.conc, D.DESTINOS[p.dest]);
     U.fechaFicha(true);
     if (r.nota >= 65) Som.sucesso(); else Som.falha();
-    U.mostraResultado(p.nome, `${c.dx} · ${D.DESTINOS[p.dest]}`, r.nota, r.conc, r.itens, r.perola, () => aplicaDestino(p));
+    U.mostraResultado(p.nome, `${c.dx} · ${D.DESTINOS[p.dest]}`, r.nota, r.conc, r.itens, r.perola, () => aplicaDestino(p), U.refsDoCaso(c.id));
   };
   const aplicaDestino = p => {
     const s = S(), a = p.seat && U.ASSENTOS[p.seat], noLeito = a && (a.area === 'sv' || a.area === 'obs' || a.area === 'corr');
@@ -832,19 +847,48 @@
     return '';
   };
   const srcMini = (p, id, i) => { const u = miniUrl(p, id, i); return u ? `src="${u}"` : ''; };
-  const visor = { p: null, ex: null, i: 0, ach: false, volta: null };
+  const visor = { p: null, ex: null, i: 0, ach: false, volta: null, tok: 0 };
+  const fotos = new Map();
+  const carregaFoto = src => {
+    if (!fotos.has(src)) fotos.set(src, new Promise((ok, erro) => { const el = new Image(); el.onload = () => ok(el); el.onerror = () => { fotos.delete(src); erro(new Error('imagem não carregou: ' + src)); }; el.src = src; }));
+    return fotos.get(src);
+  };
   const desenhaVisor = () => {
     const { p, ex } = visor, vs = vistasDe(p, ex), n = vs.length;
     visor.i = (visor.i + n) % n;
     const i = visor.i;
     let im = null;
     try { im = IMG.imagem(p.caso, ex, p.sexo, i); } catch (err) { console.error(err); }
-    const cv = $('#v-cv'), c = cv.getContext('2d');
-    if (im) {
+    const cv = $('#v-cv'), c = cv.getContext('2d'), tok = ++visor.tok;
+    $('#visor .v-tela').classList.toggle('carregando', !!(im && im.real));
+    if (im && im.real) {
+      carregaFoto(im.src).then(el => {
+        if (tok !== visor.tok || $('#visor').hidden) return;
+        // imagens pequenas (512 px dos bancos) são ampliadas para a tela e para as marcações ficarem legíveis
+        const k = Math.min(3, Math.max(1, 960 / el.naturalWidth, 720 / el.naturalHeight));
+        cv.width = Math.round(el.naturalWidth * k); cv.height = Math.round(el.naturalHeight * k);
+        c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+        c.drawImage(el, 0, 0, cv.width, cv.height);
+        if (visor.ach && im.ach.length) IMG.anota(c, im.ach, cv.width, cv.height);
+        $('#visor .v-tela').classList.remove('carregando');
+      }).catch(err => {
+        console.error(err);
+        if (tok !== visor.tok) return;
+        $('#visor .v-tela').classList.remove('carregando');
+        c.fillStyle = '#000'; c.fillRect(0, 0, cv.width, cv.height);
+        c.fillStyle = '#ccd'; c.font = '20px sans-serif'; c.fillText('Não deu para abrir esta imagem.', 24, 40);
+      });
+    } else if (im) {
       cv.width = im.cv.width; cv.height = im.cv.height;
       c.drawImage(im.cv, 0, 0);
       if (visor.ach && im.ach.length) IMG.anota(c, im.ach, cv.width, cv.height);
     }
+    const cred = $('#v-cred');
+    if (im && im.real) {
+      const lic = im.licUrl ? `<a href="${esc(im.licUrl)}" target="_blank" rel="noopener">${esc(im.lic)}</a>` : esc(im.lic);
+      const fonte = im.url ? `<a href="${esc(im.url)}" target="_blank" rel="noopener">${esc(im.banco)}</a>` : esc(im.banco);
+      cred.innerHTML = `Imagem real de banco didático (outro paciente): ${esc(im.autor)} · ${fonte} · ${lic}`;
+    } else cred.textContent = 'Ilustração desenhada pelo jogo (sem imagem real para esta vista).';
     const nAch = im ? im.ach.length : 0;
     $('#v-tit').textContent = U.EXA[ex].n;
     $('#v-sub').textContent = `${n > 1 ? `Imagem ${i + 1} de ${n} · ` : ''}${vs[i].tit} · ${p.nome}, ${p.idade} anos`;
@@ -854,7 +898,8 @@
     $('#v-ach').checked = visor.ach;
     $('#visor .ant').hidden = $('#visor .prox').hidden = n < 2;
     $('#v-minis').innerHTML = n > 1 ? vs.map((v, k) => `<button type="button" data-vi="${k}" aria-label="Imagem ${k + 1}: ${esc(v.tit)}"${k === i ? ' aria-current="true"' : ''}><img data-mk="${esc(chaveMini(p, ex, k))}" ${srcMini(p, ex, k)} alt=""></button>`).join('') : '';
-    $('#v-laudo').innerHTML = `<b>Laudo:</b> ${esc(resultadoExame(p, ex))}`;
+    $('#v-laudo').innerHTML = `<b>Laudo:</b> ${esc(resultadoExame(p, ex))}` +
+      (im && im.real && im.orig ? `<span class="v-orig"><b>Descrição original da imagem</b> (${esc(im.origDe || 'banco')}, traduzida): ${esc(im.orig)}</span>` : '');
   };
   const abreVisor = (p, ex, i) => {
     if (!vistasDe(p, ex).length) return;

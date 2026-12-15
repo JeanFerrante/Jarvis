@@ -201,7 +201,7 @@ dl.dados dd{margin:0}
 #v-sub{margin:2px 0 0;font-size:14px;color:#9fb0bd}
 .v-x{flex:none;width:44px;height:44px;border-radius:10px;border:1px solid #2a333c;background:#11161b;color:#e6ebef;font-size:28px;line-height:1}
 .v-x:hover{background:#1c242c}
-.v-tela{position:relative;display:grid;place-items:center;background:#000;border-radius:10px;min-height:200px}
+.v-tela{position:relative;flex:none;display:grid;place-items:center;background:#000;border-radius:10px;min-height:200px}
 #v-cv{display:block;max-width:100%;max-height:calc(100dvh - 270px);width:auto;height:auto;border-radius:6px}
 .v-seta{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border:0;border-radius:10px;background:rgba(20,26,32,.72);color:#fff;font-size:34px;line-height:1}
 .v-seta.ant{left:6px}.v-seta.prox{right:6px}
@@ -217,6 +217,20 @@ dl.dados dd{margin:0}
 .v-minis img{display:block;width:72px;height:54px;object-fit:contain}
 .v-laudo{margin:0;padding:8px 12px;border-radius:8px;background:#11171c;font-size:14.5px;box-shadow:inset 4px 0 0 #3fb3a2}
 .v-laudo b{color:#9fe0d4}
+.v-orig{display:block;margin-top:6px;padding-top:6px;border-top:1px solid #26323b;font-size:13px;color:#b9c6cf}
+.v-orig b{color:#a9c7e0}
+.v-cred{margin:0;font-size:12px;color:#8d9ba6}
+.v-cred a{color:#a9c7e0}
+.v-tela.carregando::after{content:'Carregando imagem…';position:absolute;inset:auto 0 12px;text-align:center;font-size:13px;color:#9fb0bd}
+@media (min-width:900px) and (min-height:521px){
+  #visor .cartao{width:min(1240px,100%);height:min(calc(100dvh - 32px),880px);display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,330px);grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px 16px}
+  .v-tela{grid-column:1;grid-row:1/5;min-height:0}
+  .v-topo{grid-column:2;grid-row:1}
+  .v-barra{grid-column:2;grid-row:2}
+  .v-laudo{grid-column:2;grid-row:3;align-self:start;max-height:100%;overflow:auto}
+  .v-cred{grid-column:2;grid-row:4}
+  #v-cv{max-height:calc(min(calc(100dvh - 32px),880px) - 30px)}
+}
 .acao{border:1px solid var(--teal2);color:var(--teal2);background:none;border-radius:8px;padding:6px 12px;min-height:40px;font-weight:600;font-size:14px;white-space:nowrap}
 .acao:hover{background:var(--teal);color:#fff;border-color:var(--teal)}
 .status{font-size:13px;font-weight:600;color:var(--suave);text-align:right;white-space:nowrap}
@@ -249,6 +263,12 @@ ul.itens li i{font-style:normal;font-weight:700;font-family:var(--hud);font-size
 ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.itens li.meio i{color:#c88a00}
 .perola{background:var(--fundo2);border-radius:10px;padding:12px 14px;margin-top:14px;border-left:4px solid var(--teal2)}
 .perola b{display:block;font-family:var(--hud);font-weight:600;font-size:17px;margin-bottom:4px}
+.refs{margin-top:12px;border:1px solid var(--linha);border-radius:10px;padding:0 14px;background:var(--fundo2)}
+.refs summary{cursor:pointer;padding:10px 0;font:600 16px var(--hud);list-style-position:outside}
+.refs[open] summary{border-bottom:1px solid var(--linha);margin-bottom:8px}
+.refs ol{margin:0;padding-left:20px;font-size:13.5px;line-height:1.4}
+.refs li{margin:0 0 6px}
+.refs p{margin:6px 0 12px;font-size:12.5px;color:var(--suave)}
 .botoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .botoes .primario{width:auto;flex:1}
 
@@ -297,15 +317,16 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
 }
 @media (max-height:520px){
   #visor{padding:6px}
-  #visor .cartao{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,34%);grid-template-rows:auto auto minmax(0,1fr);gap:6px 12px;padding:8px 10px;height:100%;width:100%}
-  .v-tela{grid-column:1;grid-row:1/4}
+  #visor .cartao{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,34%);grid-template-rows:auto auto auto 1fr;gap:6px 12px;padding:8px 10px;height:100%;width:100%;overflow-y:auto}
+  .v-tela{grid-column:1;grid-row:1/5;min-height:0;position:sticky;top:0;align-self:start;height:calc(100dvh - 28px)}
   .v-topo{grid-column:2;grid-row:1}
   .v-barra{grid-column:2;grid-row:2;gap:6px}
-  .v-laudo{grid-column:2;grid-row:3;align-self:start;max-height:100%;overflow:auto;font-size:13px;padding:6px 9px}
+  .v-laudo{grid-column:2;grid-row:3;align-self:start;font-size:13px;padding:6px 9px}
+  .v-cred{grid-column:2;grid-row:4;align-self:start;font-size:11px}
   #v-tit{font-size:18px}
   #v-sub{font-size:12px}
   .v-x{width:38px;height:38px}
-  #v-cv{max-height:calc(100dvh - 32px)}
+  #v-cv{max-height:calc(100dvh - 30px)}
   .v-ach{min-height:36px;padding:0 10px}
   #v-dica{font-size:12px;flex-basis:100%}
   .v-minis img{width:54px;height:40px}
@@ -426,6 +447,7 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
       <div id="v-minis" class="v-minis"></div>
     </div>
     <p id="v-laudo" class="v-laudo"></p>
+    <p id="v-cred" class="v-cred"></p>
   </div>
 </section>
 
@@ -436,6 +458,7 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
     <div class="nota-g"><b id="r-nota"></b><span id="r-conc"></span></div>
     <ul class="itens" id="r-itens"></ul>
     <div class="perola" id="r-perola"></div>
+    <details class="refs" id="r-refs" hidden></details>
     <div class="botoes"><button id="r-ok" class="primario" type="button">Continuar plantão</button></div>
   </div>
 </section>
@@ -495,9 +518,11 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
 
 <script src="vendor/three.min.js"></script>
 <script src="js/casos.js"></script>
+<script src="js/referencias.js"></script>
 <script src="js/base.js"></script>
 <script src="js/mundo.js"></script>
 <script src="js/pessoas.js"></script>
+<script src="js/exames_reais.js"></script>
 <script src="js/imagens.js"></script>
 <script src="js/clinica.js"></script>
 <script src="js/rcp.js"></script>

@@ -336,7 +336,7 @@ window.UPA_DADOS = (() => {
         resp: 'Expansibilidade reduzida à direita, frêmito toracovocal aumentado e estertores crepitantes em base direita. Sem tiragem.'
       },
       ex: {
-        rx: 'Consolidação em lobo inferior direito com broncograma aéreo. Sem derrame pleural.',
+        rx: 'Consolidação (doença do espaço aéreo) no lobo inferior direito, por trás da cúpula diafragmática direita, com broncograma aéreo. Sem derrame pleural.',
         hemo: 'Hb 14,2 g/dL · Leucócitos 15.600/mm³ com 8% de bastões · Plaquetas 268.000/mm³',
         bioq: 'Ureia 32 mg/dL · Creatinina 0,9 mg/dL · Na 138 mEq/L · K 4,0 mEq/L',
         pocus: 'Consolidação subpleural com broncograma aéreo dinâmico na base direita. Sem derrame pleural. Coração sem alterações.'
@@ -420,8 +420,8 @@ window.UPA_DADOS = (() => {
       ex: {
         hemo: 'Hb 14,6 g/dL · Leucócitos 14.800/mm³ com 7% de bastões · Plaquetas 250.000/mm³',
         eas: 'Leucócitos 6/campo · Nitrito negativo · Sem hematúria.',
-        usg_abd: 'Apêndice cecal não compressível, com 10 mm de diâmetro, parede espessada e densificação da gordura adjacente. Sem líquido livre.',
-        tc_abd: 'Apêndice espessado (11 mm), com densificação da gordura periapendicular e apendicolito. Sem abscesso e sem pneumoperitônio.'
+        usg_abd: 'Apêndice cecal não compressível, de fundo cego, com 8 mm de diâmetro e aspecto em alvo no corte transversal, com gordura periapendicular ecogênica (inflamada). Sem líquido livre.',
+        tc_abd: 'Apêndice espessado na fossa ilíaca direita, com sinal da ponta de flecha no ceco, densificação da gordura periapendicular e provável apendicolito. Sem abscesso e sem pneumoperitônio.'
       },
       dx: 'Apendicite aguda',
       ddx: ['Gastroenterite aguda', 'Cólica nefrética direita', 'Adenite mesentérica', 'Diverticulite', 'Doença de Crohn'],
@@ -765,7 +765,7 @@ window.UPA_DADOS = (() => {
       ex: {
         lactato: 'Lactato 4,6 mmol/L.',
         hemo: 'Hb 11,8 g/dL · Leucócitos 21.000/mm³ com 12% de bastões · Plaquetas 140.000/mm³',
-        rx: 'Consolidação em base esquerda.',
+        rx: 'Radiografia AP no leito: volumes pulmonares baixos e consolidação no lobo inferior esquerdo. Sem pneumotórax.',
         bioq: 'Ureia 88 mg/dL · Creatinina 1,9 mg/dL · Na 146 · K 4,0',
         gaso: 'pH 7,29 · pCO₂ 30 mmHg · pO₂ 55 mmHg · HCO₃ 15 mEq/L',
         hemoc: 'Coletadas antes do antibiótico. Resultado em 48–72 h.',
@@ -993,7 +993,7 @@ window.UPA_DADOS = (() => {
         pele: 'Deformidade em "dorso de garfo" no punho direito, com edema e dor à palpação do rádio distal. Pele íntegra. Pulso radial presente, enchimento capilar normal e sensibilidade preservada nos dedos.'
       },
       ex: {
-        rx_ext: 'Punho direito: fratura extra-articular do rádio distal com desvio e angulação dorsal (fratura de Colles), com fratura do estiloide ulnar associada.'
+        rx_ext: 'Punho direito: fratura transversa extra-articular do rádio distal, com impacção, angulação e desvio dorsais do fragmento distal (deformidade em dorso de garfo) e encurtamento do rádio: fratura de Colles. Estiloide ulnar íntegro.'
       },
       dx: 'Fratura de rádio distal (Colles) desviada, fechada',
       ddx: ['Entorse de punho', 'Fratura de escafoide', 'Luxação do semilunar', 'Fratura de Smith', 'Contusão de partes moles'],
@@ -1099,7 +1099,7 @@ window.UPA_DADOS = (() => {
         abd: 'Muito distendido e timpânico, cicatriz infraumbilical, ruídos hidroaéreos aumentados com timbre metálico, dor difusa sem peritonite. Sem hérnias palpáveis. Toque retal: ampola vazia.'
       },
       ex: {
-        rx_abd: 'Distensão de alças de intestino delgado (até 4 cm), com múltiplos níveis hidroaéreos em escada. Pouco gás no cólon e ausência de gás no reto. Sem pneumoperitônio.',
+        rx_abd: 'Distensão de alças de intestino delgado, com níveis hidroaéreos em alturas diferentes (em escada) na incidência em pé. Pouco gás no cólon e no reto. Sem pneumoperitônio.',
         hemo: 'Hb 15,0 g/dL · Ht 45% · Leucócitos 12.600/mm³ · Plaquetas 300.000/mm³',
         bioq: 'Ureia 74 mg/dL · Creatinina 1,4 mg/dL · Na 133 · K 3,1',
         lactato: 'Lactato 1,8 mmol/L.',
@@ -1131,7 +1131,7 @@ window.UPA_DADOS = (() => {
       },
       ex: {
         bhcg: 'Beta-hCG positivo: 3.800 mUI/mL.',
-        usg_pelv: 'Útero sem saco gestacional. Massa anexial complexa de 3 cm à direita, com sinal do anel tubário. Líquido livre com debris no fundo de saco e na goteira parietocólica direita.',
+        usg_pelv: 'Útero sem saco gestacional. Massa anexial direita, separada do ovário, com anel tubário e “anel de fogo” ao Doppler colorido. Líquido livre com debris no fundo de saco e na goteira parietocólica direita.',
         pocus: 'FAST positivo: líquido livre no espaço hepatorrenal (Morison) e na pelve. Útero sem saco gestacional visível.',
         hemo: 'Hb 9,1 g/dL · Ht 27% · Leucócitos 11.000/mm³ · Plaquetas 220.000/mm³'
       },
@@ -1382,7 +1382,7 @@ window.UPA_DADOS = (() => {
         lactato: 'Lactato 4,8 mmol/L.',
         gaso: 'pH 7,28 · pCO₂ 32 mmHg · HCO₃ 16 mEq/L · BE −9',
         coag: 'TAP 78% · INR 1,2 · TTPa 34 s',
-        tc_abd: 'Laceração esplênica grau IV com hemoperitônio volumoso.'
+        tc_abd: 'Laceração esplênica profunda, do meio do parênquima até a cápsula, com hemoperitônio (líquido ao redor do fígado e do baço).'
       },
       dx: 'Trauma abdominal fechado com choque hemorrágico (lesão de baço)',
       ddx: ['Pneumotórax hipertensivo', 'Tamponamento cardíaco', 'Choque neurogênico', 'Fratura de pelve', 'Lesão renal isolada'],
@@ -1412,7 +1412,7 @@ window.UPA_DADOS = (() => {
         pele: 'Escoriações em face e membros.'
       },
       ex: {
-        tc_cranio: 'Hematoma extradural temporoparietal direito em lente biconvexa, com desvio da linha média de 6 mm.',
+        tc_cranio: 'Hematoma extradural temporal direito, hiperdenso, em lente biconvexa, com efeito de massa sobre o ventrículo lateral direito.',
         gaso: 'pH 7,30 · pCO₂ 52 mmHg · pO₂ 58 mmHg · HCO₃ 25 mEq/L',
         hemo: 'Hb 13,8 g/dL · Leucócitos 13.200/mm³ · Plaquetas 240.000/mm³',
         coag: 'TAP 96% · INR 1,0 · TTPa 31 s',
@@ -1513,7 +1513,7 @@ window.UPA_DADOS = (() => {
       },
       ex: {
         pocus: 'Sem deslizamento pleural e sem pulso pulmonar no hemitórax esquerdo (sinal do código de barras no modo M). Direita normal. Sem derrame pericárdico; veia cava inferior pletórica.',
-        rx: 'Pneumotórax hipertensivo à esquerda: pulmão colapsado, mediastino desviado para a direita e cúpula diafragmática rebaixada. Este RX não deveria esperar a descompressão.',
+        rx: 'Pneumotórax hipertensivo à esquerda: hemitórax esquerdo sem trama, pulmão colapsado junto ao mediastino, traqueia e mediastino desviados para a direita. Este RX não deveria esperar a descompressão.',
         gaso: 'pH 7,24 · pCO₂ 52 mmHg · pO₂ 54 mmHg · HCO₃ 21 mEq/L',
         hemo: 'Hb 13,1 g/dL · Ht 39% · Leucócitos 12.000/mm³ · Plaquetas 250.000/mm³',
         ecg: 'Taquicardia sinusal, FC 138 bpm, baixa voltagem.'

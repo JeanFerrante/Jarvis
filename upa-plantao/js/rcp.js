@@ -185,7 +185,7 @@
     ];
     if (ok) itens.push({ t: 'Agora: estabilize, peça ECG e exames, e solicite vaga em UTI pela regulação.', pts: 0, cls: 'meio' });
     U.mostraResultado(ok ? 'Retorno da circulação!' : 'Óbito', `${r.p.nome} · ${ok ? 'RCE após ' + (r.ciclo - 1) + ' ciclo(s)' : 'reanimação sem sucesso'}`,
-      pts, ok ? 'RCP eficaz' : 'Sem RCE', itens, r.perola, () => {});
+      pts, ok ? 'RCP eficaz' : 'Sem RCE', itens, r.perola, () => {}, U.refsDoCaso('pcr'));
   };
 
   // ---------------------------------------------------------------- monitor e relógio do ciclo
