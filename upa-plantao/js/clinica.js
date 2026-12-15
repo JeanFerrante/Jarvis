@@ -734,6 +734,7 @@
   };
   U.fechaFicha = (silencio) => {
     const p = fichaP;
+    if (U.fechaVisor) U.fechaVisor();
     fichaP = null;
     if (U.S) U.S.fichaDe = null;
     $('#ficha').hidden = true;
@@ -798,8 +799,92 @@
     if (s.t < r.pronto) return `<div class="item"><div><b>${e.n}</b><small>Pedido às ${U.hora(r.pedido)}</small></div><span class="status">Em andamento · ${Math.ceil(r.pronto - s.t)} min</span></div>`;
     const novo = !p.exVisto[e.id];
     p.exVisto[e.id] = true;
-    return `<div class="item"><div><b>${e.n}</b><small>Liberado às ${U.hora(r.pronto)}</small></div><span class="status ok">Pronto</span><div class="res${novo ? ' novo' : ''}">${esc(resultadoExame(p, e.id))}</div></div>`;
+    const vs = vistasDe(p, e.id);
+    const imgs = vs.length ? `<div class="imgs">${vs.map((v, i) => `<button type="button" class="mini" data-img="${e.id}" data-i="${i}" aria-label="Ampliar imagem: ${esc(v.tit)}"><img data-mk="${esc(chaveMini(p, e.id, i))}" ${srcMini(p, e.id, i)} alt=""><span>${esc(v.tit)}</span></button>`).join('')}</div>` : '';
+    return `<div class="item"><div><b>${e.n}</b><small>Liberado às ${U.hora(r.pronto)}${vs.length ? ` · ${vs.length > 1 ? vs.length + ' imagens' : '1 imagem'}, toque para ampliar` : ''}</small></div><span class="status ok">Pronto</span><div class="res${novo ? ' novo' : ''}">${esc(resultadoExame(p, e.id))}</div>${imgs}</div>`;
   };
+  // ---------------------------------------------------------------- imagens dos exames (js/imagens.js)
+  const IMG = window.UPA_IMG;
+  const vistasDe = (p, id) => {
+    if (!IMG) return [];
+    try { return IMG.vistas(p.caso, id, p.sexo); } catch (err) { console.error(err); return []; }
+  };
+  const chaveMini = (p, id, i) => `${p.caso}|${id}|${p.sexo}|${i}`;
+  // Miniaturas são geradas uma por vez, fora do quadro atual, e guardadas.
+  const filaMini = [];
+  const geraMini = () => {
+    const f = filaMini[0];
+    if (!f) return;
+    let url = '';
+    try { url = IMG.miniatura(...f.a); } catch (err) { console.error(err); }
+    filaMini.shift();
+    if (url) document.querySelectorAll('img[data-mk]').forEach(im => { if (im.dataset.mk === f.k) im.src = url; });
+    if (filaMini.length) setTimeout(geraMini, 20);
+  };
+  const miniUrl = (p, id, i) => {
+    const u = IMG.temMini(p.caso, id, p.sexo, i);
+    if (u) return u;
+    const k = chaveMini(p, id, i);
+    if (!filaMini.some(f => f.k === k)) {
+      filaMini.push({ k, a: [p.caso, id, p.sexo, i] });
+      if (filaMini.length === 1) setTimeout(geraMini, 30);
+    }
+    return '';
+  };
+  const srcMini = (p, id, i) => { const u = miniUrl(p, id, i); return u ? `src="${u}"` : ''; };
+  const visor = { p: null, ex: null, i: 0, ach: false, volta: null };
+  const desenhaVisor = () => {
+    const { p, ex } = visor, vs = vistasDe(p, ex), n = vs.length;
+    visor.i = (visor.i + n) % n;
+    const i = visor.i;
+    let im = null;
+    try { im = IMG.imagem(p.caso, ex, p.sexo, i); } catch (err) { console.error(err); }
+    const cv = $('#v-cv'), c = cv.getContext('2d');
+    if (im) {
+      cv.width = im.cv.width; cv.height = im.cv.height;
+      c.drawImage(im.cv, 0, 0);
+      if (visor.ach && im.ach.length) IMG.anota(c, im.ach, cv.width, cv.height);
+    }
+    const nAch = im ? im.ach.length : 0;
+    $('#v-tit').textContent = U.EXA[ex].n;
+    $('#v-sub').textContent = `${n > 1 ? `Imagem ${i + 1} de ${n} · ` : ''}${vs[i].tit} · ${p.nome}, ${p.idade} anos`;
+    $('#v-dica').textContent = !visor.ach
+      ? 'Procure a alteração antes de ligar os achados.'
+      : nAch ? `${nAch} achado${nAch > 1 ? 's' : ''} marcado${nAch > 1 ? 's' : ''} em amarelo.` : 'Sem achados anormais nesta imagem.';
+    $('#v-ach').checked = visor.ach;
+    $('#visor .ant').hidden = $('#visor .prox').hidden = n < 2;
+    $('#v-minis').innerHTML = n > 1 ? vs.map((v, k) => `<button type="button" data-vi="${k}" aria-label="Imagem ${k + 1}: ${esc(v.tit)}"${k === i ? ' aria-current="true"' : ''}><img data-mk="${esc(chaveMini(p, ex, k))}" ${srcMini(p, ex, k)} alt=""></button>`).join('') : '';
+    $('#v-laudo').innerHTML = `<b>Laudo:</b> ${esc(resultadoExame(p, ex))}`;
+  };
+  const abreVisor = (p, ex, i) => {
+    if (!vistasDe(p, ex).length) return;
+    Object.assign(visor, { p, ex, i, volta: { ex, i } });
+    $('#visor').hidden = false;
+    desenhaVisor();
+    Som.clique();
+    U.dica('visor', 'Imagem ampliada: use as setas para trocar de imagem e ligue “Mostrar achados” para ver o sinal marcado. Esc fecha.');
+    setTimeout(() => $('#visor .v-x').focus(), 20);
+  };
+  const fechaVisor = () => {
+    if ($('#visor').hidden) return;
+    $('#visor').hidden = true;
+    const v = visor.volta;
+    visor.p = null;
+    if (v) { const b = document.querySelector(`#f-corpo [data-img="${v.ex}"][data-i="${v.i}"]`); if (b) b.focus({ preventScroll: true }); }
+  };
+  U.visorAberto = () => !$('#visor').hidden;
+  U.fechaVisor = fechaVisor;
+  U.visorPasso = d => { if (U.visorAberto()) { visor.i += d; desenhaVisor(); } };
+  $('#visor').addEventListener('click', e => {
+    if (e.target === e.currentTarget) { fechaVisor(); return; }
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.v === 'fechar') fechaVisor();
+    else if (b.dataset.v === 'ant') { visor.i--; desenhaVisor(); }
+    else if (b.dataset.v === 'prox') { visor.i++; desenhaVisor(); }
+    else if (b.dataset.vi) { visor.i = +b.dataset.vi; desenhaVisor(); }
+  });
+  $('#v-ach').addEventListener('change', e => { visor.ach = e.target.checked; desenhaVisor(); });
   // Procedimentos do médico (quem: 'med') são feitos por você, na hora.
   // O resto a enfermagem aplica: na hora na sala vermelha, em poucos minutos nas outras salas.
   const itemMed = (p, m, comGrupo) => {
@@ -989,7 +1074,8 @@
       }
       // o tempo que você passou fazendo o procedimento
       if (direto && m.t) U.avancaRelogio(m.t);
-    } else if (b.dataset.acao === 'finalizar') { finaliza(p); return; }
+    } else if (b.dataset.img) { abreVisor(p, b.dataset.img, +b.dataset.i); return; }
+    else if (b.dataset.acao === 'finalizar') { finaliza(p); return; }
     else return;
     renderTudo();
     $('#f-corpo').scrollTop = y;

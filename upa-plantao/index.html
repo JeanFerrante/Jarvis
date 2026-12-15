@@ -189,6 +189,34 @@ dl.dados dd{margin:0}
 .item small{display:block;color:var(--suave);font-size:13px}
 .item .res{grid-column:1/-1;background:var(--fundo2);border-radius:8px;padding:8px 10px;font-size:15px}
 .item .res.novo{box-shadow:inset 4px 0 0 #f2c200}
+.imgs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.mini{display:flex;flex-direction:column;align-items:stretch;gap:3px;width:140px;padding:4px;border:1px solid var(--linha);border-radius:9px;background:#05080b;color:#dfe6ec;font:600 11.5px/1.25 Inter,system-ui,sans-serif;text-align:left;cursor:zoom-in}
+.mini img{display:block;width:130px;height:98px;object-fit:contain;background:#000;border-radius:5px}
+.mini span{padding:0 2px 1px;min-height:2.5em}
+.mini:hover,.mini:focus-visible{border-color:var(--teal2);outline:none;box-shadow:0 0 0 2px var(--teal2)}
+#visor{z-index:40;background:rgba(2,4,7,.82)}
+#visor .cartao{width:min(1000px,100%);background:#080b0e;color:#e6ebef;padding:14px 16px 12px;display:flex;flex-direction:column;gap:8px}
+.v-topo{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#v-tit{font:700 24px/1.1 var(--hud);margin:0}
+#v-sub{margin:2px 0 0;font-size:14px;color:#9fb0bd}
+.v-x{flex:none;width:44px;height:44px;border-radius:10px;border:1px solid #2a333c;background:#11161b;color:#e6ebef;font-size:28px;line-height:1}
+.v-x:hover{background:#1c242c}
+.v-tela{position:relative;display:grid;place-items:center;background:#000;border-radius:10px;min-height:200px}
+#v-cv{display:block;max-width:100%;max-height:calc(100dvh - 270px);width:auto;height:auto;border-radius:6px}
+.v-seta{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border:0;border-radius:10px;background:rgba(20,26,32,.72);color:#fff;font-size:34px;line-height:1}
+.v-seta.ant{left:6px}.v-seta.prox{right:6px}
+.v-seta:hover{background:rgba(40,52,64,.9)}
+.v-seta[hidden]{display:none}
+.v-barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.v-ach{display:flex;align-items:center;gap:8px;font-weight:700;color:#ffd84d;cursor:pointer;min-height:40px;padding:0 12px;border:1px solid #4a4220;border-radius:10px;background:#15130a}
+.v-ach input{width:20px;height:20px;accent-color:#ffd84d}
+#v-dica{font-size:13px;color:#9fb0bd;flex:1 1 200px}
+.v-minis{display:flex;gap:6px;flex-wrap:wrap}
+.v-minis button{padding:2px;border:2px solid transparent;border-radius:7px;background:#000}
+.v-minis button[aria-current=true]{border-color:#ffd84d}
+.v-minis img{display:block;width:72px;height:54px;object-fit:contain}
+.v-laudo{margin:0;padding:8px 12px;border-radius:8px;background:#11171c;font-size:14.5px;box-shadow:inset 4px 0 0 #3fb3a2}
+.v-laudo b{color:#9fe0d4}
 .acao{border:1px solid var(--teal2);color:var(--teal2);background:none;border-radius:8px;padding:6px 12px;min-height:40px;font-weight:600;font-size:14px;white-space:nowrap}
 .acao:hover{background:var(--teal);color:#fff;border-color:var(--teal)}
 .status{font-size:13px;font-weight:600;color:var(--suave);text-align:right;white-space:nowrap}
@@ -256,6 +284,10 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
 
 @media (max-width:760px){
   #ficha{width:100%}
+  #visor{padding:8px}
+  #visor .cartao{padding:10px 10px 8px}
+  #v-cv{max-height:calc(100dvh - 300px)}
+  .mini{width:118px}.mini img{width:108px;height:81px}
   #hora{font-size:34px}
   #turno{font-size:14px}
   #pontos{font-size:22px}
@@ -264,6 +296,19 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
   #inicio{align-items:flex-start;background:rgba(6,9,14,.45)}
 }
 @media (max-height:520px){
+  #visor{padding:6px}
+  #visor .cartao{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,34%);grid-template-rows:auto auto minmax(0,1fr);gap:6px 12px;padding:8px 10px;height:100%;width:100%}
+  .v-tela{grid-column:1;grid-row:1/4}
+  .v-topo{grid-column:2;grid-row:1}
+  .v-barra{grid-column:2;grid-row:2;gap:6px}
+  .v-laudo{grid-column:2;grid-row:3;align-self:start;max-height:100%;overflow:auto;font-size:13px;padding:6px 9px}
+  #v-tit{font-size:18px}
+  #v-sub{font-size:12px}
+  .v-x{width:38px;height:38px}
+  #v-cv{max-height:calc(100dvh - 32px)}
+  .v-ach{min-height:36px;padding:0 10px}
+  #v-dica{font-size:12px;flex-basis:100%}
+  .v-minis img{width:54px;height:40px}
   #f-cab{padding:6px 14px 6px;border-top-width:6px}
   #f-cab h2{font-size:19px}
   #f-cab .tag{font-size:12px;padding:1px 8px}
@@ -364,6 +409,26 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
   <footer id="f-pe"><small>O tempo segue correndo, mais devagar, enquanto a ficha está aberta.</small><button type="button" class="secundario" data-acao="fechar">Fechar ficha</button></footer>
 </section>
 
+<section id="visor" class="modal" hidden>
+  <div class="cartao" role="dialog" aria-modal="true" aria-labelledby="v-tit">
+    <div class="v-topo">
+      <div><h2 id="v-tit"></h2><p id="v-sub"></p></div>
+      <button type="button" class="v-x" data-v="fechar" aria-label="Fechar imagem">×</button>
+    </div>
+    <div class="v-tela">
+      <canvas id="v-cv" width="640" height="480"></canvas>
+      <button type="button" class="v-seta ant" data-v="ant" aria-label="Imagem anterior">‹</button>
+      <button type="button" class="v-seta prox" data-v="prox" aria-label="Próxima imagem">›</button>
+    </div>
+    <div class="v-barra">
+      <label class="v-ach"><input type="checkbox" id="v-ach"> Mostrar achados</label>
+      <span id="v-dica"></span>
+      <div id="v-minis" class="v-minis"></div>
+    </div>
+    <p id="v-laudo" class="v-laudo"></p>
+  </div>
+</section>
+
 <section id="resultado" class="modal" hidden>
   <div class="cartao" role="dialog" aria-modal="true" aria-labelledby="r-tit">
     <h2 id="r-tit"></h2>
@@ -433,6 +498,7 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
 <script src="js/base.js"></script>
 <script src="js/mundo.js"></script>
 <script src="js/pessoas.js"></script>
+<script src="js/imagens.js"></script>
 <script src="js/clinica.js"></script>
 <script src="js/rcp.js"></script>
 <script src="js/atores.js"></script>

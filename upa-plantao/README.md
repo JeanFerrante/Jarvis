@@ -93,6 +93,37 @@ Pacientes graves pioram com o tempo e podem parar. A parada abre o minijogo de
 reanimação: compressões no ritmo (Espaço), análise de ritmo a cada ciclo,
 choque, adrenalina e amiodarona.
 
+## Imagens dos exames
+
+Raio-X, ultrassom, POCUS, Doppler e tomografia saem com imagem, além do laudo.
+Quando o resultado fica pronto, a aba **Exames** mostra miniaturas; toque numa
+delas para ampliar. No visor, as setas trocam de imagem e **Mostrar achados**
+marca em amarelo o sinal de cada doença, com seta, contorno ou medida. Esc ou o
+X fecham o visor e voltam para a ficha.
+
+As imagens são desenhadas pelo próprio jogo (não são exames de pacientes reais)
+e seguem o caso: cada doença tem o seu corte característico. Alguns exemplos:
+
+- **Raio-X de tórax:** consolidação com broncograma aéreo (pneumonia), linha
+  pleural sem trama (pneumotórax), desvio do mediastino e cúpula rebaixada
+  (pneumotórax hipertensivo), asa de borboleta com cardiomegalia e linhas B de
+  Kerley (edema agudo), hiperinsuflação (DPOC e asma), fratura de arcos
+  costais (trauma).
+- **Raio-X de abdome e de membros:** níveis hidroaéreos em degrau (obstrução),
+  fratura de Colles com estiloide ulnar em PA e perfil, edema de partes moles
+  no tornozelo.
+- **Tomografia:** hematoma extradural em lente biconvexa com desvio da linha
+  média, artéria cerebral média hiperdensa e apagamento da ínsula (AVC),
+  apêndice espessado com apendicolito, cálculo na junção ureterovesical com
+  hidronefrose, laceração esplênica com hemoperitônio, pâncreas edemaciado,
+  ponto de transição na obstrução.
+- **Ultrassom e POCUS:** sinal do alvo no apêndice, vesícula com cálculo e
+  sombra acústica, parede em camadas (dengue), anel tubário (gravidez
+  ectópica), FAST positivo em Morison, esplenorrenal e pelve, trombo
+  incompressível no Doppler, linhas A e B, consolidação, sinal da praia,
+  código de barras e ponto pulmonar no modo M, sinal do D e VD dilatado (TEP),
+  hipocinesia no modo M do VE, veia cava fina ou pletórica.
+
 ## Arquivos
 
 | Arquivo | Conteúdo |
@@ -102,7 +133,8 @@ choque, adrenalina e amiodarona.
 | `js/base.js` | Utilidades, som sintetizado (WebAudio), renderizador, luzes e sombras, peças arredondadas, mapa em grade, colisão e caminho (A*) |
 | `js/mundo.js` | Prédio, mobília, rua, comércio, céu, letreiros e mapa do radar |
 | `js/pessoas.js` | Personagens articulados com peças arredondadas, rosto, poses, marcadores e veículos |
-| `js/clinica.js` | Fluxo dos pacientes, piora, resposta imediata ao tratamento, ficha, avaliação e pontuação |
+| `js/imagens.js` | Desenho das imagens dos exames (raio-X, tomografia, ultrassom, modo M e Doppler), achados de cada caso e miniaturas |
+| `js/clinica.js` | Fluxo dos pacientes, piora, resposta imediata ao tratamento, ficha, visor de imagens, avaliação e pontuação |
 | `js/rcp.js` | Minijogo de RCP |
 | `js/atores.js` | Pacientes e equipe em 3D, ambulância com sirene e trânsito |
 | `js/jogo.js` | Laço principal, câmera, controles, HUD e telas |

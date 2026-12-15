@@ -61,6 +61,11 @@
       if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') { e.preventDefault(); despausa(); }
       return;
     }
+    if (U.visorAberto && U.visorAberto()) {
+      if (e.key === 'Escape') { e.preventDefault(); U.fechaVisor(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); U.visorPasso(e.key === 'ArrowLeft' ? -1 : 1); }
+      return;
+    }
     if (U.fichaAtual()) {
       if (e.key === 'Escape') { e.preventDefault(); U.fechaFicha(); return; }
       if (!digitando() && /^[1-6]$/.test(e.key)) {
