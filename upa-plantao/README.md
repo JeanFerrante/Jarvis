@@ -81,7 +81,15 @@ vermelha.
 Nas abas Exames e Prescrição há um campo de busca (aceita nome comercial,
 sinônimo e sem acento, como "novalgina" ou "ultrassom"); Enter prescreve
 quando sobra um resultado só. Os exames incluem laboratório, ECG, raio X,
-ultrassom (POCUS/FAST, abdome, pélvico, doppler), tomografia e punção lombar.
+ultrassom (POCUS/FAST, abdome, pélvico, doppler), tomografia, angiotomografia
+de tórax (aorta e artérias pulmonares) e punção lombar.
+
+**Exames pedidos no topo.** Como em **Prescrito neste atendimento**, tudo o que
+você pediu fica no alto da aba Exames: primeiro **Resultados** (o mais recente em
+cima, com o laudo e as imagens) e depois **Aguardando resultado** (com quantos
+minutos faltam). O resto do catálogo vem abaixo, sem repetir o que já foi pedido,
+e a lista não pula quando você pede um exame. Se há resultado novo, a ficha já
+abre na aba Exames.
 
 O plantão tem 94 casos: 72 que chegam pela porta e 22 trazidos pelo SAMU. Os
 47 da última rodada vão de rinossinusite, herpes-zóster, mordedura de cão
@@ -158,7 +166,7 @@ laudo do caso aparece a descrição original da imagem, traduzida, e embaixo o
 autor, o banco (com link) e a licença. Os laudos dos casos foram ajustados para
 bater com essas imagens (lado, tamanho e sinais).
 
-São 61 imagens reais: pneumonia, consolidação no leito, derrame, edema agudo
+São 67 imagens reais: pneumonia, consolidação no leito, derrame, edema agudo
 (asa de borboleta), DPOC, pneumotórax hipertensivo, obstrução intestinal em pé e
 deitado, fratura de Colles em PA e perfil, TC de crânio normal, hematoma
 extradural em lente biconvexa, AVC com artéria cerebral média hiperdensa e
@@ -179,7 +187,11 @@ colecistite no ultrassom e na TC, vesícula normal, cálculo de 6 mm no ureter
 distal esquerdo com hidronefrose na TC e obstrução de delgado na TC. Na décima
 segunda rodada entrou o raio-X de tornozelo normal da entorse, em frente,
 perfil e mortise (rotação interna de 15°), de um homem de 24 anos com dor
-depois de uma entorse.
+depois de uma entorse. Na décima terceira rodada entrou a dissecção de aorta:
+raio-X com mediastino superior alargado, ecocardiograma com o flap na aorta
+ascendente e o jato de insuficiência aórtica, e a nova angiotomografia de tórax
+com o flap na aorta ascendente, o flap seguindo pela descendente e o derrame
+pericárdico.
 
 **Só imagem real, nada desenhado.** O jogo não desenha mais nenhuma imagem.
 Quando não há imagem real aberta que combine com o achado do caso, o exame
@@ -187,17 +199,18 @@ mostra só o laudo, sem miniatura. Ficam só com o laudo, por enquanto: ultrasso
 do hemotórax, FAST positivo (trauma e ectópica), raio-X das costelas no trauma,
 ultrassom dos rins (pielonefrite e cólica) e do pâncreas, gestação de 9 semanas
 e biometria fetal, raio-X de mão e de abdome normais, TC de
-abdome normal e pelve masculina. O Radiopaedia bloqueia download automático,
+abdome normal, pelve masculina e angiotomografia da TEP. O Radiopaedia bloqueia download automático,
 por isso não entrou.
 
 ### Créditos e licenças das imagens
 
-As imagens são de uso pessoal e didático, sem fins comerciais, como pedem as
-licenças NC. As de licença ND (MedPix, Indiana University e os artigos CC BY-NC-ND) foram
+As imagens são de uso didático, sem fins comerciais, como pedem as licenças
+NC: dá para mandar o jogo aos colegas, mas não para cobrar por ele. As de licença ND (MedPix, Indiana University e os artigos CC BY-NC-ND) foram
 apenas redimensionadas; painéis de figuras CC BY e CC BY-NC-SA foram recortados (e, na veia normal, postos lado a lado), como indica a tabela.
 
 | Arquivo | Vista | Autor | Banco | Licença |
 | --- | --- | --- | --- | --- |
+| `rx_ad_h` | Tórax · PA | J. Heuser | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:AoDiss_ChestXRay.jpg) | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) |
 | `rx_asma_w` | Tórax · PA | O'Dea | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Chest_x-ray_-_posteroanterior_view.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | `rx_colles_m0` | Punho · PA | MedPix®, caso MPX1572 · Shogan PJS | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1572_synpic38125&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `rx_colles_m1` | Punho · perfil | MedPix®, caso MPX1572 · Shogan PJS | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1572_synpic38124&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
@@ -215,6 +228,9 @@ apenas redimensionadas; painéis de figuras CC BY e CC BY-NC-SA foram recortados
 | `rx_tz_p` | Tornozelo E · perfil | Mikael Häggström | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:X-ray_of_normal_ankle_-_lateral.jpg) | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 | `rxa_sbo_m1` | Abdome · em pé | MedPix®, caso MPX1419 · Shogan PJS | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1419_synpic43431&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `rxa_sbo_m2` | Abdome · deitado (AP) | MedPix®, caso MPX1419 · Shogan PJS | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1419_synpic43432&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
+| `tc_ad_a` | Angio-TC de tórax · ascendente e descendente | James Heilman, MD | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:TypeAdissection.png) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `tc_ad_h` | Angio-TC de tórax · aorta ascendente | James Heilman, MD | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:DissectionCT.png) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `tc_ad_p` | Angio-TC de tórax · derrame pericárdico | James Heilman, MD | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Dissection2018WithPericardial.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `tc_apend_o` | TC de abdome · fossa ilíaca D | MedPix®, caso MPX1081 · Patterson RAP | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1081_synpic24311&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `tc_avc_a` | TC de crânio · artéria cerebral média | Nambiar VK et al. | [Open-i (NLM) · PubMed Central PMC5470155](https://openi.nlm.nih.gov/detailedresult?img=PMC5470155_AIAN-20-161-g001&req=4) | [CC BY-NC-SA 4.0 · recortada](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
 | `tc_baco_o` | TC de abdome · baço | MedPix®, caso MPX1844 · Herzog LBH | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1844_synpic20208&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
@@ -231,6 +247,8 @@ apenas redimensionadas; painéis de figuras CC BY e CC BY-NC-SA foram recortados
 | `tc_sbo_p` | TC de abdome · coronal (alças) | Chan DL et al. (2017) | [Open-i (NLM) · PubMed Central PMC5742011](https://openi.nlm.nih.gov/detailedresult?img=PMC5742011_gr1&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `tc_uret_m0` | TC sem contraste · pelve | MedPix®, caso MPX1689 · Tillman BGT | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1689_synpic48728&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `tc_uret_m2` | TC sem contraste · coronal (rins) | MedPix®, caso MPX1689 · Tillman BGT | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1689_synpic48730&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
+| `us_ad_p1` | Ecocardiograma · paraesternal eixo longo | Solhjoo M, Swarup S, Makaryus AN (2019) | [Open-i (NLM) · PubMed Central PMC6881564](https://openi.nlm.nih.gov/detailedresult?img=PMC6881564_CRIRA2019-6545472.004&req=4) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `us_ad_p2` | Ecocardiograma · Doppler colorido | Solhjoo M, Swarup S, Makaryus AN (2019) | [Open-i (NLM) · PubMed Central PMC6881564](https://openi.nlm.nih.gov/detailedresult?img=PMC6881564_CRIRA2019-6545472.005&req=4) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `us_apend_o0` | Fossa ilíaca D · longitudinal | MedPix®, caso MPX1753 · Shogan PJS | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1753_synpic48025&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `us_apend_o1` | Fossa ilíaca D · transversal | MedPix®, caso MPX1753 · Shogan PJS | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1753_synpic48026&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | `us_col_m` | Vesícula biliar · colo | MedPix®, caso MPX1707 · Sutcliffe JBS | [Open-i (NLM) · MedPix®](https://openi.nlm.nih.gov/detailedresult?img=MPX1707_synpic21450&req=4) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
@@ -260,6 +278,35 @@ apenas redimensionadas; painéis de figuras CC BY e CC BY-NC-SA foram recortados
 | `us_veia_n2` | V. femoral · sem e com compressão | Kumar A et al. | [Open-i (NLM) · PubMed Central PMC5520589](https://openi.nlm.nih.gov/detailedresult?img=PMC5520589_JOACP-33-181-g001&req=4) | [CC BY-NC-SA 4.0 · recortada](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
 | `us_ves_n` | Vesícula biliar | Burke EP et al. (2019) | [Open-i (NLM) · PubMed Central PMC6526558](https://openi.nlm.nih.gov/detailedresult?img=PMC6526558_CRIS2019-2356702.001&req=4) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
+## Publicar para a turma
+
+O jogo é só arquivos estáticos, então qualquer hospedagem simples serve:
+
+- **Link do Claude (o mais rápido).** Abra o jogo no Claude, toque em
+  **Compartilhar** e escolha o link público. Quem receber abre no navegador,
+  no computador ou no celular.
+- **GitHub Pages (endereço fixo e gratuito).** No repositório, em Settings →
+  Pages, escolha publicar a partir de um branch. O jogo fica em
+  `https://<usuário>.github.io/<repositório>/upa-plantao/`.
+- **Netlify Drop.** Arraste a pasta `upa-plantao` para <https://app.netlify.com/drop>
+  e o site sai com um endereço público na hora.
+
+### Opinião dos colegas
+
+No fim de cada plantão, a passagem de plantão traz **Sua opinião sobre o jogo**:
+notas de 1 a 5 para diversão, realismo clínico, aprendizado e controles, a
+dificuldade, o que a pessoa mais gostou e o que melhorar (inclusive erros em
+caso, remédio, exame ou imagem). A pausa tem o botão **Dar minha opinião** para
+quem parar antes do fim. A mensagem sai com o resumo do plantão (pontos,
+atendimentos, nota média, óbitos, ritmo, aparelho e os diagnósticos com a nota
+de cada um), sem nenhum dado pessoal além do nome ou apelido, que é opcional.
+
+Nada é enviado sozinho: a pessoa escolhe **Enviar pelo WhatsApp**, **E-mail** ou
+**Copiar texto**. Para as mensagens irem direto para você, preencha no começo de
+`js/feedback.js` o seu número de WhatsApp (`WHATS`, só dígitos com DDI e DDD) ou
+o seu e-mail (`EMAIL`). Em branco, o WhatsApp abre a lista de contatos e a pessoa
+escolhe a conversa (por exemplo, o grupo da turma).
+
 ## Referências dos casos
 
 Ao finalizar um atendimento, o resultado termina com **Referências e diretrizes
@@ -274,7 +321,7 @@ suas referências. As listas ficam em `js/referencias.js` e `js/referencias2.js`
 | Arquivo | Conteúdo |
 | --- | --- |
 | `index.html` | Página, HUD, ficha, modais e estilos |
-| `js/casos.js` | 47 casos clínicos, 24 exames (inclusive imagem), 95 medicações e procedimentos e protocolo de Manchester |
+| `js/casos.js` | 47 casos clínicos, 25 exames (inclusive imagem), 95 medicações e procedimentos e protocolo de Manchester |
 | `js/casos2.js` | Mais 47 casos (36 pela porta e 11 do SAMU), a punção lombar e 13 medicações e procedimentos |
 | `js/base.js` | Utilidades, som sintetizado (WebAudio), renderizador, luzes e sombras, peças arredondadas, mapa em grade, colisão e caminho (A*) |
 | `js/mundo.js` | Prédio, mobília, rua, comércio, céu, letreiros e mapa do radar |
@@ -288,6 +335,7 @@ suas referências. As listas ficam em `js/referencias.js` e `js/referencias2.js`
 | `js/rcp.js` | Minijogo de RCP |
 | `js/atores.js` | Pacientes e equipe em 3D, ambulância com sirene e trânsito |
 | `js/jogo.js` | Laço principal, câmera, controles, HUD e telas |
+| `js/feedback.js` | Opinião de quem testou, no fim do plantão e na pausa (WhatsApp, e-mail ou copiar) |
 | `vendor/three.min.js` | three.js 0.149.0 (MIT), ver `vendor/VERSIONS.txt` |
 
 O progresso de um plantão não é salvo entre visitas; o navegador guarda só o

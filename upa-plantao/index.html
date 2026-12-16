@@ -187,6 +187,8 @@ body.toque #sino svg{width:26px;height:26px}
 .corpo{overflow:auto;padding:16px 18px 24px}
 .corpo h3{font:600 18px var(--hud);margin:18px 0 8px}
 .corpo h3:first-child{margin-top:0}
+.corpo h3.topo-ex{display:flex;align-items:center;gap:8px}
+.corpo h3.topo-ex span{font:700 13px var(--hud);background:#2b5797;color:#fff;border-radius:10px;padding:1px 8px}
 .fala{font-size:18px;line-height:1.45;margin:0 0 4px;padding:12px 14px;background:var(--fundo2);border-radius:10px;border-left:4px solid var(--cor,#888)}
 .quem{font-size:13px;color:var(--suave);margin:0 0 14px}
 dl.dados{margin:0;display:grid;gap:10px}
@@ -286,6 +288,21 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
 .refs p{margin:6px 0 12px;font-size:12.5px;color:var(--suave)}
 .botoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .botoes .primario{width:auto;flex:1}
+.opiniao{border-top:1px solid var(--linha);margin-top:16px;padding-top:4px}
+.opiniao h3{margin-top:12px}
+.op-sub{font-size:14px;color:var(--suave);margin:4px 0 8px}
+.op-campo{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+.op-campo small,.opiniao legend small{font-weight:400;color:var(--suave)}
+.op-txt{width:100%;box-sizing:border-box;font:inherit;font-size:16px;color:var(--tinta);background:var(--papel);border:1px solid var(--linha);border-radius:10px;padding:10px 12px;resize:vertical}
+.op-txt:focus{outline:2px solid var(--teal2);outline-offset:1px}
+.opiniao .opcoes{margin:8px 0}
+.opiniao .seg{min-width:44px}
+.op-env a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
+.op-env .primario{margin-top:0;font-size:18px;flex:1 1 100%}
+.op-env .secundario{flex:1 1 0}
+.op-status{font-size:14px;margin:8px 0 0;min-height:1.2em}
+.op-texto{width:100%;box-sizing:border-box;margin-top:8px;font:13px/1.4 ui-monospace,monospace;color:var(--tinta);background:var(--fundo2);border:1px solid var(--linha);border-radius:10px;padding:8px}
+#opiniao .cartao{width:min(600px,100%)}
 
 /* RCP */
 #rcp .cartao{width:min(680px,100%);background:#0f1418;color:#e9eef2}
@@ -521,6 +538,7 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
       <button id="p-som" class="secundario" type="button">Som: ligado</button>
       <button id="p-graf" class="secundario" type="button">Gráficos: alta qualidade</button>
       <button id="p-reiniciar" class="secundario" type="button">Recomeçar do zero</button>
+      <button id="p-opiniao" class="secundario" type="button">Dar minha opinião</button>
     </div>
     <div class="opcoes"><fieldset id="p-ritmo"><legend>Chegada de pacientes pela porta</legend>
       <button type="button" class="seg" data-v="0.5" aria-pressed="false">Bem devagar</button>
@@ -550,7 +568,15 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
     <div class="numeros" id="fim-num"></div>
     <h3>Atendimentos</h3>
     <ul class="registro" id="fim-reg"></ul>
+    <div id="fim-op"></div>
     <div class="botoes"><button id="fim-novo" class="primario" type="button">Novo plantão</button></div>
+  </div>
+</section>
+
+<section id="opiniao" class="modal" hidden>
+  <div class="cartao" role="dialog" aria-modal="true" aria-label="Sua opinião sobre o jogo">
+    <div id="op-caixa"></div>
+    <div class="botoes"><button id="op-fechar" class="secundario" type="button">Voltar</button></div>
   </div>
 </section>
 
@@ -568,5 +594,6 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
 <script src="js/rcp.js"></script>
 <script src="js/atores.js"></script>
 <script src="js/jogo.js"></script>
+<script src="js/feedback.js"></script>
 </body>
 </html>

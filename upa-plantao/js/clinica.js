@@ -727,6 +727,8 @@
     if (id === 'hgt') return `Glicemia capilar: ${vitais(p).hgt} mg/dL.`;
     if (c.ex[id]) return c.ex[id];
     if (id === 'ecg') return `Ritmo sinusal, FC ${vitais(p).fc} bpm, eixo normal, sem alterações de repolarização.`;
+    // angiotomografia sem laudo próprio: vasos normais, e o pulmão e a pleura mostram o mesmo que o raio-X do caso
+    if (id === 'angiotc' && c.ex.rx) return `Aorta e artérias pulmonares sem alterações: sem dissecção e sem tromboembolismo pulmonar. Parênquima e pleura com os mesmos achados do raio-X: ${c.ex.rx}`;
     const n = D.NORMAL_EX[id];
     return typeof n === 'function' ? n(p) : n;
   };
@@ -881,7 +883,9 @@
     fichaP = p;
     S().fichaDe = p.id;
     if (p.atendidoEm == null) p.atendidoEm = S().t;
-    aba = p.fin ? 'conduta' : 'anamnese';
+    // com resultado novo, a ficha já abre nos exames
+    const novo = Object.keys(p.ex).some(id => S().t >= p.ex[id].pronto && !p.exVisto[id]);
+    aba = novo ? 'exames' : p.fin ? 'conduta' : 'anamnese';
     busca.exames = busca.prescricao = '';
     $('#ficha').hidden = false;
     document.body.classList.add('ficha-aberta');
@@ -1090,15 +1094,22 @@
     } else if (aba === 'exames') {
       h += campoBusca('exames', 'Buscar exame: ultrassom, raio-x, ECG, troponina…');
       const qs = termos(busca.exames);
-      if (!qs.length) h += '<p class="pend-aviso">Os resultados saem com o tempo do plantão. Peça só o que muda a conduta: exames sem indicação tiram pontos.</p>';
+      // Sem busca, o que já foi pedido fica no topo (como o “Prescrito neste atendimento”):
+      // primeiro os resultados, do mais recente ao mais antigo, depois o que ainda está saindo.
+      const pedidos = qs.length ? [] : D.EXAMES.filter(e => p.ex[e.id]);
+      const prontos = pedidos.filter(e => s.t >= p.ex[e.id].pronto).sort((a, b) => p.ex[b.id].pronto - p.ex[a.id].pronto);
+      const andamento = pedidos.filter(e => s.t < p.ex[e.id].pronto).sort((a, b) => p.ex[a.id].pronto - p.ex[b.id].pronto);
+      if (prontos.length) h += `<h3 class="topo-ex">Resultados <span>${prontos.length}</span></h3>` + prontos.map(e => itemExame(p, e)).join('');
+      if (andamento.length) h += `<h3 class="topo-ex">Aguardando resultado <span>${andamento.length}</span></h3>` + andamento.map(e => itemExame(p, e)).join('');
+      if (!qs.length) h += `<p class="pend-aviso">${pedidos.length ? 'Pedir mais: ' : ''}os resultados saem com o tempo do plantão. Peça só o que muda a conduta: exames sem indicação tiram pontos.</p>`;
       let algum = false;
       for (const grupo of ['Beira-leito', 'Laboratório', 'Imagem']) {
-        const es = D.EXAMES.filter(e => e.c === grupo && casa(qs, textoEx(e)));
+        const es = D.EXAMES.filter(e => e.c === grupo && casa(qs, textoEx(e)) && !pedidos.includes(e));
         if (!es.length) continue;
         algum = true;
         h += `<h3>${grupo}</h3>` + es.map(e => itemExame(p, e)).join('');
       }
-      if (!algum) h += '<p class="pend-aviso">Nenhum exame com esse nome. Tente “ultrassom”, “raio” ou “tomografia”.</p>';
+      if (!algum && qs.length) h += '<p class="pend-aviso">Nenhum exame com esse nome. Tente “ultrassom”, “raio” ou “tomografia”.</p>';
     } else if (aba === 'prescricao') {
       h += campoBusca('prescricao', 'Buscar remédio ou procedimento: dipirona, soro, tala…');
       const qs = termos(busca.prescricao);
@@ -1222,6 +1233,16 @@
       const e2 = U.EXA[b.dataset.ex];
       p.ex[e2.id] = { pedido: s.t, pronto: s.t + e2.t };
       Som.clique();
+      // o exame pedido sobe para “Aguardando resultado”: o próximo da lista fica onde estava, sem pular
+      const corpo = $('#f-corpo'), item = b.closest('.item');
+      let viz = item && item.nextElementSibling;
+      while (viz && !viz.querySelector('[data-ex]')) viz = viz.nextElementSibling;
+      const ref = viz && viz.querySelector('[data-ex]').dataset.ex, topo0 = viz && viz.getBoundingClientRect().top;
+      renderTudo();
+      corpo.scrollTop = y;
+      const viz2 = ref && corpo.querySelector(`[data-ex="${ref}"]`);
+      if (viz2) corpo.scrollTop += viz2.closest('.item').getBoundingClientRect().top - topo0;
+      return;
     } else if (b.dataset.rx || b.dataset.direto) {
       const id = b.dataset.rx || b.dataset.direto, c = caso(p), m = U.MED[id], direto = !!b.dataset.direto;
       const atraso = direto ? 0 : atrasoEnf(p, m);

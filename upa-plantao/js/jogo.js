@@ -30,7 +30,7 @@
   let JOG = null; // personagem do jogador
   const cfgPadrao = { sexo: 'M', pele: U.PELES[1], dur: 360, ritmo: 1 };
   let cfg = Object.assign({}, cfgPadrao, U.guarda.ler('upa-cfg', {}));
-  const modalAberto = () => !$('#resultado').hidden || !$('#pausa').hidden || !$('#fim').hidden || !$('#inicio').hidden;
+  const modalAberto = () => !$('#resultado').hidden || !$('#pausa').hidden || !$('#fim').hidden || !$('#inicio').hidden || !$('#opiniao').hidden;
   const ritmo = () => {
     if (tela !== 'jogo' || modalAberto() || U.rcpAtivo() || U.S.fim) return 0;
     if (U.fichaAtual()) return 0.2;
@@ -57,6 +57,10 @@
       return;
     }
     if (!$('#fim').hidden) return;
+    if (!$('#opiniao').hidden) {
+      if (e.key === 'Escape') { e.preventDefault(); U.fechaOpiniao(); }
+      return;
+    }
     if (!$('#pausa').hidden) {
       if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') { e.preventDefault(); despausa(); }
       return;
@@ -738,6 +742,7 @@
     $('#fim-reg').innerHTML = s.log.length
       ? s.log.map(l => `<li><i style="background:${l.cor ? D.CORES[l.cor].hex : '#888'}"></i><span>${esc(l.nome)} · ${esc(l.dx)} · ${esc(l.desf)}</span><b>${l.nota > 0 ? '+' : ''}${l.nota}</b></li>`).join('')
       : '<li><i></i><span>Nenhum atendimento finalizado.</span><b></b></li>';
+    if (U.opiniaoNoFim) U.opiniaoNoFim();
     $('#fim').hidden = false;
     Som.chamada();
     setTimeout(() => $('#fim-novo').focus(), 50);

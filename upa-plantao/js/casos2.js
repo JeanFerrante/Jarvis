@@ -1118,7 +1118,8 @@
         lactato: 'Lactato 4,6 mmol/L.',
         trop: 'Troponina I ultrassensível: 210 ng/L (VR < 34).',
         ddimero: 'D-dímero acima de 10.000 ng/mL.',
-        rx: 'Sem consolidações, sem derrame e sem pneumotórax.'
+        rx: 'Sem consolidações, sem derrame e sem pneumotórax.',
+        angiotc: 'Trombos nas duas artérias pulmonares principais, estendendo-se aos ramos lobares. VD muito dilatado (VD/VE 1,5), septo retificado e refluxo de contraste para a veia cava inferior. Aorta normal.'
       },
       dx: 'Tromboembolismo pulmonar maciço (alto risco, com choque)',
       ddx: ['Choque cardiogênico por IAM', 'Tamponamento cardíaco', 'Pneumotórax hipertensivo', 'Choque séptico', 'Dissecção aguda de aorta'],
@@ -1135,7 +1136,7 @@
     },
     {
       id: 'disseccao', via: 'samu', cor: 'vermelho', sexo: 'M', idade: [50, 70], resumo: 'hipertenso com dor no peito “rasgando” para as costas',
-      ritmo: 'aesp', quem: 'Equipe do SAMU', semImg: ['rx', 'pocus'],
+      ritmo: 'aesp', quem: 'Equipe do SAMU',
       fala: 'Paciente hipertenso, dor súbita muito forte no peito que vai pras costas; diz que parece que tá rasgando. A pressão tá bem mais alta no braço direito.',
       hda: 'Dor torácica súbita, máxima desde o início, há 1 h, “rasgando”, irradiada para as costas entre as escápulas. Sudorese. Hipertenso mal controlado. Sem desmaio.',
       ant: 'Hipertensão mal controlada, tabagista.', uso: 'Anlodipino (irregular).', alergia: 'Nega.',
@@ -1148,7 +1149,8 @@
       ex: {
         ecg: 'Ritmo sinusal, FC 102 bpm, sobrecarga ventricular esquerda. Sem supradesnivelamento de ST.',
         rx: 'Alargamento do mediastino superior, com o contorno do botão aórtico irregular e apagado. Sem pneumotórax.',
-        pocus: 'Raiz da aorta dilatada (46 mm) com uma linha móvel (flap) dentro da luz. Pequeno derrame pericárdico, sem colapso de câmaras. VE hipertrófico, com boa contração.',
+        pocus: 'Raiz da aorta dilatada (46 mm) com uma linha móvel (flap) dentro da luz. Ao Doppler colorido, jato de insuficiência aórtica. Pequeno derrame pericárdico, sem colapso de câmaras. VE hipertrófico, com boa contração.',
+        angiotc: 'Flap da íntima na aorta ascendente, dilatada (46 mm), separando a luz verdadeira da falsa; a dissecção segue pelo arco até a aorta descendente (tipo A de Stanford, DeBakey I). Pequeno derrame pericárdico. Artérias pulmonares sem falhas de enchimento.',
         trop: 'Troponina I ultrassensível: 22 ng/L (VR < 34).',
         bioq: 'Ureia 42 mg/dL · Creatinina 1,2 mg/dL · Na 140 · K 4,0',
         ddimero: 'D-dímero 4.800 ng/mL (VR < 500).'
@@ -1165,7 +1167,7 @@
         alteplase: [-25, 'trombólise numa dissecção de aorta é catastrófica.'],
         nifedipino: [-6, 'vasodilatador sem betabloqueio antes causa taquicardia reflexa e aumenta a força sobre a parede da aorta.']
       },
-      essEx: ['ecg', ['rx', 'pocus']], uteis: ['trop', 'hemo', 'bioq', 'coag', 'ddimero', 'gaso', 'hgt'],
+      essEx: ['ecg', ['rx', 'pocus', 'angiotc']], uteis: ['trop', 'hemo', 'bioq', 'coag', 'ddimero', 'gaso', 'hgt'],
       destino: { transf: 20, obs: -20, alta: -40 },
       pos: { sv: { pa: '118x72', fc: 64 }, ef: { geral: 'Após betabloqueador, vasodilatador e analgesia: dor menor, mais calmo.' } },
       perola: 'Dor torácica súbita, máxima desde o início, “rasgando” para as costas, com diferença de PA entre os braços, pulso fraco de um lado ou sopro de insuficiência aórtica: dissecção de aorta. Mediastino alargado e flap no POCUS reforçam; o diagnóstico é pela angiotomografia. Tratamento inicial: opioide para a dor, betabloqueador EV primeiro (FC < 60) e depois vasodilatador (nitroprussiato) até PAS de 100 a 120 mmHg. Nada de antiagregante, anticoagulante ou trombolítico. Tipo A (aorta ascendente) é cirurgia de emergência: transfira já.'

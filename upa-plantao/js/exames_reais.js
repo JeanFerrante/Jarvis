@@ -3,6 +3,36 @@
    Uso pessoal e didático, não comercial. VIS[exame][caso]: ids das imagens; [] = só laudo. */
 window.UPA_REAIS = {
  "IMG": {
+  "rx_ad_h": {
+   "src": "img/exames/rx_ad_h.jpg",
+   "mini": "img/exames/mini/rx_ad_h.jpg",
+   "tit": "Tórax · PA",
+   "banco": "Wikimedia Commons",
+   "autor": "J. Heuser",
+   "lic": "CC BY-SA 3.0",
+   "licUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "url": "https://commons.wikimedia.org/wiki/File:AoDiss_ChestXRay.jpg",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.5,
+     "y": 0.33,
+     "rx": 0.18,
+     "ry": 0.13,
+     "txt": "Mediastino superior alargado"
+    },
+    {
+     "t": "seta",
+     "x": 0.665,
+     "y": 0.235,
+     "dx": 0.15,
+     "dy": -0.09,
+     "txt": "Botão aórtico aumentado, de contorno borrado"
+    }
+   ],
+   "orig": "Radiografia de tórax de uma dissecção de aorta tipo A de Stanford. Os números 1 e 2 são marcações do autor da imagem (imagem de outro paciente).",
+   "origDe": "legenda do autor no Commons"
+  },
   "rx_asma_w": {
    "src": "img/exames/rx_asma_w.jpg",
    "mini": "img/exames/mini/rx_asma_w.jpg",
@@ -448,6 +478,88 @@ window.UPA_REAIS = {
    "orig": "Radiografia de abdome deitado (AP): alças de intestino delgado dilatadas, fezes no quadrante inferior direito e pouco gás sobre o reto.",
    "origDe": "achados do caso no MedPix"
   },
+  "tc_ad_a": {
+   "src": "img/exames/tc_ad_a.jpg",
+   "mini": "img/exames/mini/tc_ad_a.jpg",
+   "tit": "Angio-TC de tórax · ascendente e descendente",
+   "banco": "Wikimedia Commons",
+   "autor": "James Heilman, MD",
+   "lic": "CC BY-SA 3.0",
+   "licUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:TypeAdissection.png",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.465,
+     "y": 0.36,
+     "rx": 0.085,
+     "ry": 0.12,
+     "txt": "Flap na aorta ascendente"
+    },
+    {
+     "t": "seta",
+     "x": 0.618,
+     "y": 0.655,
+     "dx": 0.17,
+     "dy": 0.12,
+     "txt": "Flap também na descendente: a dissecção tipo A segue pela aorta"
+    }
+   ],
+   "orig": "Dissecção de aorta tipo A: as setas do autor mostram o flap na aorta ascendente e na descendente (imagem de outro paciente).",
+   "origDe": "legenda do autor no Commons"
+  },
+  "tc_ad_h": {
+   "src": "img/exames/tc_ad_h.jpg",
+   "mini": "img/exames/mini/tc_ad_h.jpg",
+   "tit": "Angio-TC de tórax · aorta ascendente",
+   "banco": "Wikimedia Commons",
+   "autor": "James Heilman, MD",
+   "lic": "CC BY-SA 3.0",
+   "licUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:DissectionCT.png",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.435,
+     "y": 0.265,
+     "rx": 0.11,
+     "ry": 0.13,
+     "txt": "Flap da íntima na aorta ascendente dilatada: luz verdadeira e luz falsa"
+    }
+   ],
+   "orig": "Dissecção da aorta ascendente: a seta do autor aponta o flap da íntima (imagem de outro paciente).",
+   "origDe": "legenda do autor no Commons"
+  },
+  "tc_ad_p": {
+   "src": "img/exames/tc_ad_p.jpg",
+   "mini": "img/exames/mini/tc_ad_p.jpg",
+   "tit": "Angio-TC de tórax · derrame pericárdico",
+   "banco": "Wikimedia Commons",
+   "autor": "James Heilman, MD",
+   "lic": "CC BY-SA 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Dissection2018WithPericardial.jpg",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.51,
+     "y": 0.385,
+     "rx": 0.1,
+     "ry": 0.13,
+     "txt": "Flap da íntima na aorta ascendente"
+    },
+    {
+     "t": "seta",
+     "x": 0.385,
+     "y": 0.36,
+     "dx": -0.13,
+     "dy": -0.2,
+     "txt": "Derrame pericárdico ao redor do coração e da aorta"
+    }
+   ],
+   "orig": "Dissecção tipo A com derrame pericárdico como consequência. Setas vermelhas: aorta torácica ascendente e descendente; setas azuis: derrame pericárdico (imagem de outro paciente).",
+   "origDe": "legenda do autor no Commons"
+  },
   "tc_apend_o": {
    "src": "img/exames/tc_apend_o.jpg",
    "mini": "img/exames/mini/tc_apend_o.jpg",
@@ -829,6 +941,50 @@ window.UPA_REAIS = {
    ],
    "orig": "Mesmo paciente, TC coronal: hidronefrose leve no rim esquerdo, a montante do cálculo obstrutivo (ele tinha dois cálculos no ureter esquerdo). Achado incidental: músculo psoas esquerdo menor, por atrofia de uma miosite antiga.",
    "origDe": "achados do caso no MedPix"
+  },
+  "us_ad_p1": {
+   "src": "img/exames/us_ad_p1.jpg",
+   "mini": "img/exames/mini/us_ad_p1.jpg",
+   "tit": "Ecocardiograma · paraesternal eixo longo",
+   "banco": "Open-i (NLM) · PubMed Central PMC6881564",
+   "autor": "Solhjoo M, Swarup S, Makaryus AN (2019)",
+   "lic": "CC BY 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC6881564_CRIRA2019-6545472.004&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.5,
+     "y": 0.37,
+     "rx": 0.12,
+     "ry": 0.14,
+     "txt": "Flap da íntima na aorta ascendente"
+    }
+   ],
+   "orig": "Janela paraesternal de eixo longo mostrando o flap da dissecção (setas) na aorta ascendente. Mulher com dissecção extensa de aorta e sintomas atípicos, diagnosticada pelo ecocardiograma transtorácico.",
+   "origDe": "legenda do artigo"
+  },
+  "us_ad_p2": {
+   "src": "img/exames/us_ad_p2.jpg",
+   "mini": "img/exames/mini/us_ad_p2.jpg",
+   "tit": "Ecocardiograma · Doppler colorido",
+   "banco": "Open-i (NLM) · PubMed Central PMC6881564",
+   "autor": "Solhjoo M, Swarup S, Makaryus AN (2019)",
+   "lic": "CC BY 4.0",
+   "licUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://openi.nlm.nih.gov/detailedresult?img=PMC6881564_CRIRA2019-6545472.005&req=4",
+   "ach": [
+    {
+     "t": "circ",
+     "x": 0.47,
+     "y": 0.47,
+     "rx": 0.2,
+     "ry": 0.15,
+     "txt": "Jato de insuficiência aórtica"
+    }
+   ],
+   "orig": "Janela paraesternal de eixo longo com Doppler colorido mostrando insuficiência aórtica (setas), na mesma paciente com dissecção de aorta.",
+   "origDe": "legenda do artigo"
   },
   "us_apend_o0": {
    "src": "img/exames/us_apend_o0.jpg",
@@ -1550,7 +1706,10 @@ window.UPA_REAIS = {
    "hemotorax": [
     "rx_htx_k"
    ],
-   "trauma": []
+   "trauma": [],
+   "disseccao": [
+    "rx_ad_h"
+   ]
   },
   "rx_abd": {
    "_": [],
@@ -1699,7 +1858,19 @@ window.UPA_REAIS = {
     "us_peri_4"
    ],
    "hemotorax": [],
-   "ectopica": []
+   "ectopica": [],
+   "disseccao": [
+    "us_ad_p1",
+    "us_ad_p2"
+   ]
+  },
+  "angiotc": {
+   "_": [],
+   "disseccao": [
+    "tc_ad_h",
+    "tc_ad_a",
+    "tc_ad_p"
+   ]
   },
   "doppler": {
    "_": [

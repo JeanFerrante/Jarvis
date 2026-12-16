@@ -44,11 +44,13 @@ window.UPA_DADOS = (() => {
     { id: 'usg_pelv', k: 'ultrassom usg transvaginal pelve obstetrico', n: 'Ultrassom pélvico e transvaginal', t: 35, c: 'Imagem' },
     { id: 'doppler', k: 'ultrassom usg doppler venoso trombose', n: 'Doppler venoso de membros inferiores', t: 40, c: 'Imagem' },
     { id: 'tc_cranio', k: 'tomografia tc cabeca cerebro', n: 'Tomografia de crânio', t: 50, c: 'Imagem', d: 'no hospital de referência' },
-    { id: 'tc_abd', k: 'tomografia tc abdome', n: 'Tomografia de abdome', t: 55, c: 'Imagem', d: 'no hospital de referência' }
+    { id: 'tc_abd', k: 'tomografia tc abdome', n: 'Tomografia de abdome', t: 55, c: 'Imagem', d: 'no hospital de referência' },
+    { id: 'angiotc', k: 'tomografia tc angiotomografia angio torax aorta disseccao embolia pulmonar tep', n: 'Angiotomografia de tórax (aorta e artérias pulmonares)', t: 60, c: 'Imagem', d: 'no hospital de referência' }
   ];
 
   const NORMAL_EX = {
     rx: 'Campos pulmonares limpos, seios costofrênicos livres, área cardíaca normal.',
+    angiotc: 'Aorta torácica de calibre normal, sem flap, hematoma intramural ou úlcera. Artérias pulmonares sem falhas de enchimento. Parênquima pulmonar e pleura sem alterações.',
     hemo: 'Hb 13,6 g/dL · Ht 40% · Leucócitos 7.400/mm³ sem desvio · Plaquetas 236.000/mm³',
     bioq: 'Ureia 28 mg/dL · Creatinina 0,8 mg/dL · Na 139 mEq/L · K 4,1 mEq/L',
     trop: 'Troponina I ultrassensível: 6 ng/L (VR < 34). Negativa.',
@@ -1167,6 +1169,7 @@ window.UPA_DADOS = (() => {
         rx: 'Sem consolidações e sem derrame. Área cardíaca normal.',
         trop: 'Troponina I ultrassensível: 62 ng/L (VR < 34).',
         doppler: 'TVP aguda nas veias poplítea e tibiais posteriores direitas.',
+        angiotc: 'Falhas de enchimento nas artérias lobares inferiores e em ramos segmentares dos dois pulmões, compatíveis com tromboembolismo pulmonar agudo. Relação VD/VE de 1,2. Sem infarto pulmonar. Aorta normal.',
         bhcg: 'Beta-hCG negativo.'
       },
       dx: 'Tromboembolismo pulmonar agudo (risco intermediário)',
@@ -1177,7 +1180,7 @@ window.UPA_DADOS = (() => {
         furosemida: [-8, 'diurético reduz a pré-carga do VD sobrecarregado e pode precipitar choque.'],
         amoxicilina: [-4, 'não há infecção: antibiótico sem indicação.']
       },
-      essEx: ['ecg'], uteis: ['pocus', 'ddimero', 'gaso', 'rx', 'trop', 'doppler', 'bhcg', 'hemo', 'bioq', 'coag'],
+      essEx: ['ecg'], uteis: ['pocus', 'ddimero', 'gaso', 'rx', 'trop', 'doppler', 'angiotc', 'bhcg', 'hemo', 'bioq', 'coag'],
       destino: { transf: 20, obs: -10, alta: -35 },
       pos: { sv: { sat: 95, fr: 20, fc: 104 } },
       perola: 'Falta de ar súbita, dor pleurítica, taquicardia e hipoxemia com fator de risco (estrogênio, tabagismo, imobilização, TVP) pedem TEP na cabeça. Probabilidade alta dispensa o D-dímero e vai para a angiotomografia; sem ela à mão, o POCUS com VD dilatado e a TVP à compressão sustentam o diagnóstico. Com PA normal: anticoagulação já (enoxaparina 1 mg/kg de 12/12 h) e internação. VD dilatado com troponina alta é risco intermediário-alto; hipotensão (TEP maciço) pede trombólise.'
