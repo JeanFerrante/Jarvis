@@ -285,9 +285,14 @@ O jogo é só arquivos estáticos, então qualquer hospedagem simples serve:
 - **Link do Claude (o mais rápido).** Abra o jogo no Claude, toque em
   **Compartilhar** e escolha o link público. Quem receber abre no navegador,
   no computador ou no celular.
-- **GitHub Pages (endereço fixo e gratuito).** No repositório, em Settings →
-  Pages, escolha publicar a partir de um branch. O jogo fica em
-  `https://<usuário>.github.io/<repositório>/upa-plantao/`.
+- **GitHub Pages (endereço fixo e gratuito).** No repositório, abra
+  Settings → Pages. Em *Build and deployment*, deixe *Source* em
+  **Deploy from a branch**, escolha o branch onde o jogo está e a pasta
+  **/ (root)**, e salve. Em um ou dois minutos o jogo fica em
+  `https://<usuário>.github.io/<repositório>/upa-plantao/`. O arquivo
+  `.nojekyll` na raiz faz o GitHub servir os arquivos como estão, sem
+  processá-los. Se o branch for apagado depois de um merge, troque o branch
+  nessa mesma tela.
 - **Netlify Drop.** Arraste a pasta `upa-plantao` para <https://app.netlify.com/drop>
   e o site sai com um endereço público na hora.
 
