@@ -4,8 +4,9 @@ window.UPA_REFS = (() => {
   const R = {
     manchester: 'Mackway-Jones K, Marsden J, Windle J (orgs.). Emergency Triage: Manchester Triage Group. 3ª ed. Wiley-Blackwell, 2014 (Sistema Manchester de Classificação de Risco).',
     atls: 'American College of Surgeons. ATLS — Advanced Trauma Life Support: Student Course Manual. 10ª ed. Chicago: ACS, 2018.',
-    aha2020: 'Panchal AR et al. Part 3: Adult Basic and Advanced Life Support — 2020 American Heart Association Guidelines for CPR and ECC. Circulation 2020;142(16 Suppl 2):S366-S468.',
-    erc2021: 'Perkins GD et al. European Resuscitation Council Guidelines 2021: executive summary. Resuscitation 2021;161:1-60.',
+    aha2025: 'Wigginton JG et al. Part 9: Adult Advanced Life Support — 2025 American Heart Association Guidelines for CPR and ECC. Circulation 2025;152(16 Suppl 2):S538-S577.',
+    aha2025esp: 'Cao D et al. Part 10: Adult and Pediatric Special Circumstances of Resuscitation — 2025 American Heart Association Guidelines for CPR and ECC. Circulation 2025;152(16 Suppl 2):S578-S672.',
+    erc2025: 'Greif R et al. European Resuscitation Council Guidelines 2025: executive summary. Resuscitation 2025;215(Suppl 1):110770.',
     eauInf: 'European Association of Urology. EAU Guidelines on Urological Infections. Arnhem: EAU, 2024.',
     idsaItu: 'Gupta K et al. International clinical practice guidelines for the treatment of acute uncomplicated cystitis and pyelonephritis in women: 2010 update by the IDSA and ESCMID. Clin Infect Dis 2011;52(5):e103-e120.',
     btsPleura: 'Roberts ME et al. British Thoracic Society Guideline for pleural disease. Thorax 2023;78(Suppl 3):s1-s42.',
@@ -26,7 +27,6 @@ window.UPA_REFS = (() => {
     ],
     ferimento: [
       'Forsch RT, Little SH, Williams C. Laceration repair: a practical approach. Am Fam Physician 2017;95(10):628-636.',
-      'Brasil. Ministério da Saúde. Manual de Normas e Procedimentos para Vacinação. Brasília: MS, 2014 (profilaxia do tétano após ferimentos).',
       'Brasil. Ministério da Saúde. Guia de Vigilância em Saúde. 6ª ed. Brasília: MS, 2023 (capítulo Tétano acidental).'
     ],
     gea: [
@@ -51,7 +51,7 @@ window.UPA_REFS = (() => {
     ],
     pielo: [R.idsaItu, R.eauInf],
     hipertensao: [
-      'Barroso WKS et al. Diretrizes Brasileiras de Hipertensão Arterial — 2020. Arq Bras Cardiol 2021;116(3):516-658.',
+      'Brandão AA et al. Diretrizes Brasileiras de Hipertensão Arterial — 2025. Arq Bras Cardiol 2025;122(9):e20250624.',
       'Whelton PK et al. 2017 ACC/AHA guideline for the prevention, detection, evaluation, and management of high blood pressure in adults. Hypertension 2018;71(6):e13-e115.',
       'Peixoto AJ. Acute severe hypertension. N Engl J Med 2019;381(19):1843-1852.'
     ],
@@ -79,10 +79,11 @@ window.UPA_REFS = (() => {
     ],
     cad: [
       'Umpierrez GE et al. Hyperglycemic crises in adults with diabetes: a consensus report. Diabetes Care 2024;47(8):1257-1275.',
+      'American Diabetes Association Professional Practice Committee. 6. Glycemic goals, hypoglycemia, and hyperglycemic crises: Standards of Care in Diabetes — 2026. Diabetes Care 2026;49(Suppl 1):S132-S149.',
       'Kitabchi AE et al. Hyperglycemic crises in adult patients with diabetes. Diabetes Care 2009;32(7):1335-1343.'
     ],
     hipoglicemia: [
-      'American Diabetes Association. 6. Glycemic goals and hypoglycemia: Standards of Care in Diabetes — 2025. Diabetes Care 2025;48(Suppl 1).',
+      'American Diabetes Association Professional Practice Committee. 6. Glycemic goals, hypoglycemia, and hyperglycemic crises: Standards of Care in Diabetes — 2026. Diabetes Care 2026;49(Suppl 1):S132-S149.',
       'Seaquist ER et al. Hypoglycemia and diabetes: a report of a workgroup of the American Diabetes Association and The Endocrine Society. Diabetes Care 2013;36(5):1384-1395.'
     ],
     anafilaxia: [
@@ -92,10 +93,11 @@ window.UPA_REFS = (() => {
     ],
     iam: [
       'Byrne RA et al. 2023 ESC Guidelines for the management of acute coronary syndromes. Eur Heart J 2023;44(38):3720-3826.',
+      'Rao SV et al. 2025 ACC/AHA/ACEP/NAEMSP/SCAI Guideline for the Management of Patients With Acute Coronary Syndromes. Circulation 2025;151(13):e771-e862.',
       'Piegas LS et al. V Diretriz da Sociedade Brasileira de Cardiologia sobre Tratamento do Infarto Agudo do Miocárdio com Supradesnível do Segmento ST. Arq Bras Cardiol 2015;105(2 Supl 1):1-105.'
     ],
     avc: [
-      'Powers WJ et al. Guidelines for the early management of patients with acute ischemic stroke: 2019 update to the 2018 guidelines. Stroke 2019;50(12):e344-e418.',
+      'Prabhakaran S et al. 2026 Guideline for the Early Management of Patients With Acute Ischemic Stroke: a guideline from the AHA/ASA. Stroke 2026;57(8):e316-e436.',
       'Brasil. Ministério da Saúde. Manual de rotinas para atenção ao AVC. Brasília: MS, 2013.'
     ],
     convulsao: [
@@ -114,9 +116,9 @@ window.UPA_REFS = (() => {
       R.pacSbpt
     ],
     pcr: [
-      R.aha2020,
-      R.erc2021,
-      'Nolan JP et al. European Resuscitation Council and European Society of Intensive Care Medicine Guidelines 2021: post-resuscitation care. Resuscitation 2021;161:220-269.'
+      R.aha2025,
+      R.erc2025,
+      'Hirsch KG et al. Part 11: Post-Cardiac Arrest Care — 2025 American Heart Association Guidelines for CPR and ECC. Circulation 2025;152(16 Suppl 2):S673-S718.'
     ],
     odontalgia: [
       'Lockhart PB et al. Evidence-based clinical practice guideline on antibiotic use for the urgent management of pulpal- and periapical-related dental pain and intraoral swelling: a report from the American Dental Association. J Am Dent Assoc 2019;150(11):906-921.',
@@ -184,11 +186,11 @@ window.UPA_REFS = (() => {
     tsv: [
       'Brugada J et al. 2019 ESC Guidelines for the management of patients with supraventricular tachycardia. Eur Heart J 2020;41(5):655-720.',
       'Appelboam A et al. Postural modification to the standard Valsalva manoeuvre for emergency treatment of supraventricular tachycardias (REVERT). Lancet 2015;386(10005):1747-1753.',
-      R.aha2020
+      R.aha2025
     ],
     bavt: [
       'Kusumoto FM et al. 2018 ACC/AHA/HRS Guideline on the evaluation and management of patients with bradycardia and cardiac conduction delay. Circulation 2019;140(8):e382-e482.',
-      R.aha2020
+      R.aha2025
     ],
     preeclampsia: [
       'American College of Obstetricians and Gynecologists. ACOG Practice Bulletin No. 222: Gestational hypertension and preeclampsia. Obstet Gynecol 2020;135(6):e237-e260.',
@@ -223,7 +225,7 @@ window.UPA_REFS = (() => {
     hipercalemia: [
       'UK Kidney Association (antiga Renal Association). Clinical practice guidelines: treatment of acute hyperkalaemia in adults, 2020.',
       'Lindner G et al. Acute hyperkalemia in the emergency department: a summary from a Kidney Disease: Improving Global Outcomes conference. Eur J Emerg Med 2020;27(5):329-337.',
-      R.aha2020
+      R.aha2025esp
     ],
     pnxhiper: [
       R.atls,

@@ -118,7 +118,7 @@ window.UPA_DADOS = (() => {
     { id: 'metoclopramida', k: 'plasil enjoo vomito antiemetico', n: 'Metoclopramida 10 mg EV', d: 'antiemético e procinético', c: 'Analgesia e sintomáticos' },
     { id: 'bromoprida', k: 'digesan enjoo vomito antiemetico', n: 'Bromoprida 10 mg EV', d: 'antiemético e procinético', c: 'Analgesia e sintomáticos' },
     { id: 'dimenidrinato', k: 'dramin b6 enjoo vomito tontura labirintite', n: 'Dimenidrinato 30 mg EV', d: 'antiemético e antivertiginoso', c: 'Analgesia e sintomáticos' },
-    { id: 'omeprazol', k: 'losec ibp protetor gastrico', n: 'Omeprazol 80 mg EV', d: 'inibidor de bomba de prótons', c: 'Analgesia e sintomáticos' },
+    { id: 'omeprazol', k: 'losec ibp protetor gastrico', n: 'Omeprazol EV', d: 'inibidor de bomba de prótons: 40 mg; na hemorragia digestiva alta, 80 mg em bolus', c: 'Analgesia e sintomáticos' },
     { id: 'lidocaina', k: 'xylocaina anestesico anestesia bloqueio', n: 'Lidocaína 2% sem vasoconstritor', d: 'infiltração ou bloqueio anestésico local', c: 'Analgesia e sintomáticos' },
     { id: 'aas', k: 'aspirina acido acetilsalicilico', n: 'AAS 300 mg mastigado', d: 'antiagregante plaquetário', c: 'Cardiovascular' },
     { id: 'clopidogrel', k: 'plavix', n: 'Clopidogrel 300 mg VO', d: 'antiagregante, dose de ataque', c: 'Cardiovascular' },
@@ -146,8 +146,8 @@ window.UPA_DADOS = (() => {
     { id: 'dexclorfeniramina', k: 'polaramine anti-histaminico alergia coceira', n: 'Dexclorfeniramina 2 mg VO', d: 'anti-histamínico H1', c: 'Respiratório e alergia' },
     { id: 'prednisona', k: 'meticorten corticoide oral', n: 'Prednisona 40 mg VO', d: 'corticoide oral, receita para 5 dias', c: 'Respiratório e alergia' },
     { id: 'ceftriaxona', k: 'rocefin', n: 'Ceftriaxona 1–2 g EV', d: 'cefalosporina de 3ª geração', c: 'Anti-infecciosos' },
-    { id: 'amoxicilina', k: 'amoxil', n: 'Amoxicilina 500 mg 8/8 h VO', d: 'receita para 7 dias', c: 'Anti-infecciosos' },
-    { id: 'azitromicina', k: 'zitromax azi macrolideo', n: 'Azitromicina 500 mg VO 1x/dia', d: 'macrolídeo, receita para 3 a 5 dias', c: 'Anti-infecciosos' },
+    { id: 'amoxicilina', k: 'amoxil', n: 'Amoxicilina 500 mg 8/8 h VO', d: 'receita por 5 a 10 dias, conforme o quadro (10 na faringite estreptocócica)', c: 'Anti-infecciosos' },
+    { id: 'azitromicina', k: 'zitromax azi macrolideo', n: 'Azitromicina 500 mg 1x/dia (VO ou EV)', d: 'macrolídeo; receita para 3 a 5 dias', c: 'Anti-infecciosos' },
     { id: 'claritromicina', k: 'klaricid macrolideo', n: 'Claritromicina 500 mg 12/12 h VO', d: 'macrolídeo, receita para 7 dias', c: 'Anti-infecciosos' },
     { id: 'levofloxacino', k: 'levaquin quinolona respiratoria', n: 'Levofloxacino 750 mg VO 1x/dia', d: 'quinolona respiratória, receita para 5 dias', c: 'Anti-infecciosos' },
     { id: 'oseltamivir', k: 'tamiflu antiviral influenza gripe', n: 'Oseltamivir 75 mg 12/12 h VO', d: 'antiviral, receita para 5 dias', c: 'Anti-infecciosos' },
@@ -167,7 +167,7 @@ window.UPA_DADOS = (() => {
     { id: 'glicose', k: 'glicose hipertonica g50 dextrose', n: 'Glicose 50% 40–60 mL EV', d: 'em bolus', c: 'Metabólico' },
     { id: 'potassio', k: 'kcl potassio', n: 'Cloreto de potássio EV', d: 'reposição de potássio', c: 'Metabólico' },
     { id: 'bicarbonato', k: 'bic', n: 'Bicarbonato de sódio 8,4% EV', d: 'alcalinizante', c: 'Metabólico' },
-    { id: 'calcio', k: 'gluconato de calcio', n: 'Gluconato de cálcio 10% 10 mL EV', d: 'estabiliza a membrana do miocárdio', c: 'Metabólico' },
+    { id: 'calcio', k: 'gluconato de calcio', n: 'Gluconato de cálcio 10% EV', d: 'estabiliza a membrana do miocárdio: 10 a 30 mL em 5–10 min, repetir se o ECG não melhorar', c: 'Metabólico' },
     { id: 'tiamina', k: 'vitamina b1 etilista wernicke', n: 'Tiamina 100 mg EV', d: 'antes da glicose no etilista', c: 'Metabólico' },
     { id: 'carvao', k: 'carvao ativado intoxicacao descontaminacao', n: 'Carvão ativado 1 g/kg VO ou SNG', d: 'descontaminação gastrointestinal em até 1 h', c: 'Metabólico' },
     { id: 'diazepam', k: 'valium benzodiazepinico', n: 'Diazepam 10 mg EV', d: 'benzodiazepínico', c: 'Neurológico' },
@@ -237,23 +237,24 @@ window.UPA_DADOS = (() => {
     {
       id: 'ferimento', via: 'porta', cor: 'verde', sexo: 'M', idade: [18, 45], facil: true,
       fala: 'Cortei a mão abrindo um coco com o facão. Enrolei num pano, mas ainda sangra um pouco.',
-      hda: 'Ferimento em mão esquerda há 1 h, por facão de cozinha. Sangramento controlado com compressão. Nega perda de força ou formigamento nos dedos. Não lembra da última vacina antitetânica: "faz mais de dez anos".',
+      hda: 'Ferimento em mão esquerda há 1 h, por facão de cozinha. Sangramento controlado com compressão. Nega perda de força ou formigamento nos dedos. Tomou as vacinas da infância e as do quartel; o último reforço antitetânico foi há mais de dez anos.',
       ant: 'Hígido.', uso: 'Nenhum.', alergia: 'Nega.',
       sv: { pa: '126x80', fc: 88, fr: 16, sat: 99, t: 36.5 },
       ef: {
         pele: 'Ferimento linear de 3 cm na eminência tenar esquerda, bordas regulares, pouco sangrante, sem corpo estranho e sem exposição de tendão. Flexão e extensão de todos os dedos preservadas contra resistência; sensibilidade e perfusão distais normais.'
       },
       ex: {},
-      dx: 'Ferimento corto-contuso em mão, sem lesão de estruturas nobres',
+      dx: 'Ferimento cortante (inciso) na mão, sem lesão de estruturas nobres',
       ddx: ['Lesão de tendão flexor', 'Lesão de nervo digital', 'Fratura de metacarpo', 'Corpo estranho retido', 'Celulite de mão'],
       req: ['sutura', 'dt'], bom: ['dipirona', 'paracetamol'],
       ruim: {
         amoxicilina: [-5, 'ferimento limpo, recente e bem lavado não precisa de antibiótico profilático.'],
-        ceftriaxona: [-8, 'antibiótico parenteral sem indicação em ferimento limpo.']
+        ceftriaxona: [-8, 'antibiótico parenteral sem indicação em ferimento limpo.'],
+        sat: [-3, 'ferimento limpo e superficial, com vacinação completa no passado: basta o reforço com dT. Soro ou imunoglobulina só em ferimento de alto risco com vacinação incerta ou incompleta.']
       },
       essEx: [], uteis: [],
       destino: { alta: 20, obs: -5, transf: -10 },
-      perola: 'Antes de suturar, examine tendões, força, sensibilidade e perfusão distal: lesão de tendão ou nervo muda a conduta. Lave com bastante soro, suture e oriente a retirada dos pontos (mão: 10 a 14 dias). Antitetânica: esquema incerto ou última dose há mais de 10 anos pede vacina dT; soro ou imunoglobulina só em ferimento de alto risco com vacinação incompleta ou desconhecida.'
+      perola: 'Antes de suturar, examine tendões, força, sensibilidade e perfusão distal: lesão de tendão ou nervo muda a conduta. Lave com bastante soro, suture e oriente a retirada dos pontos (mão: 10 a 14 dias). Antitetânica em ferimento limpo e superficial: esquema incerto ou última dose há 10 anos ou mais pede vacina dT. Em ferimento de alto risco (profundo, sujo, puntiforme, mordedura, queimadura), o reforço vale a partir de 5 anos da última dose, e vacinação incerta ou incompleta pede também soro ou imunoglobulina antitetânica.'
     },
     {
       id: 'gea', via: 'porta', cor: 'verde', sexo: 'F', idade: [18, 40], facil: true,
@@ -295,7 +296,7 @@ window.UPA_DADOS = (() => {
       ex: {},
       dx: 'Lombalgia mecânica aguda, sem sinais de alarme',
       ddx: ['Hérnia de disco com radiculopatia', 'Síndrome da cauda equina', 'Pielonefrite aguda', 'Cólica nefrética', 'Metástase vertebral'],
-      req: [['dipirona', 'paracetamol', 'cetoprofeno']], bom: ['cetoprofeno'],
+      req: [['dipirona', 'paracetamol', 'cetoprofeno', 'ibuprofeno', 'diclofenaco']], bom: ['cetoprofeno', 'ibuprofeno'],
       ruim: {
         morfina: [-5, 'opioide não é primeira linha na lombalgia mecânica aguda.'],
         corticoide: [-4, 'corticoide sistêmico não traz benefício na lombalgia sem radiculopatia.'],
@@ -303,7 +304,7 @@ window.UPA_DADOS = (() => {
       },
       essEx: [], uteis: [],
       destino: { alta: 20, obs: -4, transf: -15 },
-      perola: 'Sem sinais de alarme (primeiro episódio após os 50 anos, febre, perda de peso, câncer prévio, trauma importante, déficit neurológico, anestesia em sela, retenção urinária), a lombalgia aguda não precisa de exame de imagem. Analgésico simples ou AINE por poucos dias, manter-se ativo e evitar repouso absoluto. A maioria melhora em 2 a 6 semanas.'
+      perola: 'Sem sinais de alarme (primeiro episódio após os 50 anos, febre, perda de peso, câncer prévio, trauma importante, déficit neurológico, anestesia em sela, retenção urinária), a lombalgia aguda não precisa de exame de imagem. AINE (ou analgésico simples) por poucos dias, calor local, manter-se ativo e evitar repouso absoluto; o paracetamol isolado tem pouco efeito na lombalgia aguda. A maioria melhora em 2 a 6 semanas.'
     },
     {
       id: 'enxaqueca', via: 'porta', cor: 'verde', sexo: 'F', idade: [20, 40], facil: true,
@@ -318,13 +319,14 @@ window.UPA_DADOS = (() => {
       ex: {},
       dx: 'Crise de enxaqueca sem aura',
       ddx: ['Hemorragia subaracnóidea', 'Meningite', 'Cefaleia tensional', 'Cefaleia em salvas', 'Trombose venosa cerebral'],
-      req: [['dipirona', 'cetoprofeno', 'paracetamol']], bom: ['ondansetrona', 'cetoprofeno', 'dipirona'],
+      req: [['dipirona', 'cetoprofeno', 'paracetamol', 'ibuprofeno', 'diclofenaco', 'metoclopramida']], bom: ['metoclopramida', 'dexametasona', 'cetoprofeno', 'ondansetrona'],
       ruim: {
-        morfina: [-8, 'opioide não é indicado na enxaqueca: piora a náusea e favorece cefaleia por uso excessivo de medicação.']
+        morfina: [-8, 'opioide não é indicado na enxaqueca: piora a náusea e favorece cefaleia por uso excessivo de medicação.'],
+        tramadol: [-5, 'opioide não é indicado na enxaqueca: piora a náusea e favorece cefaleia por uso excessivo de medicação.']
       },
       essEx: [], uteis: [],
       destino: { alta: 20, obs: 4, transf: -15 },
-      perola: 'Cefaleia igual às habituais e sem sinais de alarme (início súbito, "pior dor da vida", febre com rigidez de nuca, déficit focal, início após os 50 anos, piora progressiva, imunossupressão) dispensa imagem. Na crise: dipirona EV, AINE e antiemético; evite opioides. Encaminhe à UBS para profilaxia se as crises são frequentes.'
+      perola: 'Cefaleia igual às habituais e sem sinais de alarme (início súbito, "pior dor da vida", febre com rigidez de nuca, déficit focal, início após os 50 anos, piora progressiva, imunossupressão) dispensa imagem. Na crise: dipirona ou AINE com metoclopramida EV (o antiemético antidopaminérgico também trata a dor); dexametasona EV reduz a volta da dor nas 72 h seguintes. Evite opioides. Encaminhe à UBS para profilaxia se as crises são frequentes.'
     },
     // ---------------- AMARELO ----------------
     {
@@ -345,15 +347,16 @@ window.UPA_DADOS = (() => {
       },
       dx: 'Pneumonia adquirida na comunidade (CURB-65 = 0)',
       ddx: ['Bronquite aguda', 'Tuberculose pulmonar', 'Tromboembolismo pulmonar', 'Insuficiência cardíaca descompensada', 'Derrame pleural neoplásico'],
-      req: [['amoxicilina', 'azitromicina', 'claritromicina', 'amoxclav', 'ceftriaxona']], bom: ['dipirona', 'paracetamol'],
+      req: [['amoxicilina', 'azitromicina', 'claritromicina', 'amoxclav', 'doxiciclina']], bom: ['dipirona', 'paracetamol'],
       ruim: {
         corticoide: [-4, 'corticoide não traz benefício na pneumonia leve.'],
         levofloxacino: [-3, 'quinolona respiratória fica reservada para quem tem comorbidade ou alergia; no adulto hígido, amoxicilina ou macrolídeo.'],
-        ciprofloxacino: [-5, 'ciprofloxacino tem cobertura ruim para pneumococo.']
+        ciprofloxacino: [-5, 'ciprofloxacino tem cobertura ruim para pneumococo.'],
+        ceftriaxona: [-4, 'antibiótico parenteral sem necessidade: com CURB-65 = 0 e tolerando a via oral, o tratamento é oral e em casa.']
       },
       essEx: ['rx'], uteis: ['hemo', 'bioq', 'pocus'],
       destino: { alta: 20, obs: 8, transf: -5 },
-      perola: 'CURB-65 (Confusão, Ureia > 50 mg/dL, FR ≥ 30, PAS < 90 ou PAD ≤ 60, idade ≥ 65): 0–1 permite tratamento ambulatorial; 2, considerar internação; 3 ou mais, internar. Adulto hígido: amoxicilina ou macrolídeo por 5 a 7 dias, com reavaliação em 48–72 h. O raio-X confirma o diagnóstico.'
+      perola: 'CURB-65 (Confusão, Ureia > 50 mg/dL, FR ≥ 30, PAS < 90 ou PAD ≤ 60, idade ≥ 65): 0–1 permite tratamento ambulatorial; 2, considerar internação; 3 ou mais, internar. Adulto hígido: amoxicilina, macrolídeo ou doxiciclina por 5 a 7 dias, com reavaliação em 48–72 h. O raio-X confirma o diagnóstico.'
     },
     {
       id: 'pielo', via: 'porta', cor: 'amarelo', sexo: 'F', idade: [18, 40],
@@ -374,7 +377,7 @@ window.UPA_DADOS = (() => {
       },
       dx: 'Pielonefrite aguda não complicada',
       ddx: ['Cistite aguda', 'Cólica nefrética', 'Doença inflamatória pélvica', 'Apendicite aguda', 'Gravidez ectópica'],
-      req: [['ceftriaxona', 'ciprofloxacino']], bom: ['dipirona', 'ondansetrona', 'sf'],
+      req: [['ceftriaxona', 'ciprofloxacino', 'levofloxacino']], bom: ['dipirona', 'ondansetrona', 'sf'],
       ruim: {
         amoxicilina: [-6, 'amoxicilina tem alta resistência entre os uropatógenos e não serve para pielonefrite empírica.']
       },
@@ -427,13 +430,13 @@ window.UPA_DADOS = (() => {
       },
       dx: 'Apendicite aguda',
       ddx: ['Gastroenterite aguda', 'Cólica nefrética direita', 'Adenite mesentérica', 'Diverticulite', 'Doença de Crohn'],
-      req: ['jejum', ['dipirona', 'morfina', 'cetoprofeno']], bom: ['sf', 'ondansetrona', 'mov'],
+      req: ['jejum', ['dipirona', 'morfina', 'cetoprofeno']], bom: ['sf', 'ondansetrona', 'mov', 'ceftriaxona', 'metronidazol'],
       ruim: {
         amoxicilina: [-6, 'antibiótico oral com alta atrasa o tratamento cirúrgico.']
       },
       essEx: [], uteis: ['hemo', 'eas', 'bioq', 'usg_abd', 'tc_abd'],
       destino: { transf: 20, obs: 0, alta: -30 },
-      perola: 'Escore de Alvarado: migração da dor, anorexia, náuseas ou vômitos, dor em FID, descompressão dolorosa, febre, leucocitose e desvio à esquerda. Analgesia adequada, inclusive com opioide, não mascara o diagnóstico. Conduta: dieta zero, hidratação, analgesia e avaliação do cirurgião, que na UPA é feita via regulação.'
+      perola: 'Escore de Alvarado: migração da dor, anorexia, náuseas ou vômitos, dor em FID, descompressão dolorosa, febre, leucocitose e desvio à esquerda. Analgesia adequada, inclusive com opioide, não mascara o diagnóstico. Conduta: dieta zero, hidratação, analgesia, antibiótico assim que o diagnóstico estiver firmado (por exemplo, ceftriaxona + metronidazol) e avaliação do cirurgião, que na UPA é feita via regulação.'
     },
     {
       id: 'ansiedade', via: 'porta', cor: 'amarelo', sexo: 'F', idade: [20, 35],
@@ -477,7 +480,7 @@ window.UPA_DADOS = (() => {
       },
       dx: 'Cólica nefrética (urolitíase)',
       ddx: ['Pielonefrite aguda', 'Aneurisma de aorta abdominal', 'Apendicite aguda', 'Lombalgia mecânica', 'Torção testicular'],
-      req: [['cetoprofeno', 'dipirona', 'morfina']], bom: ['cetoprofeno', 'ondansetrona'],
+      req: [['cetoprofeno', 'diclofenaco', 'dipirona', 'morfina']], bom: ['cetoprofeno', 'diclofenaco', 'ondansetrona'],
       ruim: {
         ceftriaxona: [-6, 'sem febre ou sinais de infecção urinária, antibiótico não está indicado.']
       },
@@ -493,10 +496,10 @@ window.UPA_DADOS = (() => {
       sv: { pa: '100x70 (deitada) · 84x60 (em pé)', fc: 112, fr: 20, sat: 98, t: 36.9 },
       ef: {
         geral: 'Regular estado geral, prostrada, desidratada ++/4+.',
-        cv: 'Taquicárdica, bulhas normofonéticas. Enchimento capilar de 3 s.',
+        cv: 'Taquicárdica, bulhas normofonéticas, pulsos cheios. Enchimento capilar de 2 s.',
         resp: 'Murmúrio vesicular diminuído em base direita.',
         abd: 'Doloroso à palpação difusa, sem defesa. Fígado palpável a 3 cm do rebordo costal direito, doloroso.',
-        pele: 'Petéquias em membros inferiores. Extremidades frias.'
+        pele: 'Petéquias em membros inferiores. Extremidades aquecidas.'
       },
       ex: {
         hemo: 'Hb 15,8 g/dL · Ht 49% (Ht prévio: 38%) · Leucócitos 2.900/mm³ · Plaquetas 38.000/mm³',
@@ -508,7 +511,7 @@ window.UPA_DADOS = (() => {
       },
       dx: 'Dengue com sinais de alarme (grupo C)',
       ddx: ['Dengue sem sinais de alarme (grupo B)', 'Chikungunya', 'Leptospirose', 'Apendicite aguda', 'Gastroenterite aguda'],
-      req: ['sf'], bom: ['ondansetrona', 'dipirona', 'paracetamol', 'mov'],
+      req: [['sf', 'ringer']], bom: ['ondansetrona', 'dipirona', 'paracetamol', 'mov'],
       ruim: {
         aas: [-15, 'AAS é contraindicado na dengue: aumenta o risco de sangramento.'],
         cetoprofeno: [-15, 'AINEs são contraindicados na dengue (sangramento e lesão renal).'],
@@ -518,7 +521,7 @@ window.UPA_DADOS = (() => {
       essEx: ['hemo'], uteis: ['rx', 'bioq', 'pl', 'bhcg', 'usg_abd', 'pocus'],
       destino: { transf: 20, obs: 12, alta: -25 },
       pos: { sv: { pa: '108x72', fc: 96 }, ef: { geral: 'Após hidratação: mais disposta, diurese presente, vômitos cessaram.' } },
-      perola: 'Os sinais de alarme costumam surgir quando a febre cede: dor abdominal intensa e contínua, vômitos persistentes, acúmulo de líquidos, hipotensão postural, hepatomegalia > 2 cm, sangramento de mucosa, letargia e hematócrito subindo. Grupo C: hidratação venosa imediata (SF 10 mL/kg na 1ª hora), reavaliação clínica e do hematócrito, e internação. Nunca AAS ou AINE.'
+      perola: 'Os sinais de alarme costumam surgir quando a febre cede: dor abdominal intensa e contínua, vômitos persistentes, acúmulo de líquidos, hipotensão postural, hepatomegalia > 2 cm, sangramento de mucosa, letargia e hematócrito subindo. Grupo C: hidratação venosa imediata (SF 10 mL/kg na 1ª hora), reavaliação clínica e do hematócrito, e internação. Sinais de choque (extremidades frias, pulso fino, enchimento capilar > 2 s, PA convergente, hipotensão) já são grupo D: 20 mL/kg em 20 min, repetidos até 3 vezes. Nunca AAS ou AINE.'
     },
     {
       id: 'asma', via: 'porta', cor: 'laranja', sexo: 'M', idade: [16, 35],
@@ -567,17 +570,17 @@ window.UPA_DADOS = (() => {
       },
       dx: 'Cetoacidose diabética',
       ddx: ['Estado hiperglicêmico hiperosmolar', 'Gastroenterite aguda', 'Apendicite aguda', 'Pancreatite aguda', 'Intoxicação por salicilatos'],
-      req: ['sf', 'insulina'], bom: ['mov', 'ondansetrona'],
+      req: [['sf', 'ringer'], 'insulina'], bom: ['mov', 'ondansetrona'],
       ruim: {
-        bicarbonato: [-10, 'bicarbonato só está indicado se o pH for menor que 6,9.'],
-        potassio: [-8, 'com K de 5,6 não se repõe potássio de início (repor quando K < 5,2 e houver diurese).'],
+        bicarbonato: [-10, 'bicarbonato só é considerado com pH abaixo de 7,0; aqui o pH é 7,08.'],
+        potassio: [-8, 'com K de 5,6 não se repõe potássio de início: a reposição começa quando o K cai abaixo de 5,0 e há diurese.'],
         glicose: [-15, 'glicose hipertônica numa paciente com glicemia acima de 500.']
       },
-      antes: { insulina: { ex: 'bioq', pronto: true, pts: -8, msg: 'insulina iniciada antes de conhecer o potássio: se K < 3,3, a insulina pode causar arritmia fatal.' } },
+      antes: { insulina: { ex: 'bioq', pronto: true, pts: -8, msg: 'insulina iniciada antes de conhecer o potássio: se K < 3,5, a insulina derruba ainda mais o potássio e pode causar arritmia fatal.' } },
       essEx: ['gaso', 'bioq'], uteis: ['hgt', 'eas', 'hemo', 'bhcg', 'ecg'],
       destino: { transf: 20, obs: 0, alta: -30 },
       pos: { sv: { fc: 102, fr: 22, hgt: 312 }, ef: { geral: 'Após volume e insulina: mais desperta, mucosas menos secas.' } },
-      perola: 'CAD = hiperglicemia (> 250 mg/dL) + acidose metabólica com ânion gap aumentado (pH < 7,3 ou HCO₃ < 18) + cetose. Ordem: 1) SF 0,9% 15–20 mL/kg na 1ª hora; 2) dosar o potássio antes da insulina (se < 3,3, repor e adiar a insulina); 3) insulina regular 0,1 U/kg/h; 4) bicarbonato só se pH < 6,9. Procure o fator desencadeante e interne, de preferência em UTI.'
+      perola: 'CAD (consenso de 2024) = glicemia ≥ 200 mg/dL ou diabetes conhecido + cetose (β-hidroxibutirato ≥ 3,0 mmol/L ou cetonúria ≥ 2+) + acidose metabólica (pH < 7,3 ou HCO₃ < 18). Ordem: 1) cristaloide (SF 0,9% ou Ringer lactato) 500 a 1.000 mL/h nas primeiras 2–4 h; 2) dosar o potássio antes da insulina (se < 3,5, repor e adiar a insulina; repor também quando ficar abaixo de 5,0); 3) insulina regular 0,1 U/kg/h; 4) glicose no soro quando a glicemia cair abaixo de 250 mg/dL, mantendo a insulina até a cetose resolver; 5) bicarbonato só se pH < 7,0. Procure o fator desencadeante e interne; pH < 7,0 ou rebaixamento pedem UTI.'
     },
     {
       id: 'hipoglicemia', via: 'porta', cor: 'laranja', sexo: 'M', idade: [62, 80],
@@ -620,7 +623,7 @@ window.UPA_DADOS = (() => {
       ex: {},
       dx: 'Anafilaxia com choque',
       ddx: ['Angioedema por IECA', 'Crise de asma', 'Urticária aguda isolada', 'Choque séptico', 'Ataque de pânico'],
-      req: ['adrenalina', 'o2', 'sf'], bom: ['antihist', 'corticoide', 'salbutamol', 'mov'],
+      req: ['adrenalina', 'o2', ['sf', 'ringer']], bom: ['antihist', 'corticoide', 'salbutamol', 'mov'],
       ruim: {},
       essEx: [], uteis: ['hgt', 'ecg'],
       destino: { obs: 20, transf: 12, alta: -25 },
@@ -684,14 +687,18 @@ window.UPA_DADOS = (() => {
       ruim: {
         aas: [-12, 'AAS antes da tomografia: pode ser um AVC hemorrágico.'],
         enoxaparina: [-15, 'anticoagular antes da tomografia é contraindicado.'],
-        antihip: [-10, 'na fase aguda não se reduz a PA abaixo de 220x120 (ou 185x110 se for trombolisar).'],
+        antihip: [-10, 'com PA de 178x98, não se baixa a pressão na fase aguda: só se passar de 220x120 (ou de 185x110 em quem vai trombolisar).'],
         nifedipino: [-15, 'queda abrupta da PA amplia a área isquêmica.'],
         glicose: [-8, 'com glicemia normal, glicose hipertônica piora o prognóstico do AVC.'],
         diazepam: [-6, 'sedação atrapalha a avaliação neurológica.']
       },
+      antes: {
+        alteplase: { ex: 'tc_cranio', pronto: true, pts: -20, msg: 'trombolítico antes da tomografia: sem excluir sangramento, a trombólise pode ser fatal.' },
+        tenecteplase: { ex: 'tc_cranio', pronto: true, pts: -20, msg: 'trombolítico antes da tomografia: sem excluir sangramento, a trombólise pode ser fatal.' }
+      },
       essEx: ['hgt'], uteis: ['ecg', 'hemo', 'bioq', 'tc_cranio', 'coag'],
       destino: { transf: 20, obs: -20, alta: -40 },
-      perola: 'Déficit neurológico súbito é AVC até prova em contrário, e o horário em que foi visto bem pela última vez define o tratamento. Cheque a glicemia capilar (hipoglicemia imita AVC). Trombólise EV até 4,5 h; trombectomia em oclusão de grande vaso até 24 h em casos selecionados. Na UPA: ABC, glicemia, tratar PA só se > 220x120 (ou > 185x110 se candidato a trombólise), nada de antiagregante ou anticoagulante antes da TC e regulação imediata para um centro de AVC. Paralisia facial central poupa a testa; a de Bell, não.'
+      perola: 'Déficit neurológico súbito é AVC até prova em contrário, e o horário em que foi visto bem pela última vez define o tratamento. Cheque a glicemia capilar (hipoglicemia imita AVC). Trombólise EV até 4,5 h (tenecteplase 0,25 mg/kg em bolus, máximo de 25 mg, ou alteplase 0,9 mg/kg; a diretriz AHA/ASA de 2026 coloca as duas no mesmo nível); trombectomia em oclusão de grande vaso até 24 h em casos selecionados. Na UPA: ABC, glicemia, tratar PA só se > 220x120 (ou > 185x110 se candidato a trombólise), nada de antiagregante ou anticoagulante antes da TC e regulação imediata para um centro de AVC. Paralisia facial central poupa a testa; a de Bell, não.'
     },
     {
       id: 'convulsao', via: 'samu', cor: 'vermelho', sexo: 'M', idade: [22, 45], resumo: 'jovem epiléptico em crise convulsiva há 8 min',
@@ -775,7 +782,7 @@ window.UPA_DADOS = (() => {
       },
       dx: 'Choque séptico de foco pulmonar',
       ddx: ['Pneumonia sem disfunção orgânica', 'Insuficiência cardíaca descompensada', 'Novo AVC', 'Desidratação por baixa ingesta', 'Tromboembolismo pulmonar'],
-      req: ['o2', ['sf', 'ringer'], 'ceftriaxona'], bom: ['mov', 'noradrenalina'],
+      req: ['o2', ['sf', 'ringer'], 'ceftriaxona'], bom: ['mov', 'noradrenalina', 'azitromicina'],
       ruim: {
         furosemida: [-10, 'diurético no choque séptico agrava a hipoperfusão.'],
         nifedipino: [-12, 'anti-hipertensivo em paciente chocado.']
@@ -784,7 +791,7 @@ window.UPA_DADOS = (() => {
       essEx: ['lactato', 'hemoc'], uteis: ['hemo', 'rx', 'bioq', 'gaso', 'eas', 'hgt', 'pocus', 'coag'],
       destino: { transf: 20, obs: -10, alta: -40 },
       pos: { sv: { pa: '102x60 (PAM 74)', fc: 104, sat: 94 }, ef: { cv: 'Após volume: enchimento capilar de 3 s, pulsos mais cheios.' } },
-      perola: 'Pacote da 1ª hora: lactato, hemoculturas antes do antibiótico, antibiótico de amplo espectro em até 1 h, cristaloide 30 mL/kg se hipotensão ou lactato ≥ 4 mmol/L e noradrenalina se a PAM seguir < 65 mmHg apesar do volume. O qSOFA (FR ≥ 22, alteração mental, PAS ≤ 100) é alerta, não diagnóstico. Choque séptico vai para UTI.'
+      perola: 'Pacote da 1ª hora: lactato, hemoculturas antes do antibiótico, antibiótico de amplo espectro em até 1 h (na pneumonia grave, betalactâmico como a ceftriaxona associado a um macrolídeo), cristaloide 30 mL/kg se hipotensão ou lactato ≥ 4 mmol/L e noradrenalina se a PAM seguir < 65 mmHg apesar do volume. O qSOFA (FR ≥ 22, alteração mental, PAS ≤ 100) é alerta, não diagnóstico. Choque séptico vai para UTI.'
     },
     {
       id: 'pcr', via: 'samu', cor: 'vermelho', sexo: 'M', idade: [48, 68], resumo: 'homem em parada cardiorrespiratória, RCP em curso',
@@ -830,7 +837,7 @@ window.UPA_DADOS = (() => {
       ex: {},
       dx: 'Pulpite aguda (dor de origem dentária), sem abscesso',
       ddx: ['Abscesso dentário com celulite facial', 'Angina de Ludwig', 'Sinusite maxilar', 'Neuralgia do trigêmeo', 'Disfunção temporomandibular'],
-      req: [['dipirona', 'paracetamol', 'cetoprofeno']], bom: ['cetoprofeno', 'dipirona'],
+      req: [['dipirona', 'paracetamol', 'cetoprofeno', 'ibuprofeno', 'diclofenaco']], bom: ['cetoprofeno', 'ibuprofeno', 'dipirona'],
       ruim: {
         amoxicilina: [-6, 'pulpite sem abscesso, febre ou celulite não melhora com antibiótico: o tratamento é odontológico.'],
         amoxclav: [-6, 'antibiótico sem sinais de infecção disseminada não trata a dor de origem pulpar.'],
@@ -901,7 +908,7 @@ window.UPA_DADOS = (() => {
       },
       dx: 'Entorse de tornozelo, sem fratura',
       ddx: ['Fratura de maléolo lateral', 'Fratura da base do 5º metatarso', 'Lesão da sindesmose', 'Ruptura do tendão de Aquiles', 'Gota aguda'],
-      req: [['dipirona', 'paracetamol', 'cetoprofeno']], bom: ['tala', 'cetoprofeno'],
+      req: [['dipirona', 'paracetamol', 'cetoprofeno', 'ibuprofeno', 'diclofenaco']], bom: ['tala', 'cetoprofeno', 'ibuprofeno'],
       ruim: {
         morfina: [-4, 'opioide não é necessário numa entorse que cede com analgesia simples.']
       },
@@ -924,7 +931,7 @@ window.UPA_DADOS = (() => {
       ex: {},
       dx: 'Urticária aguda (provável reação ao ibuprofeno), sem anafilaxia',
       ddx: ['Anafilaxia', 'Angioedema hereditário', 'Eritema multiforme', 'Síndrome de Stevens-Johnson', 'Picada de inseto'],
-      req: [['loratadina', 'antihist']], bom: ['loratadina', 'corticoide'],
+      req: [['loratadina', 'dexclorfeniramina', 'antihist']], bom: ['loratadina', 'corticoide'],
       ruim: {
         adrenalina: [-8, 'sem acometimento respiratório, cardiovascular ou gastrointestinal não é anafilaxia: adrenalina não está indicada.'],
         cetoprofeno: [-10, 'outro AINE pode repetir ou piorar a reação.']
@@ -1023,7 +1030,7 @@ window.UPA_DADOS = (() => {
       },
       dx: 'Colecistite aguda calculosa',
       ddx: ['Cólica biliar simples', 'Colangite aguda', 'Pancreatite aguda biliar', 'Hepatite aguda', 'Pielonefrite à direita'],
-      req: ['jejum', ['dipirona', 'morfina', 'cetoprofeno'], 'ceftriaxona'], bom: ['metronidazol', 'sf', 'ondansetrona'],
+      req: ['jejum', ['dipirona', 'morfina', 'cetoprofeno', 'diclofenaco'], 'ceftriaxona'], bom: ['metronidazol', 'sf', 'ondansetrona'],
       ruim: {
         amoxicilina: [-5, 'antibiótico oral com alta não resolve colecistite: ela precisa de cirurgia.']
       },
@@ -1058,7 +1065,7 @@ window.UPA_DADOS = (() => {
       },
       essEx: ['doppler'], uteis: ['ddimero', 'hemo', 'bioq', 'coag', 'pocus'],
       destino: { alta: 20, transf: 16, obs: 8 },
-      perola: 'Probabilidade clínica alta (Wells: edema de toda a perna, assimetria maior que 3 cm, dor no trajeto venoso, imobilização) vai direto para o Doppler; o D-dímero serve para excluir quando a probabilidade é baixa. TVP proximal: anticoagulação plena imediata (enoxaparina 1 mg/kg de 12/12 h, depois anticoagulante oral) por no mínimo 3 meses. Paciente estável, sem sinais de TEP, sem alto risco de sangramento e com acesso ao remédio e ao seguimento pode tratar em casa. Falta de ar ou dor torácica súbitas sugerem TEP.'
+      perola: 'Probabilidade clínica alta (Wells: edema de toda a perna, panturrilha mais de 3 cm mais grossa, edema com cacifo e dor no trajeto venoso profundo; viagem longa é fator de risco, mas não pontua no escore) vai direto para o Doppler; o D-dímero serve para excluir quando a probabilidade é baixa. TVP proximal: anticoagulação plena imediata (enoxaparina 1 mg/kg de 12/12 h, depois anticoagulante oral) por no mínimo 3 meses. Paciente estável, sem sinais de TEP, sem alto risco de sangramento e com acesso ao remédio e ao seguimento pode tratar em casa. Falta de ar ou dor torácica súbitas sugerem TEP.'
     },
     {
       id: 'pancreatite', via: 'porta', cor: 'amarelo', sexo: 'M', idade: [35, 55],
@@ -1080,7 +1087,7 @@ window.UPA_DADOS = (() => {
       },
       dx: 'Pancreatite aguda alcoólica',
       ddx: ['Úlcera péptica perfurada', 'Colecistite aguda', 'IAM de parede inferior', 'Dissecção de aorta', 'Isquemia mesentérica'],
-      req: ['sf', ['morfina', 'dipirona']], bom: ['ondansetrona', 'mov'],
+      req: [['ringer', 'sf'], ['morfina', 'dipirona']], bom: ['ringer', 'ondansetrona', 'mov'],
       ruim: {
         ceftriaxona: [-6, 'antibiótico profilático não é indicado na pancreatite aguda sem infecção.'],
         metronidazol: [-4, 'antibiótico profilático não é indicado na pancreatite aguda.']
@@ -1088,7 +1095,7 @@ window.UPA_DADOS = (() => {
       essEx: ['lipase'], uteis: ['hemo', 'bioq', 'hepat', 'usg_abd', 'tc_abd', 'ecg', 'gaso', 'lactato', 'hgt', 'trop'],
       destino: { transf: 20, obs: 0, alta: -25 },
       pos: { sv: { fc: 94 }, ef: { abd: 'Após hidratação e analgesia: dor menor, abdome ainda doloroso em epigástrio.' } },
-      perola: 'O diagnóstico pede 2 de 3 critérios: dor típica (epigástrica, em faixa), amilase ou lipase acima de 3 vezes o normal e imagem compatível. Com quadro típico e lipase alta, a TC inicial é dispensável; o ultrassom procura cálculo biliar, a outra grande causa. Tratamento: cristaloide sem exagero, analgesia adequada (inclusive opioide), antiemético e dieta oral assim que tolerar. Antibiótico profilático não é indicado. Interne.'
+      perola: 'O diagnóstico pede 2 de 3 critérios: dor típica (epigástrica, em faixa), amilase ou lipase acima de 3 vezes o normal e imagem compatível. Com quadro típico e lipase alta, a TC inicial é dispensável; o ultrassom procura cálculo biliar, a outra grande causa. Tratamento: cristaloide sem exagero (de preferência Ringer lactato), analgesia adequada (inclusive opioide), antiemético e dieta oral assim que tolerar. Antibiótico profilático não é indicado. Interne.'
     },
     {
       id: 'obstrucao', via: 'porta', cor: 'amarelo', sexo: 'F', idade: [65, 85], quem: 'Filha',
@@ -1109,7 +1116,7 @@ window.UPA_DADOS = (() => {
       },
       dx: 'Obstrução intestinal por brida (abdome agudo obstrutivo)',
       ddx: ['Íleo paralítico por hipocalemia', 'Volvo de sigmoide', 'Neoplasia de cólon', 'Hérnia encarcerada', 'Gastroenterite aguda'],
-      req: ['jejum', 'sng', 'sf'], bom: ['ondansetrona', 'dipirona', 'potassio'],
+      req: ['jejum', 'sng', ['sf', 'ringer']], bom: ['ondansetrona', 'dipirona', 'potassio'],
       ruim: {
         sro: [-8, 'via oral é contraindicada na obstrução intestinal.']
       },
@@ -1139,7 +1146,7 @@ window.UPA_DADOS = (() => {
       },
       dx: 'Gravidez ectópica rota com hemoperitônio',
       ddx: ['Abortamento incompleto', 'Cisto de corpo lúteo roto', 'Torção de ovário', 'Apendicite aguda', 'Doença inflamatória pélvica'],
-      req: ['mov', 'sf', 'jejum'], bom: ['o2', 'dipirona'],
+      req: ['mov', ['sf', 'ringer'], 'jejum'], bom: ['o2', 'dipirona'],
       ruim: {
         cetoprofeno: [-4, 'AINE numa paciente com sangramento ativo.'],
         enoxaparina: [-15, 'anticoagular uma hemorragia ativa é um erro grave.']
@@ -1172,7 +1179,7 @@ window.UPA_DADOS = (() => {
         angiotc: 'Falhas de enchimento nas artérias lobares inferiores e em ramos segmentares dos dois pulmões, compatíveis com tromboembolismo pulmonar agudo. Relação VD/VE de 1,2. Sem infarto pulmonar. Aorta normal.',
         bhcg: 'Beta-hCG negativo.'
       },
-      dx: 'Tromboembolismo pulmonar agudo (risco intermediário)',
+      dx: 'Tromboembolismo pulmonar agudo (risco intermediário-alto)',
       ddx: ['Pneumotórax espontâneo', 'Pneumonia adquirida na comunidade', 'Ataque de pânico', 'Pericardite aguda', 'Síndrome coronariana aguda'],
       req: ['o2', 'enoxaparina'], bom: ['mov', 'dipirona'],
       ruim: {
@@ -1183,7 +1190,7 @@ window.UPA_DADOS = (() => {
       essEx: ['ecg'], uteis: ['pocus', 'ddimero', 'gaso', 'rx', 'trop', 'doppler', 'angiotc', 'bhcg', 'hemo', 'bioq', 'coag'],
       destino: { transf: 20, obs: -10, alta: -35 },
       pos: { sv: { sat: 95, fr: 20, fc: 104 } },
-      perola: 'Falta de ar súbita, dor pleurítica, taquicardia e hipoxemia com fator de risco (estrogênio, tabagismo, imobilização, TVP) pedem TEP na cabeça. Probabilidade alta dispensa o D-dímero e vai para a angiotomografia; sem ela à mão, o POCUS com VD dilatado e a TVP à compressão sustentam o diagnóstico. Com PA normal: anticoagulação já (enoxaparina 1 mg/kg de 12/12 h) e internação. VD dilatado com troponina alta é risco intermediário-alto; hipotensão (TEP maciço) pede trombólise.'
+      perola: 'Falta de ar súbita, dor pleurítica, taquicardia e hipoxemia com fator de risco (estrogênio, tabagismo, imobilização, TVP) pedem TEP na cabeça. Probabilidade alta dispensa o D-dímero e vai para a angiotomografia; sem ela à mão, o POCUS com VD dilatado e a TVP à compressão sustentam o diagnóstico. Com PA normal: anticoagulação já (enoxaparina 1 mg/kg de 12/12 h) e internação. Aqui há VD dilatado e troponina alta: risco intermediário-alto, que pede monitorização em leito de cuidado intensivo pelo risco de piorar; a trombólise fica para quem evolui com hipotensão (TEP de alto risco, ou maciço).'
     },
     {
       id: 'pneumotorax', via: 'porta', cor: 'laranja', sexo: 'M', idade: [18, 30],
@@ -1211,7 +1218,7 @@ window.UPA_DADOS = (() => {
       essEx: [['rx', 'pocus']], uteis: ['gaso', 'ecg'],
       destino: { transf: 20, obs: 4, alta: -25 },
       pos: { sv: { sat: 97, fr: 18, fc: 92 }, ef: { resp: 'Após a drenagem: murmúrio vesicular presente bilateralmente, dreno oscilando.' } },
-      perola: 'Jovem longilíneo e tabagista com dor torácica e falta de ar súbitas: pneumotórax espontâneo primário. Murmúrio abolido e hipertimpanismo do mesmo lado; o POCUS (sem deslizamento pleural, com ponto pulmonar) confirma à beira-leito. Grande e sintomático: aspiração por agulha ou drenagem torácica; pequeno e assintomático pode ser só observado. Traqueia desviada, hipotensão e turgência jugular indicam pneumotórax hipertensivo: descompressão imediata, sem esperar o RX.'
+      perola: 'Jovem longilíneo e tabagista com dor torácica e falta de ar súbitas: pneumotórax espontâneo primário. Murmúrio abolido e hipertimpanismo do mesmo lado; o POCUS (sem deslizamento pleural, com ponto pulmonar) confirma à beira-leito. Grande e sintomático: aspiração por agulha ou dreno torácico (de preferência de pequeno calibre); pequeno e com poucos sintomas pode ser só observado. Traqueia desviada, hipotensão e turgência jugular indicam pneumotórax hipertensivo: descompressão imediata, sem esperar o RX.'
     },
     {
       id: 'tsv', via: 'porta', cor: 'laranja', sexo: 'F', idade: [22, 40],
@@ -1320,16 +1327,18 @@ window.UPA_DADOS = (() => {
       },
       dx: 'Hemorragia digestiva alta não varicosa (provável úlcera péptica por AINE)',
       ddx: ['Hemorragia digestiva alta varicosa', 'Síndrome de Mallory-Weiss', 'Hemorragia digestiva baixa', 'Neoplasia gástrica', 'Epistaxe deglutida'],
-      req: ['mov', 'sf', 'omeprazol'], bom: ['jejum', 'ondansetrona'],
+      req: ['mov', ['sf', 'ringer'], 'omeprazol'], bom: ['jejum', 'ondansetrona'],
       ruim: {
         cetoprofeno: [-12, 'AINE numa úlcera que está sangrando.'],
+        diclofenaco: [-12, 'o diclofenaco é a provável causa da úlcera: suspenda, não repita.'],
+        tranexamico: [-3, 'na hemorragia digestiva, o ácido tranexâmico não reduziu a mortalidade (estudo HALT-IT) e aumentou a trombose venosa.'],
         aas: [-12, 'antiagregante num sangramento digestivo ativo.'],
         enoxaparina: [-15, 'anticoagular uma hemorragia ativa é um erro grave.']
       },
       essEx: ['hemo'], uteis: ['bioq', 'coag', 'hepat', 'lactato', 'ecg', 'gaso'],
       destino: { transf: 20, obs: -10, alta: -40 },
       pos: { sv: { pa: '112x70', fc: 100 } },
-      perola: 'Hematêmese e melena com instabilidade: dois acessos calibrosos, cristaloide e transfusão com alvo de Hb de 7 g/dL (8 em coronariopatas), dieta zero, omeprazol 80 mg EV e endoscopia em até 24 h (antes se instável). O escore de Glasgow-Blatchford estima o risco; ureia alta com creatinina normal sugere sangue no tubo digestivo. Em cirróticos, pense em varizes: terlipressina e antibiótico. Suspenda AINE e antiagregantes. Sem endoscopia na UPA: regulação.'
+      perola: 'Hematêmese e melena com instabilidade: dois acessos calibrosos, cristaloide e transfusão com alvo de Hb de 7 g/dL (8 em coronariopatas), dieta zero, omeprazol 80 mg EV e endoscopia em até 24 h (antes se instável). O escore de Glasgow-Blatchford estima o risco; ureia alta com creatinina normal sugere sangue no tubo digestivo. Em cirróticos, pense em varizes: terlipressina e antibiótico. Ácido tranexâmico não tem benefício aqui (HALT-IT) e aumenta trombose. Suspenda AINE; o AAS da prevenção primária também, o da secundária volta assim que o sangramento estiver controlado. Sem endoscopia na UPA: regulação.'
     },
     {
       id: 'dpoc', via: 'porta', cor: 'laranja', sexo: 'M', idade: [60, 80],
@@ -1533,7 +1542,7 @@ window.UPA_DADOS = (() => {
       essEx: [], uteis: ['pocus', 'gaso', 'hemo', 'ecg', 'rx'],
       destino: { transf: 20, obs: -20, alta: -40 },
       pos: { sv: { pa: '112x70', fc: 104, fr: 22, sat: 95 }, ef: { geral: 'Mais calmo, fala frases completas.', cv: 'Após a descompressão: jugulares planas, pulsos cheios.', resp: 'Após a drenagem: murmúrio vesicular presente à esquerda, dreno oscilando e borbulhando.' } },
-      perola: 'Pneumotórax hipertensivo é diagnóstico clínico: dispneia, hipotensão, turgência jugular, murmúrio abolido e hipertimpanismo, com desvio da traqueia como sinal tardio. Não espere o RX: descompressão imediata com cateter longo (no adulto, o ATLS 10ª edição indica o 4º ou 5º espaço intercostal, entre as linhas axilares anterior e média; o 2º espaço na linha hemiclavicular continua aceito, sobretudo em crianças), seguida de drenagem torácica no triângulo de segurança: 5º espaço intercostal, entre as linhas axilares anterior e média, passando sobre a borda superior da costela de baixo.'
+      perola: 'Pneumotórax hipertensivo é diagnóstico clínico: dispneia, hipotensão, turgência jugular, murmúrio abolido e hipertimpanismo, com desvio da traqueia como sinal tardio. Não espere o RX: descompressão imediata com cateter longo (no adulto, o ATLS indica, desde a 10ª edição, o 4º ou 5º espaço intercostal, entre as linhas axilares anterior e média; o 2º espaço na linha hemiclavicular continua aceito, sobretudo em crianças), seguida de drenagem torácica no triângulo de segurança: 5º espaço intercostal, entre as linhas axilares anterior e média, passando sobre a borda superior da costela de baixo.'
     }
   ];
 

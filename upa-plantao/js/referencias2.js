@@ -6,7 +6,8 @@
   const A = REF.casos;
   const R = {
     atls: 'American College of Surgeons. ATLS — Advanced Trauma Life Support: Student Course Manual. 10ª ed. Chicago: ACS, 2018.',
-    aha2020: 'Panchal AR et al. Part 3: Adult Basic and Advanced Life Support — 2020 American Heart Association Guidelines for CPR and ECC. Circulation 2020;142(16 Suppl 2):S366-S468.',
+    aha2025: 'Wigginton JG et al. Part 9: Adult Advanced Life Support — 2025 American Heart Association Guidelines for CPR and ECC. Circulation 2025;152(16 Suppl 2):S538-S577.',
+    aha2025esp: 'Cao D et al. Part 10: Adult and Pediatric Special Circumstances of Resuscitation — 2025 American Heart Association Guidelines for CPR and ECC. Circulation 2025;152(16 Suppl 2):S578-S672.',
     ash2020: 'Ortel TL et al. American Society of Hematology 2020 guidelines for management of venous thromboembolism: treatment of deep vein thrombosis and pulmonary embolism. Blood Adv 2020;4(19):4693-4738.',
     chest2021: 'Stevens SM et al. Antithrombotic therapy for VTE disease: second update of the CHEST guideline and expert panel report. Chest 2021;160(6):e545-e608.',
     pacSbpt: 'Corrêa RA et al. Recomendações para o manejo da pneumonia adquirida na comunidade 2018. J Bras Pneumol 2018;44(5):405-424.',
@@ -14,8 +15,9 @@
     dorToracica: 'Gulati M et al. 2021 AHA/ACC/ASE/CHEST/SAEM/SCCT/SCMR Guideline for the Evaluation and Diagnosis of Chest Pain. Circulation 2021;144(22):e368-e454.',
     heart: 'Six AJ, Backus BE, Kelder JC. Chest pain in the emergency room: value of the HEART score. Neth Heart J 2008;16(6):191-196.',
     idsaPele: 'Stevens DL et al. Practice guidelines for the diagnosis and management of skin and soft tissue infections: 2014 update by the Infectious Diseases Society of America. Clin Infect Dis 2014;59(2):e10-e52.',
-    raiva: 'Brasil. Ministério da Saúde. Normas técnicas de profilaxia da raiva humana. Brasília: MS, 2014.',
-    tetano: 'Brasil. Ministério da Saúde. Manual de Normas e Procedimentos para Vacinação. Brasília: MS, 2014 (profilaxia do tétano após ferimentos).',
+    raiva: 'Brasil. Ministério da Saúde. Protocolo de profilaxia pré, pós e reexposição da raiva humana no Brasil (versão vigente, com as atualizações da Nota Técnica nº 8/2022-CGZV/DEIDT/SVS/MS). Brasília: MS.',
+    oms2018raiva: 'World Health Organization. Rabies vaccines: WHO position paper, April 2018 — Recommendations. Vaccine 2018;36(37):5500-5503.',
+    tetano: 'Brasil. Ministério da Saúde. Guia de Vigilância em Saúde. 6ª ed. Brasília: MS, 2023 (capítulo Tétano acidental: profilaxia conforme o ferimento e a situação vacinal).',
     gvs: cap => `Brasil. Ministério da Saúde. Guia de Vigilância em Saúde. 6ª ed. Brasília: MS, 2023 (capítulo ${cap}).`,
     queimaMs: 'Brasil. Ministério da Saúde. Cartilha para tratamento de emergência das queimaduras. Brasília: MS, 2012.',
     isbi: 'ISBI Practice Guidelines Committee. ISBI Practice Guidelines for Burn Care. Burns 2016;42(5):953-1021.',
@@ -35,7 +37,15 @@
       'Dworkin RH et al. Recommendations for the management of herpes zoster. Clin Infect Dis 2007;44(Suppl 1):S1-S26.',
       'Cohen JI. Clinical practice: herpes zoster. N Engl J Med 2013;369(3):255-263.'
     ],
-    mordedura: [R.raiva, R.gvs('Raiva'), R.idsaPele, R.tetano],
+    mordedura: [
+      R.raiva,
+      R.gvs('Raiva'),
+      R.oms2018raiva,
+      'Andrade BFMC, Queiroz LH, Marinho M. Human anti-rabies care in the State of São Paulo: evaluating prophylaxis conduct in individuals attacked by dogs and cats. Rev Soc Bras Med Trop 2024;57:e004202024.',
+      'Schlein S, Park A, Sethi S. Animal bites and attacks. Emerg Med Clin North Am 2024;42(3):639-652.',
+      'Greene SE, Fritz SA. Infectious complications of bite injuries. Infect Dis Clin North Am 2021;35(1):219-236.',
+      R.tetano
+    ],
     queimadura: [R.queimaMs, R.isbi, R.tetano],
     vppb: [
       'Bhattacharyya N et al. Clinical Practice Guideline: Benign Paroxysmal Positional Vertigo (Update). Otolaryngol Head Neck Surg 2017;156(3 Suppl):S1-S47.',
@@ -64,6 +74,7 @@
     ],
     abscesso: [
       R.idsaPele,
+      'Talan DA et al. Trimethoprim-sulfamethoxazole versus placebo for uncomplicated skin abscess. N Engl J Med 2016;374(9):823-832.',
       'Liu C et al. Clinical practice guidelines by the Infectious Diseases Society of America for the treatment of methicillin-resistant Staphylococcus aureus infections in adults and children. Clin Infect Dis 2011;52(3):e18-e55.'
     ],
     bell: [
@@ -95,11 +106,13 @@
     ],
     iaminf: [
       R.escAcs,
+      'Rao SV et al. 2025 ACC/AHA/ACEP/NAEMSP/SCAI Guideline for the Management of Patients With Acute Coronary Syndromes. Circulation 2025;151(13):e771-e862.',
       'Piegas LS et al. V Diretriz da Sociedade Brasileira de Cardiologia sobre Tratamento do Infarto Agudo do Miocárdio com Supradesnível do Segmento ST. Arq Bras Cardiol 2015;105(2 Supl 1):1-105.',
       'Thygesen K et al. Fourth Universal Definition of Myocardial Infarction (2018). Circulation 2018;138(20):e618-e651.'
     ],
     scasst: [
       R.escAcs,
+      'Rao SV et al. 2025 ACC/AHA/ACEP/NAEMSP/SCAI Guideline for the Management of Patients With Acute Coronary Syndromes. Circulation 2025;151(13):e771-e862.',
       'Nicolau JC et al. Diretrizes da Sociedade Brasileira de Cardiologia sobre Angina Instável e Infarto Agudo do Miocárdio sem Supradesnível do Segmento ST — 2021. Arq Bras Cardiol 2021;117(1):181-264.',
       R.heart
     ],
@@ -108,7 +121,7 @@
       'Joglar JA et al. 2023 ACC/AHA/ACCP/HRS Guideline for the Diagnosis and Management of Atrial Fibrillation. Circulation 2024;149(1):e1-e156.'
     ],
     pericardite: [
-      'Adler Y et al. 2015 ESC Guidelines for the diagnosis and management of pericardial diseases. Eur Heart J 2015;36(42):2921-2964.',
+      'Schulz-Menger J et al. 2025 ESC Guidelines for the management of myocarditis and pericarditis. Eur Heart J 2025;46(40):3952-4041.',
       'Imazio M et al. A randomized trial of colchicine for acute pericarditis (ICAP). N Engl J Med 2013;369(16):1522-1528.'
     ],
     toracica: [R.dorToracica, R.heart],
@@ -178,10 +191,12 @@
     triciclico: [
       'Body R et al. Guidelines in Emergency Medicine Network (GEMNet): guideline for the management of tricyclic antidepressant overdose. Emerg Med J 2011;28(4):347-368.',
       'Liebelt EL, Francis PD, Woolf AD. ECG lead aVR versus QRS interval in predicting seizures and arrhythmias in acute tricyclic antidepressant toxicity. Ann Emerg Med 1995;26(2):195-201.',
-      R.ahaIntox
+      R.ahaIntox,
+      R.aha2025esp
     ],
     opioide: [
       R.ahaIntox,
+      R.aha2025esp,
       'Boyer EW. Management of opioid analgesic overdose. N Engl J Med 2012;367(2):146-155.'
     ],
     queimado: [
@@ -199,12 +214,13 @@
       'Anderson CS et al. Rapid blood-pressure lowering in patients with acute intracerebral hemorrhage (INTERACT2). N Engl J Med 2013;368(25):2355-2365.'
     ],
     tv: [
-      R.aha2020,
+      R.aha2025,
       'Zeppenfeld K et al. 2022 ESC Guidelines for the management of patients with ventricular arrhythmias and the prevention of sudden cardiac death. Eur Heart J 2022;43(40):3997-4126.',
       'Brugada P et al. A new approach to the differential diagnosis of a regular tachycardia with a wide QRS complex. Circulation 1991;83(5):1649-1659.'
     ],
     ehh: [
       'Umpierrez GE et al. Hyperglycemic crises in adults with diabetes: a consensus report. Diabetes Care 2024;47(8):1257-1275.',
+      'American Diabetes Association Professional Practice Committee. 6. Glycemic goals, hypoglycemia, and hyperglycemic crises: Standards of Care in Diabetes — 2026. Diabetes Care 2026;49(Suppl 1):S132-S149.',
       'Kitabchi AE et al. Hyperglycemic crises in adult patients with diabetes. Diabetes Care 2009;32(7):1335-1343.'
     ]
   });

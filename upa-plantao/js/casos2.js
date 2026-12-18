@@ -31,6 +31,8 @@
     { id: 'alteplase', k: 'rtpa rt-pa actilyse trombolitico fibrinolitico trombolise', n: 'Alteplase EV (rt-PA)', d: 'fibrinolítico: TEP 100 mg em 2 h; AVC 0,9 mg/kg', c: 'Cardiovascular' },
     { id: 'aciclovir', k: 'zovirax valaciclovir antiviral herpes zoster cobreiro', n: 'Aciclovir 800 mg 5x/dia VO', d: 'antiviral, receita para 7 dias', c: 'Anti-infecciosos' },
     { id: 'antirrabica', k: 'raiva vacina antirrabica mordida cachorro gato morcego', n: 'Vacina antirrábica', d: 'esquema conforme o animal e a gravidade (norma do MS)', c: 'Anti-infecciosos' },
+    { id: 'sar', k: 'soro antirrabico imunoglobulina antirrabica raiva mordida morcego', n: 'Soro (ou imunoglobulina) antirrábico', d: 'infiltrado na ferida; acidente grave com animal suspeito, morto, desaparecido ou silvestre', c: 'Anti-infecciosos' },
+    { id: 'sat', k: 'soro antitetanico imunoglobulina antitetanica ighat tetano', n: 'Soro antitetânico 5.000 UI IM', d: 'ou imunoglobulina humana antitetânica 250 UI IM; ferimento de alto risco com vacinação incerta', c: 'Anti-infecciosos' },
     { id: 'nimodipina', k: 'nimotop vasoespasmo hemorragia subaracnoide', n: 'Nimodipina 60 mg VO 4/4 h', d: 'previne o vasoespasmo na hemorragia subaracnoide', c: 'Neurológico' },
     { id: 'sab', k: 'soro antiveneno antibotropico jararaca cobra serpente ofidico peçonhento', n: 'Soro antibotrópico EV', d: 'ampolas conforme a gravidade do acidente', c: 'Soros antivenenos' },
     { id: 'tampao', k: 'tamponamento nasal anterior epistaxe sangramento nariz', t: 6, quem: 'med', n: 'Tamponamento nasal anterior', d: 'após compressão e vasoconstritor tópico', c: 'Procedimentos' },
@@ -91,7 +93,7 @@
     {
       id: 'mordedura', via: 'porta', cor: 'verde', sexo: 'M', idade: [18, 50],
       fala: 'O cachorro do vizinho me mordeu na mão quando fui separar uma briga. Sangrou bastante.',
-      hda: 'Mordida de cão há 2 h no dorso da mão direita. O cão é do vizinho, vacinado, sem comportamento estranho, e pode ser observado. Lavou só com água. Não sabe quando tomou a última vacina antitetânica.',
+      hda: 'Mordida de cão há 2 h no dorso da mão direita. O cão é do vizinho, vacinado, sem comportamento estranho, e pode ser observado. Lavou só com água. Não sabe se completou a vacinação antitetânica nem quando tomou a última dose.',
       ant: 'Hígido.', uso: 'Nenhum.', alergia: 'Nega.',
       sv: { pa: '126x80', fc: 88, fr: 16, sat: 99, t: 36.6 },
       ef: {
@@ -100,14 +102,15 @@
       ex: { rx_ext: 'Sem fraturas e sem corpo estranho radiopaco (fragmento de dente).' },
       dx: 'Mordedura de cão na mão (acidente grave para a profilaxia da raiva)',
       ddx: ['Ferimento cortocontuso simples', 'Lesão de tendão extensor', 'Fratura de metacarpo', 'Artrite séptica', 'Tenossinovite infecciosa'],
-      req: ['antirrabica', 'amoxclav', 'dt'], bom: ['dipirona', 'paracetamol'],
+      req: ['antirrabica', 'amoxclav', 'dt', 'sat'], bom: ['dipirona', 'paracetamol'],
       ruim: {
         sutura: [-6, 'mordedura na mão não se fecha com sutura primária: o risco de infecção é alto. Lave bem e deixe aberta.'],
-        cefalexina: [-3, 'cefalexina não cobre Pasteurella, comum na boca de cães e gatos: prefira amoxicilina + clavulanato.']
+        cefalexina: [-3, 'cefalexina não cobre Pasteurella, comum na boca de cães e gatos: prefira amoxicilina + clavulanato.'],
+        sar: [-3, 'cão sadio e que pode ser observado: o soro antirrábico não entra agora. Só se o animal adoecer, morrer ou desaparecer nos 10 dias.']
       },
       essEx: [], uteis: ['rx_ext'],
       destino: { alta: 20, obs: -5, transf: -15 },
-      perola: 'Toda mordedura: lave muito com água e sabão e avalie as profilaxias do tétano e da raiva. Cão ou gato sadio e que pode ser observado: observe o animal por 10 dias; no acidente grave (mãos, pés, face, cabeça, ferimento profundo ou múltiplo), inicie também a vacina antirrábica (2 doses, dias 0 e 3) e encerre o esquema se o animal seguir sadio. Soro (ou imunoglobulina) antirrábico fica para o acidente grave com animal desaparecido, morto, suspeito ou silvestre. Na mão, não suture: amoxicilina + clavulanato profilática por 3 a 5 dias.'
+      perola: 'Toda mordedura: lave muito com água e sabão e avalie as profilaxias do tétano e da raiva. Tétano: mordedura é ferimento de alto risco; com vacinação incerta ou menos de 3 doses, faça vacina dT e soro antitetânico (ou imunoglobulina humana); com 3 doses ou mais e a última há mais de 5 anos, só o reforço. Raiva, com cão ou gato sadio que pode ser observado: observe o animal por 10 dias. No acidente grave (mãos, pés, cabeça, face, pescoço, ferimento profundo ou múltiplo, lambedura de mucosa), inicie também a vacina antirrábica (dias 0 e 3) e encerre se o animal seguir sadio; se ele adoecer, morrer ou desaparecer, dê o soro antirrábico e complete 4 doses (dias 0, 3, 7 e 14). Soro (ou imunoglobulina) antirrábico desde o início fica para o acidente grave com animal suspeito, morto, desaparecido ou silvestre; morcego é sempre acidente grave. Notifique o atendimento antirrábico. Na mão, não suture: lave, desbride e deixe aberta, com amoxicilina + clavulanato profilática por 3 a 5 dias.'
     },
     {
       id: 'queimadura', via: 'porta', cor: 'verde', sexo: 'F', idade: [20, 45], facil: true,
@@ -124,6 +127,7 @@
       req: ['curativo', ['dipirona', 'paracetamol', 'tramadol']], bom: ['ibuprofeno'],
       ruim: {
         dt: [-2, 'o último reforço antitetânico foi há menos de 5 anos: não precisa de nova dose.'],
+        sat: [-3, 'vacinação antitetânica completa e recente: soro ou imunoglobulina antitetânica não tem indicação.'],
         cefalexina: [-5, 'antibiótico profilático não está indicado em queimadura pequena e limpa.'],
         ceftriaxona: [-6, 'antibiótico parenteral sem indicação.'],
         corticoide: [-4, 'corticoide não ajuda na cicatrização da queimadura.']
@@ -233,7 +237,7 @@
       },
       essEx: [], uteis: ['rx_ext', 'hemo', 'bioq'],
       destino: { alta: 20, obs: -5, transf: -15 },
-      perola: 'Monoartrite aguda e muito dolorosa do hálux, de madrugada, depois de álcool ou carne em excesso, em homem que usa diurético: gota. Na crise, use colchicina em dose baixa (1 mg e mais 0,5 mg após 1 h), AINE ou corticoide, o quanto antes, com gelo e repouso. Não inicie nem suspenda o alopurinol durante a crise. Ácido úrico normal na crise não exclui gota. Febre, porta de entrada ou dúvida pedem punção articular para afastar artrite séptica. Se possível, troque a hidroclorotiazida (a losartana reduz o ácido úrico).'
+      perola: 'Monoartrite aguda e muito dolorosa do hálux, de madrugada, depois de álcool ou carne em excesso, em homem que usa diurético: gota. Na crise, use colchicina em dose baixa (1 mg e mais 0,5 mg após 1 h), AINE ou corticoide, o quanto antes, com gelo e repouso. Quem já usa alopurinol não deve suspendê-lo na crise; iniciá-lo durante a crise é aceito pela diretriz do ACR de 2020, desde que com profilaxia anti-inflamatória (colchicina) nos primeiros meses. Ácido úrico normal na crise não exclui gota. Febre, porta de entrada ou dúvida pedem punção articular para afastar artrite séptica. Se possível, troque a hidroclorotiazida (a losartana reduz o ácido úrico).'
     },
     {
       id: 'retencao', via: 'porta', cor: 'amarelo', sexo: 'M', idade: [62, 80], semImg: ['usg_pelv'],
@@ -337,7 +341,7 @@
       },
       essEx: [], uteis: ['hgt'],
       destino: { alta: 20, obs: -5, transf: -15 },
-      perola: 'Abscesso com flutuação se trata com incisão e drenagem: anestesia local, incisão sobre o ponto de flutuação, desfazer as lojas e lavar. Antibiótico (sulfametoxazol + trimetoprima, que cobre o MRSA comunitário, ou cefalexina) entra se houver celulite extensa, febre, imunossupressão, abscesso grande, em face ou mãos, ou falha da drenagem. Se os abscessos voltam com frequência, pense em diabetes, colonização por estafilococo e hidradenite.'
+      perola: 'Abscesso com flutuação se trata com incisão e drenagem: anestesia local, incisão sobre o ponto de flutuação, desfazer as lojas e lavar. Antibiótico (sulfametoxazol + trimetoprima, que cobre o MRSA comunitário, ou cefalexina) entra se houver celulite extensa, febre, imunossupressão, abscesso grande (acima de 2 cm, pela IDSA), em face ou mãos, ou falha da drenagem; um ensaio clínico grande (Talan, 2016) mostrou ganho pequeno de cura com sulfametoxazol + trimetoprima mesmo em abscessos simples já drenados, por isso associá-lo depois da drenagem é aceitável. Se os abscessos voltam com frequência, pense em diabetes, colonização por estafilococo e hidradenite.'
     }
   );
   C.push(
@@ -582,7 +586,7 @@
       essEx: ['ecg'], uteis: ['trop', 'hemo', 'bioq', 'coag', 'pocus', 'rx', 'hgt', 'gaso'],
       destino: { transf: 20, obs: -20, alta: -40 },
       pos: { sv: { pa: '108x66', fc: 66 }, ef: { geral: 'Após volume e reperfusão: dor menor, menos sudoreico.' } },
-      perola: 'IAM inferior (supra em DII, DIII e aVF) pede V4R: supra em V4R indica infarto de VD, que vem com hipotensão, turgência jugular e pulmões limpos. Evite nitrato, morfina e diurético; dê volume (SF em alíquotas de 250 a 500 mL). Reperfusão: angioplastia primária se o tempo até a hemodinâmica for de até 120 min; sem isso, fibrinólise em até 30 min da chegada, com AAS, clopidogrel e enoxaparina, e transferência para um centro com hemodinâmica. Bradicardia com instabilidade: atropina.'
+      perola: 'IAM inferior (supra em DII, DIII e aVF) pede V4R: supra em V4R indica infarto de VD, que vem com hipotensão, turgência jugular e pulmões limpos. Evite nitrato, morfina e diurético; dê volume (SF em alíquotas de 250 a 500 mL). Reperfusão: angioplastia primária se o tempo até a hemodinâmica for de até 120 min; sem isso, fibrinólise o quanto antes (até 30 min da chegada; a ESC pede até 10 min do diagnóstico), com AAS, clopidogrel e enoxaparina, e transferência para um centro com hemodinâmica. Bradicardia com instabilidade: atropina.'
     },
     {
       id: 'scasst', via: 'porta', cor: 'laranja', sexo: 'F', idade: [58, 78], bonus: { ecg10: true }, semImg: ['pocus'],
@@ -644,7 +648,7 @@
       essEx: ['ecg'], uteis: ['bioq', 'hemo', 'trop', 'pocus', 'rx', 'hgt', 'coag'],
       destino: { obs: 20, alta: 8, transf: 6 },
       pos: { sv: { fc: 92 }, ef: { cv: 'Após o betabloqueador: ritmo irregular, FC 92 bpm.' } },
-      perola: 'FA estável: controle da frequência (betabloqueador ou diltiazem; digoxina ou amiodarona se houver disfunção de VE), alvo abaixo de 110 bpm em repouso. Controle do ritmo só com segurança: com menos de 48 h de início bem definido e baixo risco, pode-se cardioverter; com mais de 48 h ou início incerto, anticoagule por 3 semanas antes (ou faça eco transesofágico). Anticoagulação conforme o CHA₂DS₂-VASc (aqui: hipertensão, idade e sexo feminino). FA com instabilidade (hipotensão, dor, edema agudo, rebaixamento): cardioversão elétrica imediata.'
+      perola: 'FA estável: controle da frequência (betabloqueador ou diltiazem; digoxina ou amiodarona se houver disfunção de VE), alvo abaixo de 110 bpm em repouso. Controle do ritmo só com segurança: com início bem definido há menos de 24 h (diretriz europeia de 2024; as americanas aceitam até 48 h em quem tem baixo risco de AVC), pode-se cardioverter; com mais tempo ou início incerto, anticoagule por 3 semanas antes (ou faça eco transesofágico). Anticoagulação conforme o CHA₂DS₂-VA (a ESC 2024 deixou de pontuar o sexo; aqui: hipertensão e idade, 1 ponto de 65 a 74 anos e 2 a partir dos 75), de preferência com anticoagulante oral direto; 2 pontos ou mais é indicação clara. FA com instabilidade (hipotensão, dor, edema agudo, rebaixamento): cardioversão elétrica imediata.'
     },
     {
       id: 'pericardite', via: 'porta', cor: 'amarelo', sexo: 'M', idade: [20, 40],
@@ -675,7 +679,7 @@
       },
       essEx: ['ecg'], uteis: ['trop', 'pocus', 'hemo', 'rx', 'bioq'],
       destino: { alta: 20, obs: 5, transf: -5 },
-      perola: 'Pericardite: 2 de 4 critérios (dor pleurítica que melhora sentado e inclinado para frente, atrito pericárdico, supra de ST difuso e côncavo com infra de PR, derrame pericárdico). Tratamento: AINE em dose alta (ibuprofeno 600 mg 8/8 h ou AAS 750–1.000 mg 8/8 h) por 1 a 2 semanas, com protetor gástrico, mais colchicina por 3 meses (reduz a recorrência). Interne se houver febre acima de 38 °C, derrame grande ou tamponamento, troponina elevada (miopericardite), imunossupressão, uso de anticoagulante ou falha do AINE.'
+      perola: 'Pericardite (diretriz ESC de 2025): 2 de 4 critérios (dor pleurítica que melhora sentado e inclinado para frente, atrito pericárdico, supra de ST difuso e côncavo com infra de PR, derrame pericárdico). Tratamento: AINE em dose alta (ibuprofeno 600 mg 8/8 h ou AAS 750–1.000 mg 8/8 h) por 1 a 2 semanas, com protetor gástrico, mais colchicina por 3 meses (reduz a recorrência). Interne se houver febre acima de 38 °C, derrame grande ou tamponamento, troponina elevada (miopericardite), imunossupressão, uso de anticoagulante ou falha do AINE.'
     },
     {
       id: 'toracica', via: 'porta', cor: 'verde', sexo: 'F', idade: [25, 45],
@@ -698,7 +702,7 @@
       },
       essEx: ['ecg'], uteis: ['trop', 'rx'],
       destino: { alta: 20, obs: -5, transf: -15 },
-      perola: 'Dor torácica que se reproduz à palpação e piora com o movimento, em jovem sem fatores de risco e com ECG normal, sugere causa musculoesquelética, mas só depois de pensar nas que matam: SCA, TEP, dissecção de aorta, pneumotórax, tamponamento e ruptura de esôfago. ECG em até 10 min é obrigatório em toda dor torácica. Com os critérios PERC todos negativos (idade < 50, FC < 100, SpO₂ ≥ 95%, sem hemoptise, estrogênio, TVP/TEP prévios, inchaço de perna ou cirurgia recente), nem o D-dímero é preciso. Trate com AINE e calor local.'
+      perola: 'Dor torácica que se reproduz à palpação e piora com o movimento, em jovem sem fatores de risco e com ECG normal, sugere causa musculoesquelética, mas só depois de pensar nas que matam: SCA, TEP, dissecção de aorta, pneumotórax, tamponamento e ruptura de esôfago. ECG em até 10 min é obrigatório em toda dor torácica. Com probabilidade clínica baixa e os critérios PERC todos negativos (idade < 50, FC < 100, SpO₂ ≥ 95%, sem hemoptise, estrogênio, TVP/TEP prévios, inchaço de perna ou cirurgia recente), nem o D-dímero é preciso. Trate com AINE e calor local.'
     }
   );
   C.push(
@@ -741,17 +745,20 @@
       },
       dx: 'Ataque isquêmico transitório (ABCD2 = 6)',
       ddx: ['Hipoglicemia', 'Crise convulsiva com paralisia de Todd', 'Enxaqueca com aura', 'AVC isquêmico', 'Síncope'],
-      req: ['aas'], bom: ['clopidogrel'],
+      req: ['aas', 'clopidogrel'], bom: ['mov'],
       ruim: {
         enoxaparina: [-8, 'sem FA ou outra fonte de êmbolo cardíaco comprovada, anticoagulação não é o tratamento do AIT.'],
         nifedipino: [-10, 'queda brusca da PA pode transformar o AIT em AVC.'],
         tenecteplase: [-20, 'o déficit sumiu: não há o que trombolisar, só risco de sangramento.'],
         alteplase: [-20, 'o déficit sumiu: não há o que trombolisar, só risco de sangramento.']
       },
-      antes: { aas: { ex: 'tc_cranio', pronto: true, pts: -6, msg: 'antiagregante antes da tomografia: no déficit neurológico agudo, a TC afasta sangramento antes do AAS.' } },
+      antes: {
+        aas: { ex: 'tc_cranio', pronto: true, pts: -6, msg: 'antiagregante antes da tomografia: no déficit neurológico agudo, a TC afasta sangramento antes do AAS.' },
+        clopidogrel: { ex: 'tc_cranio', pronto: true, pts: -6, msg: 'antiagregante antes da tomografia: no déficit neurológico agudo, a TC afasta sangramento antes do clopidogrel.' }
+      },
       essEx: ['hgt', 'tc_cranio', 'ecg'], uteis: ['hemo', 'bioq', 'coag'],
       destino: { transf: 20, obs: 5, alta: -20 },
-      perola: 'Déficit focal transitório que melhora por completo é AIT, mas o risco de AVC nos dias seguintes é alto. ABCD2: idade ≥ 60 (1), PA ≥ 140x90 (1), clínica (fraqueza de um lado 2; só fala 1), duração (≥ 60 min 2; 10 a 59 min 1) e diabetes (1). Glicemia, TC de crânio e ECG (procure FA) e, depois de afastar sangramento, AAS; no AIT de alto risco, AAS + clopidogrel por 21 dias. Investigação rápida (doppler de carótidas, eco, monitorização) em até 24 h: com ABCD2 ≥ 4 ou episódios repetidos, interne.'
+      perola: 'Déficit focal transitório que melhora por completo é AIT, mas o risco de AVC nos dias seguintes é alto. ABCD2: idade ≥ 60 (1), PA ≥ 140x90 (1), clínica (fraqueza de um lado 2; só fala 1), duração (≥ 60 min 2; 10 a 59 min 1) e diabetes (1). Glicemia, TC de crânio e ECG (procure FA) e, depois de afastar sangramento, antiagregação: no AIT de alto risco (ABCD2 ≥ 4) visto nas primeiras 24 h, AAS + clopidogrel (dose de ataque de 300 a 600 mg) por 21 dias e depois um só antiagregante, mais estatina de alta potência. O sopro carotídeo do lado do hemisfério afetado pede doppler: estenose sintomática de 50 a 99% vai para a endarterectomia, de preferência em até 2 semanas. Investigação rápida (doppler de carótidas, eco, monitorização) em até 24 h: com ABCD2 ≥ 4 ou episódios repetidos, interne.'
     },
     {
       id: 'abstinencia', via: 'porta', cor: 'amarelo', sexo: 'M', idade: [40, 60],
@@ -958,7 +965,8 @@
       ruim: {
         cetoprofeno: [-4, 'AINE num paciente anticoagulado com trauma de crânio.'],
         diclofenaco: [-4, 'AINE num paciente anticoagulado com trauma de crânio.'],
-        dt: [-2, 'a vacina antitetânica está em dia.']
+        dt: [-2, 'a vacina antitetânica está em dia.'],
+        sat: [-3, 'vacinação antitetânica em dia: soro ou imunoglobulina antitetânica não tem indicação.']
       },
       essEx: ['tc_cranio', 'coag'], uteis: ['ecg', 'hemo', 'bioq', 'hgt', 'rx_ext'],
       destino: { obs: 20, alta: 0, transf: 5 },
@@ -1300,7 +1308,7 @@
       essEx: [['rx', 'pocus']], uteis: ['hemo', 'lactato', 'gaso', 'coag', 'ecg', 'hgt', 'tc_abd'],
       destino: { transf: 20, obs: -20, alta: -40 },
       pos: { sv: { sat: 95, fr: 22, pa: '108x66', fc: 108 }, ef: { resp: 'Após a drenagem: saíram 900 mL de sangue; murmúrio vesicular melhor à esquerda.' } },
-      perola: 'Trauma de tórax com macicez e murmúrio abolido na base é hemotórax: dreno torácico calibroso no 5º espaço intercostal, entre as linhas axilares anterior e média. Saída inicial de 1.500 mL ou mais, mais de 200 mL/h por 2 a 4 h ou instabilidade persistente indicam toracotomia. Diferencie do pneumotórax hipertensivo (hipertimpanismo, desvio da traqueia, turgência jugular), que se trata primeiro com punção. Reposição criteriosa (hipotensão permissiva) e ácido tranexâmico em até 3 h.'
+      perola: 'Trauma de tórax com macicez e murmúrio abolido na base é hemotórax: dreno torácico (28 a 32 Fr no adulto, pelo ATLS) no 5º espaço intercostal, entre as linhas axilares anterior e média. Saída inicial de 1.500 mL ou mais, mais de 200 mL/h por 2 a 4 h ou instabilidade persistente indicam toracotomia. Diferencie do pneumotórax hipertensivo (hipertimpanismo, desvio da traqueia, turgência jugular), que se trata primeiro com punção. Reposição criteriosa (hipotensão permissiva) e ácido tranexâmico em até 3 h.'
     },
     {
       id: 'avch', via: 'samu', cor: 'vermelho', sexo: 'M', idade: [65, 82], resumo: 'idoso hipertenso com fraqueza súbita do lado direito e vômitos',
@@ -1393,7 +1401,7 @@
       },
       dx: 'Estado hiperglicêmico hiperosmolar (com infecção urinária)',
       ddx: ['Cetoacidose diabética', 'AVC', 'Sepse com encefalopatia', 'Hipernatremia por desidratação', 'Meningite'],
-      req: ['sf', 'insulina', 'ceftriaxona'], bom: ['mov', 'potassio'],
+      req: [['sf', 'ringer'], 'insulina', 'ceftriaxona'], bom: ['mov', 'potassio'],
       ruim: {
         glicose: [-15, 'glicose hipertônica com a glicemia perto de 1.000.'],
         bicarbonato: [-8, 'não há acidose grave: bicarbonato sem indicação.'],
@@ -1404,7 +1412,7 @@
       essEx: ['bioq'], uteis: ['hgt', 'gaso', 'eas', 'hemo', 'lactato', 'hemoc', 'ecg', 'rx', 'pocus'],
       destino: { transf: 20, obs: -10, alta: -40 },
       pos: { sv: { pa: '112x68', fc: 98, hgt: 380 }, ef: { geral: 'Após volume e insulina: mais desperta, mucosas menos secas.' } },
-      perola: 'Estado hiperglicêmico hiperosmolar: glicemia muito alta (acima de 600), osmolalidade efetiva acima de 320, sem cetoacidose importante, em idoso com desidratação grave e alteração da consciência, quase sempre com um gatilho (infecção, AVC, infarto, diuréticos). O primeiro e mais importante tratamento é volume: SF 0,9% 1 L na primeira hora e depois conforme o sódio corrigido. Dose o potássio antes da insulina; a insulina (0,05 a 0,1 U/kg/h) entra quando a glicemia para de cair só com volume e o K está ≥ 3,3. Baixe a glicemia 50 a 75 mg/dL por hora, sem derrubar a osmolalidade (risco de edema cerebral). Trate o gatilho e interne.'
+      perola: 'Estado hiperglicêmico hiperosmolar (consenso internacional de 2024): glicemia de 600 mg/dL ou mais, osmolalidade efetiva acima de 300 mOsm/kg (aqui, 351), sem cetose importante (beta-hidroxibutirato abaixo de 3,0 mmol/L, cetonúria abaixo de 2+) e sem acidose (pH ≥ 7,3), em idoso com desidratação grave e alteração da consciência, quase sempre com um gatilho (infecção, AVC, infarto, diuréticos). O primeiro e mais importante tratamento é volume: SF 0,9% ou cristaloide balanceado, 500 a 1.000 mL/h nas primeiras 2 a 4 h (com cautela em cardiopatas, renais e idosos frágeis), depois conforme a hidratação e o sódio. Dose o potássio antes da insulina: com K abaixo de 3,5, reponha e adie a insulina. Sem cetose importante, a insulina é em dose fixa baixa, 0,05 U/kg/h. Corrija devagar: glicemia caindo no máximo 90 a 120 mg/dL por hora, sódio no máximo 10 mEq/L em 24 h e osmolalidade 3 a 8 mOsm/kg por hora (risco de edema cerebral). Trate o gatilho, previna trombose e interne.'
     }
   );
 
