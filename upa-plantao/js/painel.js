@@ -237,10 +237,26 @@ window.UPA_PAINEL = (() => {
       ${t.refs && t.refs.length ? `<h4>Para ler</h4><ol class="refs">${t.refs.map(r => `<li>${esc(r)}</li>`).join('')}</ol>` : ''}
     </article>`;
 
+  // Tema: automático (segue o aparelho), claro ou escuro; o mesmo que se escolhe no jogo.
+  const TEMAS = ['auto', 'light', 'dark'], NOMETEMA = { auto: 'automático', light: 'claro', dark: 'escuro' };
+  const temaAtual = () => document.documentElement.dataset.theme || 'auto';
+  const botaoTema = () => `<button type="button" class="sec" id="pn-tema" title="Trocar entre automático, claro e escuro">Tema: ${NOMETEMA[temaAtual()]}</button>`;
+  const ligaTema = raiz => {
+    const b = raiz.querySelector('#pn-tema');
+    b.addEventListener('click', () => {
+      const t = TEMAS[(TEMAS.indexOf(temaAtual()) + 1) % TEMAS.length];
+      if (t === 'auto') delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = t;
+      try { localStorage.setItem('upa-tema', JSON.stringify(t)); } catch (e) { /* sem armazenamento */ }
+      b.textContent = `Tema: ${NOMETEMA[t]}`;
+    });
+  };
+
   const monta = raiz => {
     const { reg, hist } = ler();
     if (!reg) {
-      raiz.innerHTML = `<section class="vazio"><h1>Painel de desempenho</h1><p>Nenhum plantão salvo neste navegador. Termine um plantão e abra o painel pelo botão da passagem de plantão.</p><p><a class="btn" href="index.html">Ir para o jogo</a></p></section>`;
+      raiz.innerHTML = `<section class="vazio"><h1>Painel de desempenho</h1><p>Nenhum plantão salvo neste navegador. Termine um plantão e abra o painel pelo botão da passagem de plantão.</p><p><a class="btn" href="index.html">Ir para o jogo</a> ${botaoTema()}</p></section>`;
+      ligaTema(raiz);
       return;
     }
     const R = resumo(reg), temas = estudos(reg), txt = texto(reg, temas);
@@ -274,7 +290,7 @@ window.UPA_PAINEL = (() => {
     raiz.innerHTML = `
       <header class="topo"><div><p class="marca">Plantão na UPA</p><h1>Painel de desempenho</h1>
         <p class="sub">${esc(cabecalho(reg))} · chegada de pacientes ${esc(RITMOS[reg.ritmo] || 'normal')} · terminou às ${horaBR(reg.data)}</p></div>
-        <nav>${opcoes}<a class="btn sec" href="index.html">Voltar ao jogo</a><a class="btn" href="#estudos">Lista de estudos</a></nav></header>
+        <nav>${opcoes}${botaoTema()}<a class="btn sec" href="index.html">Voltar ao jogo</a><a class="btn" href="#estudos">Lista de estudos</a></nav></header>
       <section class="kpis">${k.map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join('')}</section>
       <div class="duas">
         <section class="bloco"><h2>Desempenho por área</h2><p class="suave">Quanto do esperado você fez em cada parte do atendimento.</p>${areas}</section>
@@ -342,6 +358,7 @@ window.UPA_PAINEL = (() => {
       msg('Arquivo de texto baixado.');
     });
     raiz.querySelector('a[href="#estudos"]').addEventListener('click', e => { e.preventDefault(); $('#estudos').scrollIntoView({ behavior: 'smooth' }); $('#pn-copiar').focus({ preventScroll: true }); });
+    ligaTema(raiz);
     const sel = $('#pn-hist');
     if (sel) sel.addEventListener('change', () => { location.hash = 'p=' + sel.value; });
     $('#pn-apaga').addEventListener('click', () => {

@@ -21,6 +21,11 @@ lâmpadas, radar e textos com contorno.
 - Dois modos, na pausa (Esc): **alta qualidade** (padrão, com sombras) e
   **leves** (sem sombras e com 80% da resolução). Se o aparelho não segurar
   a qualidade alta, o jogo passa sozinho para os gráficos leves e avisa.
+- **Tema das janelas** (no menu inicial e na pausa): automático (segue o tema
+  claro ou escuro do aparelho), claro ou escuro. Vale para a ficha do paciente,
+  os resultados, o fim do plantão e o painel de desempenho, que tem o mesmo
+  botão no topo. Fica guardado no navegador. A tela da reanimação continua
+  escura, como um monitor.
 
 ## Como rodar
 

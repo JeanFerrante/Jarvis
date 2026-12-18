@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Plantão na UPA</title>
+<script>try{var t=JSON.parse(localStorage.getItem('upa-tema'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="claude:search" content="Jogo 3D de simulação médica em que você é o plantonista de uma UPA 24h fictícia: anda pelos corredores, chama pacientes, examina, pede exames, prescreve e decide alta, observação ou transferência, enquanto o SAMU chega com emergências. Gráficos low-poly noturnos ao estilo dos jogos 3D da era PS2, com radar, fila de classificação de risco de Manchester e minijogo de reanimação cardiopulmonar. Também conhecido como simulador de pronto-socorro, jogo de médico ou plantão médico.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -320,7 +321,7 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
 #opiniao .cartao{width:min(600px,100%)}
 
 /* RCP */
-#rcp .cartao{width:min(680px,100%);background:#0f1418;color:#e9eef2}
+#rcp .cartao{width:min(680px,100%);background:#0f1418;color:#e9eef2;color-scheme:dark}
 #rcp h2{color:#ff5263}
 #rcp-mon{width:100%;height:150px;display:block;background:#040806;border-radius:10px;border:2px solid #24302a}
 .rcp-linha{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0;font-size:15px}
@@ -479,6 +480,12 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
         <button type="button" class="seg" data-v="auto" aria-pressed="false">Automático</button>
         <small class="dica-op">Automático: acelera com a espera vazia e freia quando ela enche. Muda também no plantão (pausa ou teclas + e −).</small>
       </fieldset>
+      <fieldset id="op-tema" class="tema-esc"><legend>Tema das janelas</legend>
+        <button type="button" class="seg" data-v="auto" aria-pressed="true">Automático</button>
+        <button type="button" class="seg" data-v="light" aria-pressed="false">Claro</button>
+        <button type="button" class="seg" data-v="dark" aria-pressed="false">Escuro</button>
+        <small class="dica-op">Automático segue o tema do aparelho. Vale para a ficha do paciente, os resultados, o fim do plantão e o painel de desempenho.</small>
+      </fieldset>
     </div>
     <button id="comecar" class="primario" type="button">Começar plantão</button>
     <p id="recorde" hidden></p>
@@ -604,6 +611,11 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
       <button type="button" class="seg" data-v="1.5" aria-pressed="false">Rápido</button>
       <button type="button" class="seg" data-v="2" aria-pressed="false">Muito rápido</button>
       <button type="button" class="seg" data-v="auto" aria-pressed="false">Automático</button>
+    </fieldset>
+    <fieldset id="p-tema" class="tema-esc"><legend>Tema das janelas</legend>
+      <button type="button" class="seg" data-v="auto" aria-pressed="true">Automático</button>
+      <button type="button" class="seg" data-v="light" aria-pressed="false">Claro</button>
+      <button type="button" class="seg" data-v="dark" aria-pressed="false">Escuro</button>
     </fieldset></div>
     <div class="teclas" style="margin-top:16px">
       <kbd>W A S D</kbd><span>andar · <kbd>Shift</kbd> corre</span>

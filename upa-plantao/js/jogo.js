@@ -769,6 +769,22 @@
     $('#p-graf').textContent = `Gráficos: ${U.graf === 'alta' ? 'alta qualidade' : 'leves'}`;
   });
   $('#p-reiniciar').addEventListener('click', () => mostraInicio());
+  // Tema das janelas: automático (segue o aparelho), claro ou escuro. O painel de desempenho usa o mesmo.
+  const aplicaTema = t => {
+    if (!['auto', 'light', 'dark'].includes(t)) t = 'auto';
+    if (t === 'auto') delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    for (const b of document.querySelectorAll('.tema-esc [data-v]')) b.setAttribute('aria-pressed', String(b.dataset.v === t));
+    return t;
+  };
+  aplicaTema(U.guarda.ler('upa-tema', 'auto'));
+  for (const sel of ['#op-tema', '#p-tema']) $(sel).addEventListener('click', e => {
+    const b = e.target.closest('[data-v]');
+    if (!b) return;
+    U.guarda.gravar('upa-tema', aplicaTema(b.dataset.v));
+    Som.init();
+    Som.clique();
+  });
   $('#fim-novo').addEventListener('click', () => mostraInicio());
   // Painel de desempenho: abre em outra aba; se o navegador bloquear, abre nesta mesma (o plantão já acabou).
   $('#fim-painel').addEventListener('click', e => {
