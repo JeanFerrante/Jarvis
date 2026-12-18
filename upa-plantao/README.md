@@ -341,11 +341,35 @@ suas referências. As listas ficam em `js/referencias.js` e `js/referencias2.js`
 | `js/atores.js` | Pacientes e equipe em 3D, ambulância com sirene e trânsito |
 | `js/jogo.js` | Laço principal, câmera, controles, HUD e telas |
 | `js/feedback.js` | Opinião de quem testou, no fim do plantão e na pausa (WhatsApp, e-mail ou copiar) |
+| `js/conta.js` | Ponte opcional com a conta e o ranking; sem configuração não faz nada |
+| `plataforma/` | Landing page com os planos, login (e-mail e Google), perfil, ranking, termos e privacidade |
+| `supabase/` | Banco de dados da plataforma (migração SQL) e os testes dele |
+| `docs/PLATAFORMA.md` | Plano da plataforma: contas, ranking, planos, multijogador e passo a passo para ligar |
 | `vendor/three.min.js` | three.js 0.149.0 (MIT), ver `vendor/VERSIONS.txt` |
 
 O progresso de um plantão não é salvo entre visitas; o navegador guarda só o
-recorde, as preferências (personagem, ritmo de chegada, som e qualidade gráfica) e quais casos
+recorde, as preferências (personagem, altura e peso, gestação, ritmo de chegada, som e qualidade gráfica) e quais casos
 você já atendeu.
+
+## Personagem: altura, peso e gestação
+
+No menu inicial, além de médico ou médica e do tom de pele, dá para escolher
+altura (150 a 200 cm) e peso (40 a 160 kg). O IMC e a faixa aparecem na hora, e
+o corpo segue o IMC: abaixo do normal o personagem afina; acima, alarga o tronco
+e o quadril, engrossa braços e pernas e, do sobrepeso em diante, ganha barriga
+por baixo do jaleco aberto. Os padrões (174 cm e 68 kg; 167 cm e 63 kg) dão o
+corpo de antes. Para a médica há ainda a opção **grávida**, com barriga de
+terceiro trimestre. Tudo fica salvo só no navegador.
+
+## Plataforma: conta, ranking e planos
+
+Em paralelo ao jogo, a pasta `plataforma/` tem a página de vendas (planos
+mensal R$ 7, anual R$ 27 e vitalício R$ 97), login com e-mail e senha ou com o
+Google, perfil e ranking do meio plantão e do plantão inteiro. O banco fica no
+Supabase (`supabase/migrations/0001_plataforma.sql`). Enquanto
+`plataforma/js/config.js` estiver vazio, a plataforma fica desligada e o jogo
+segue aberto e igual, sem login. O plano completo e o passo a passo para ligar
+estão em `docs/PLATAFORMA.md`.
 
 ## Aviso
 

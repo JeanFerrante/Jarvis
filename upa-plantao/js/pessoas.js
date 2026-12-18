@@ -122,10 +122,20 @@
       barriga: idade > 35 && Math.random() < 0.3
     };
   };
-  U.aparenciaMedico = (sexo, pele) => ({
-    sexo, pele, cabelo: sexo === 'F' ? 'rabo' : 'curto', corCabelo: '#2a1d14', roupa: 0x5b7fae, calca: 0x2b3440,
-    alt: sexo === 'F' ? 0.97 : 1.01, jaleco: true, esteto: true, cracha: true
-  });
+  // Altura e peso do plantonista (menu inicial). Os padrões dão o corpo de sempre (IMC ~22,5).
+  U.CORPO_PADRAO = { M: { altura: 174, peso: 68 }, F: { altura: 167, peso: 63 } };
+  U.imc = (altura, peso) => Math.round((peso / Math.pow(altura / 100, 2)) * 10) / 10;
+  U.faixaIMC = imc => imc < 18.5 ? 'baixo peso' : imc < 25 ? 'peso normal' : imc < 30 ? 'sobrepeso'
+    : imc < 35 ? 'obesidade grau I' : imc < 40 ? 'obesidade grau II' : 'obesidade grau III';
+  U.aparenciaMedico = (sexo, pele, corpo) => {
+    const pad = U.CORPO_PADRAO[sexo === 'F' ? 'F' : 'M'], c = corpo || {};
+    const altura = U.clamp(+c.altura || pad.altura, 140, 210), peso = U.clamp(+c.peso || pad.peso, 35, 200);
+    return {
+      sexo, pele, cabelo: sexo === 'F' ? 'rabo' : 'curto', corCabelo: '#2a1d14', roupa: 0x5b7fae, calca: 0x2b3440,
+      alt: altura / 172, imc: U.imc(altura, peso), gravida: sexo === 'F' && !!c.gravida,
+      jaleco: true, esteto: true, cracha: true
+    };
+  };
   U.aparenciaEquipe = (tipo, sexo) => {
     const base = { sexo: sexo || U.pick(['F', 'M']), pele: U.pick(U.PELES), corCabelo: U.pick(CABELOS), alt: U.rnd(0.94, 1.02) };
     base.cabelo = base.sexo === 'F' ? U.pick(['coque', 'rabo']) : U.pick(['curto', 'careca']);
@@ -209,6 +219,11 @@
     const mc = h => U.matCor(corHex(h));
     const pele = mc(o.pele), cab = mc(o.corCabelo || '#222'), roupa = mc(o.roupa), calca = mc(o.calca);
     const sapato = mc(o.jaleco ? 0x2a2c30 : U.pick([0x1c1c1e, 0x3b2a1e, 0x2b2f3a, 0xe9e9e4])), sola = mc(0xd8d6d0);
+    // Corpo pelo IMC (só o plantonista traz imc): g = 0 no IMC 22,5, o corpo de sempre. Abaixo disso
+    // afina; acima, alarga tronco e quadril, engrossa braços e pernas e, do sobrepeso em diante, faz barriga.
+    const g0 = o.imc ? U.clamp((o.imc - 22.5) / 10, -0.65, 1.9) : 0, g = Math.abs(g0) < 0.03 ? 0 : g0;
+    const kx = 1 + 0.22 * g, kz = 1 + 0.2 * g, kq = 1 + 0.16 * g, kl = 1 + 0.2 * g;
+    const engrossa = m => { m.scale.x *= kl; m.scale.z *= kl; return m; };
     const root = new THREE.Group();
     root.scale.setScalar(o.alt || 1);
     const corpo = grupo(root, 0, 0, 0);
@@ -217,6 +232,18 @@
     const torso = grupo(quadril, 0, 0.08, 0);
     caixa(torso, 0.37, 0.52, 0.215, 0, 0.25, 0, roupa, 0.075, 2, 0.16);
     if (o.barriga) bola(torso, 0.32, 0.27, 0.16, 0, 0.13, 0.05, roupa);
+    // barriga: com jaleco, as abas brancas abraçam a barriga e a roupa aparece só no meio
+    const barriga = (w, h, d, y, z) => {
+      if (!o.jaleco) return bola(torso, w, h, d, 0, y, z, roupa);
+      bola(torso, w, h, d * 0.9, 0, y, z - d * 0.04, mc(0xf2f4f3));
+      bola(torso, w * 0.5, h * 0.97, d, 0, y, z, roupa);
+    };
+    if (g > 0.15) {
+      const b = g - 0.15;
+      barriga(0.34 + 0.06 * b, 0.28 + 0.05 * b, 0.15 + 0.06 * b, 0.1, 0.05 + 0.015 * b);
+    }
+    // gestação de terceiro trimestre
+    if (o.gravida) barriga(0.3, 0.32, 0.29, 0.08, 0.1);
     if (o.sexo === 'F' && !o.jaleco) bola(torso, 0.27, 0.11, 0.08, 0, 0.36, 0.075, roupa);
     // gola
     if (!o.jaleco && !o.faixa) caixa(torso, 0.17, 0.035, 0.13, 0, 0.505, 0.035, roupa);
@@ -273,11 +300,11 @@
     }
     const manga = o.jaleco ? mc(0xf2f4f3) : roupa;
     const braco = s => {
-      const om = grupo(torso, s * 0.228, 0.46, 0);
-      bola(om, 0.105, 0.095, 0.105, 0, -0.025, 0, manga);
-      membro(om, 0.052, 0.32, 0, -0.14, 0, manga);
+      const om = grupo(torso, s * 0.228 * kx, 0.46, 0);
+      engrossa(bola(om, 0.105, 0.095, 0.105, 0, -0.025, 0, manga));
+      engrossa(membro(om, 0.052, 0.32, 0, -0.14, 0, manga));
       const cot = grupo(om, 0, -0.29, 0);
-      membro(cot, 0.044, 0.29, 0, -0.13, 0, o.jaleco ? manga : pele);
+      engrossa(membro(cot, 0.044, 0.29, 0, -0.13, 0, o.jaleco ? manga : pele));
       if (o.jaleco) membro(cot, 0.04, 0.06, 0, -0.245, 0, pele);
       bola(cot, 0.07, 0.1, 0.055, 0, -0.31, 0.005, pele);
       om.rotation.z = s * 0.06;
@@ -285,15 +312,25 @@
     };
     const [omE, cotE] = braco(1), [omD, cotD] = braco(-1);
     const perna = s => {
-      const cx = grupo(quadril, s * 0.092, -0.02, 0);
-      membro(cx, 0.074, 0.47, 0, -0.21, 0, calca);
+      const cx = grupo(quadril, s * 0.092 * kq, -0.02, 0);
+      engrossa(membro(cx, 0.074, 0.47, 0, -0.21, 0, calca));
       const jo = grupo(cx, 0, -0.43, 0);
-      membro(jo, 0.062, 0.45, 0, -0.2, 0, calca);
+      engrossa(membro(jo, 0.062, 0.45, 0, -0.2, 0, calca));
       caixa(jo, 0.115, 0.075, 0.25, 0, -0.43, 0.045, sapato);
       caixa(jo, 0.118, 0.02, 0.255, 0, -0.462, 0.045, sola);
       return [cx, jo];
     };
     const [coE, joE] = perna(1), [coD, joD] = perna(-1);
+    if (g) {
+      // alarga só as peças do tronco e do quadril (não a cabeça nem os membros, que são grupos filhos)
+      const alarga = (gr, sx, sz) => gr.children.forEach(m => {
+        if (!m.isMesh) return;
+        m.position.x *= sx; m.position.z *= sz;
+        m.scale.x *= sx; m.scale.z *= sz;
+      });
+      alarga(torso, kx, kz);
+      alarga(quadril, kq, kz);
+    }
     [quadril, torso, cabeca, omE, cotE, omD, cotD, coE, joE, coD, joD].forEach(funde);
     const sombra = U.sombra(0.7, 0.7);
     root.add(sombra);

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Nova senha</title>
+<meta name="claude:search" content="Página para definir uma nova senha da conta do Plantão na UPA, aberta pelo link enviado por e-mail. Formulário com nova senha e confirmação.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/plataforma.css">
+</head>
+<body data-pagina="nova-senha">
+<header class="topo">
+  <a class="marca" href="index.html"><i aria-hidden="true"></i>Plantão na UPA</a>
+  <nav aria-label="Principal">
+    <a href="index.html#como">Como funciona</a>
+    <a href="index.html#planos">Planos</a>
+    <a href="ranking.html">Ranking</a>
+    <a href="index.html#perguntas">Perguntas</a>
+    <a href="entrar.html" class="conta" data-conta>Entrar</a>
+  </nav>
+</header>
+<main>
+<section class="band">
+  <div class="cartao">
+    <h1>Nova senha</h1>
+    <p class="msg info" id="n-msg" role="status" hidden></p>
+    <form id="f-nova" novalidate>
+      <label for="n-senha">Nova senha</label>
+      <input id="n-senha" type="password" autocomplete="new-password" required minlength="8">
+      <label for="n-senha2">Repita a nova senha</label>
+      <input id="n-senha2" type="password" autocomplete="new-password" required minlength="8">
+      <button class="bt teal" type="submit">Salvar senha</button>
+    </form>
+    <div class="bts" id="n-depois" hidden><a class="bt teal" href="perfil.html">Ir para o perfil</a><a class="bt sec" href="../index.html">Jogar</a></div>
+  </div>
+</section>
+</main>
+<footer class="rodape band">
+  <div class="dentro">
+    <p>Plantão na UPA · jogo educativo com pacientes e unidade fictícios; não substitui protocolos nem avaliação médica.</p>
+    <nav aria-label="Rodapé">
+      <a href="../index.html">Jogar</a>
+      <a href="ranking.html">Ranking</a>
+      <a href="termos.html">Termos de uso</a>
+      <a href="privacidade.html">Privacidade</a>
+    </nav>
+  </div>
+</footer>
+<script src="js/config.js"></script>
+<script src="js/plataforma.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Entrar no Plantão na UPA</title>
+<meta name="claude:search" content="Página de acesso à conta do Plantão na UPA: entrar com e-mail e senha ou com o Google, criar conta com apelido e aceite dos termos, e recuperar a senha por e-mail. Cartão branco centralizado com abas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/plataforma.css">
+</head>
+<body data-pagina="entrar">
+<header class="topo">
+  <a class="marca" href="index.html"><i aria-hidden="true"></i>Plantão na UPA</a>
+  <nav aria-label="Principal">
+    <a href="index.html#como">Como funciona</a>
+    <a href="index.html#planos">Planos</a>
+    <a href="ranking.html">Ranking</a>
+    <a href="index.html#perguntas">Perguntas</a>
+    <a href="entrar.html" class="conta" data-conta>Entrar</a>
+  </nav>
+</header>
+<main>
+<section class="band">
+  <div class="cartao">
+    <h1>Sua conta</h1>
+    <p class="suave">Com a conta aberta, seus plantões entram no ranking e no seu histórico. O jogo continua livre sem conta.</p>
+    <div class="abas" role="tablist" aria-label="Acesso">
+      <button type="button" role="tab" data-aba="entrar" aria-selected="true">Entrar</button>
+      <button type="button" role="tab" data-aba="criar" aria-selected="false">Criar conta</button>
+      <button type="button" role="tab" data-aba="esqueci" aria-selected="false">Esqueci a senha</button>
+    </div>
+    <p class="msg info" id="e-msg" role="status" hidden></p>
+    <div data-painel="entrar">
+      <button type="button" class="bt google" id="e-google" data-precisa-conta><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continuar com o Google</button>
+      <div class="ou">ou com e-mail</div>
+      <form id="f-entrar" novalidate>
+        <label for="en-email">E-mail</label>
+        <input id="en-email" type="email" autocomplete="email" required>
+        <label for="en-senha">Senha</label>
+        <input id="en-senha" type="password" autocomplete="current-password" required minlength="8">
+        <button class="bt teal" type="submit">Entrar</button>
+      </form>
+    </div>
+    <form id="f-criar" data-painel="criar" novalidate hidden>
+      <label for="cr-apelido">Apelido (aparece no ranking)</label>
+      <input id="cr-apelido" type="text" autocomplete="nickname" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_.]{3,20}" aria-describedby="cr-apelido-dica">
+      <p class="dica" id="cr-apelido-dica">De 3 a 20 caracteres: letras, números, ponto ou _.</p>
+      <label for="cr-email">E-mail</label>
+      <input id="cr-email" type="email" autocomplete="email" required>
+      <label for="cr-senha">Senha</label>
+      <input id="cr-senha" type="password" autocomplete="new-password" required minlength="8" aria-describedby="cr-senha-dica">
+      <p class="dica" id="cr-senha-dica">Pelo menos 8 caracteres.</p>
+      <label class="check" for="cr-termos"><input id="cr-termos" type="checkbox" required> <span>Li e aceito os <a href="termos.html" target="_blank">termos de uso</a> e a <a href="privacidade.html" target="_blank">política de privacidade</a>.</span></label>
+      <button class="bt teal" type="submit">Criar conta</button>
+      <p class="dica">Também dá para criar a conta com o Google, na aba Entrar.</p>
+    </form>
+    <form id="f-esqueci" data-painel="esqueci" novalidate hidden>
+      <p class="suave" style="margin-top:12px">Digite o e-mail da conta. Enviamos um link para você criar uma senha nova.</p>
+      <label for="es-email">E-mail</label>
+      <input id="es-email" type="email" autocomplete="email" required>
+      <button class="bt teal" type="submit">Enviar link</button>
+    </form>
+  </div>
+</section>
+</main>
+<footer class="rodape band">
+  <div class="dentro">
+    <p>Plantão na UPA · jogo educativo com pacientes e unidade fictícios; não substitui protocolos nem avaliação médica.</p>
+    <nav aria-label="Rodapé">
+      <a href="../index.html">Jogar</a>
+      <a href="ranking.html">Ranking</a>
+      <a href="termos.html">Termos de uso</a>
+      <a href="privacidade.html">Privacidade</a>
+    </nav>
+  </div>
+</footer>
+<script src="js/config.js"></script>
+<script src="js/plataforma.js" defer></script>
+</body>
+</html>

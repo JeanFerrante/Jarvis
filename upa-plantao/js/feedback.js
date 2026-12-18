@@ -9,9 +9,9 @@
 
   // Número de WhatsApp de quem recebe as opiniões, só dígitos com DDI e DDD (ex.: '5511999999999').
   // Vazio: o WhatsApp abre a lista de contatos e a pessoa escolhe para quem mandar.
-  const WHATS = '';
+  const WHATS = '5511974560632';
   // E-mail de quem recebe (opcional). Vazio: o programa de e-mail abre sem destinatário.
-  const EMAIL = '';
+  const EMAIL = 'jean.ferrante@unifesp.br';
 
   const NOTAS = [['diversao', 'Diversão'], ['realismo', 'Realismo clínico'], ['aprendizado', 'Aprendizado'], ['controles', 'Controles e câmera']];
   const DIFIC = ['Muito fácil', 'Fácil', 'Na medida', 'Difícil', 'Muito difícil'];

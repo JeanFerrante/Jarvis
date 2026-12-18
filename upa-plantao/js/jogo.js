@@ -30,6 +30,12 @@
   let JOG = null; // personagem do jogador
   const cfgPadrao = { sexo: 'M', pele: U.PELES[1], dur: 360, ritmo: 1 };
   let cfg = Object.assign({}, cfgPadrao, U.guarda.ler('upa-cfg', {}));
+  // altura, peso e gestação guardados por sexo, para trocar de personagem sem perder o que foi escolhido
+  const corpoDe = c => {
+    const sx = c.sexo === 'F' ? 'F' : 'M';
+    return Object.assign({}, U.CORPO_PADRAO[sx], c.corpo && c.corpo[sx]);
+  };
+  U.corpoJogador = () => corpoDe(cfg);
   const modalAberto = () => !$('#resultado').hidden || !$('#pausa').hidden || !$('#fim').hidden || !$('#inicio').hidden || !$('#opiniao').hidden;
   const ritmo = () => {
     if (tela !== 'jogo' || modalAberto() || U.rcpAtivo() || U.S.fim) return 0;
@@ -599,6 +605,12 @@
     });
     const marca = (sel, v) => document.querySelectorAll(`${sel} [data-v]`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
     marca('#op-sexo', cfg.sexo);
+    const cp = corpoDe(cfg);
+    $('#op-altura').value = cp.altura;
+    $('#op-peso').value = cp.peso;
+    mostraIMC();
+    $('#op-gravida').hidden = cfg.sexo !== 'F';
+    marca('#op-gravida', cp.gravida ? '1' : '0');
     marca('#op-dur', cfg.dur);
     marca('#op-ritmo', cfg.ritmo);
     const rec = U.guarda.ler('upa-recorde', null);
@@ -615,6 +627,31 @@
     Som.clique();
   });
   escolhe('#op-sexo', 'sexo', v => v);
+  // altura e peso: o IMC e a faixa aparecem na hora; o corpo do personagem segue o IMC
+  const mostraIMC = () => {
+    const a = +$('#op-altura').value, p = +$('#op-peso').value, imc = U.imc(a, p);
+    $('#v-altura').textContent = `${a} cm`;
+    $('#v-peso').textContent = `${p} kg`;
+    $('#v-imc').innerHTML = `IMC <b>${String(imc).replace('.', ',')}</b> · ${U.faixaIMC(imc)}. Quanto maior o IMC, mais largo o personagem; quanto menor, mais magro.`;
+  };
+  const gravaCorpo = extra => {
+    const sx = cfg.sexo === 'F' ? 'F' : 'M';
+    cfg.corpo = Object.assign({}, cfg.corpo);
+    cfg.corpo[sx] = Object.assign(corpoDe(cfg), { altura: +$('#op-altura').value, peso: +$('#op-peso').value }, extra);
+    U.guarda.gravar('upa-cfg', cfg);
+  };
+  ['#op-altura', '#op-peso'].forEach(sel => {
+    $(sel).addEventListener('input', mostraIMC);
+    $(sel).addEventListener('change', () => gravaCorpo());
+  });
+  $('#op-gravida').addEventListener('click', e => {
+    const b = e.target.closest('[data-v]');
+    if (!b) return;
+    gravaCorpo({ gravida: b.dataset.v === '1' });
+    montaInicio();
+    Som.init();
+    Som.clique();
+  });
   escolhe('#op-pele', 'pele', v => v);
   escolhe('#op-dur', 'dur', v => +v);
   escolhe('#op-ritmo', 'ritmo', v => (v === 'auto' ? 'auto' : +v));
@@ -646,7 +683,7 @@
     $('#fila').hidden = false;
     const s = U.S;
     s.fichaDe = null;
-    JOG = U.humano(U.aparenciaMedico(s.cfg.sexo, s.cfg.pele));
+    JOG = U.humano(U.aparenciaMedico(s.cfg.sexo, s.cfg.pele, corpoDe(s.cfg)));
     camIni = true;
     ultMin = -1;
     $('#turno').textContent = `Plantão noturno · até ${U.hora(s.dur)}`;
@@ -662,6 +699,8 @@
     Som.chamada();
     U.S = U.estadoNovo(cfg);
     comeca(false);
+    // conta e ranking (js/conta.js): opcional, não faz nada sem configuração
+    try { if (U.aoComecar) U.aoComecar(U.S.cfg); } catch (e) { console.warn(e); }
   });
   const pausa = () => {
     if (tela !== 'jogo' || modalAberto()) return;
@@ -742,6 +781,10 @@
     $('#fim-reg').innerHTML = s.log.length
       ? s.log.map(l => `<li><i style="background:${l.cor ? D.CORES[l.cor].hex : '#888'}"></i><span>${esc(l.nome)} · ${esc(l.dx)} · ${esc(l.desf)}</span><b>${l.nota > 0 ? '+' : ''}${l.nota}</b></li>`).join('')
       : '<li><i></i><span>Nenhum atendimento finalizado.</span><b></b></li>';
+    $('#fim-rank').hidden = true;
+    try {
+      if (U.aoTerminar) U.aoTerminar({ dur: s.dur, pontos: s.pontos, atend: s.st.atend, media, obitos: s.st.obitos, evasoes: s.st.evasoes, rce: s.st.rce });
+    } catch (e) { console.warn(e); }
     if (U.opiniaoNoFim) U.opiniaoNoFim();
     $('#fim').hidden = false;
     Som.chamada();
