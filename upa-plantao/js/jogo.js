@@ -770,6 +770,20 @@
   });
   $('#p-reiniciar').addEventListener('click', () => mostraInicio());
   $('#fim-novo').addEventListener('click', () => mostraInicio());
+  // Painel de desempenho: abre em outra aba; se o navegador bloquear, abre nesta mesma (o plantão já acabou).
+  $('#fim-painel').addEventListener('click', e => {
+    e.preventDefault();
+    const href = $('#fim-painel').getAttribute('href');
+    let w = null;
+    try { w = window.open(href, '_blank'); } catch (er) { w = null; }
+    if (w) { try { w.opener = null; } catch (er) { /* outra origem */ } } else location.href = href;
+  });
+  $('#fim-copiar').addEventListener('click', async () => {
+    const P = window.UPA_PAINEL, reg = U.fimReg;
+    if (!P || !reg) return;
+    const ok = await P.copiar(P.texto(reg));
+    $('#fim-copiado').textContent = ok ? 'Lista de estudos copiada: cole onde quiser.' : 'Não deu para copiar aqui: abra o painel e copie por lá.';
+  });
 
   const fimPlantao = () => {
     const s = U.S;
@@ -791,6 +805,23 @@
       ? s.log.map(l => `<li><i style="background:${l.cor ? D.CORES[l.cor].hex : '#888'}"></i><span>${esc(l.nome)} · ${esc(l.dx)} · ${esc(l.desf)}</span><b>${l.nota > 0 ? '+' : ''}${l.nota}</b></li>`).join('')
       : '<li><i></i><span>Nenhum atendimento finalizado.</span><b></b></li>';
     $('#fim-rank').hidden = true;
+    // painel de desempenho e lista de estudos deste plantão
+    const P = window.UPA_PAINEL;
+    U.fimReg = null;
+    $('#fim-copiado').textContent = '';
+    if (P) {
+      try {
+        const reg = P.registro(s, { media, restam });
+        U.fimReg = reg;
+        $('#fim-painel').setAttribute('href', P.link(reg, P.salva(reg)));
+        const temas = P.estudos(reg);
+        const nomes = [...new Set(temas.map(t => t.tipo === 'rcp' ? 'reanimação (ACLS e 5 H/5 T)' : t.titulo))];
+        $('#fim-temas').textContent = temas.length
+          ? `${temas.length} tema${temas.length > 1 ? 's' : ''} para estudar: ${nomes.slice(0, 3).join('; ')}${nomes.length > 3 ? `; e mais ${nomes.length - 3}` : ''}. O painel mostra cada acerto e erro, e a lista vem com a explicação.`
+          : 'Nenhum erro registrado. O painel mostra cada atendimento, e a lista traz as pérolas dos casos para revisão.';
+      } catch (e) { console.warn(e); }
+    }
+    $('.fim-estudo').hidden = !U.fimReg;
     try {
       if (U.aoTerminar) U.aoTerminar({ dur: s.dur, pontos: s.pontos, atend: s.st.atend, media, obitos: s.st.obitos, evasoes: s.st.evasoes, rce: s.st.rce });
     } catch (e) { console.warn(e); }

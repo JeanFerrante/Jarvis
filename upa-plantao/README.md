@@ -147,6 +147,44 @@ Pacientes graves pioram com o tempo e podem parar. A parada abre o minijogo de
 reanimação: compressões no ritmo (Espaço), análise de ritmo a cada ciclo,
 choque, adrenalina e amiodarona.
 
+**Causas reversíveis (5 H e 5 T).** Ao lado do monitor fica o quadro das causas,
+com a história, os antecedentes e a temperatura do paciente. Para procurar a
+causa há o **POCUS na pausa** (só na checagem de ritmo) e a **gasometria com
+eletrólitos**. Cada causa tem o seu botão de correção: IOT com O₂ (hipóxia),
+volume ou sangue (hipovolemia), bicarbonato (acidose), cálcio com insulina e
+glicose ou KCl com magnésio (potássio), aquecimento (hipotermia), descompressão
+com dreno (pneumotórax), pericardiocentese (tamponamento), antídotos (naloxona,
+bicarbonato no tricíclico, atropina no organofosforado, glicose na insulina,
+hidroxocobalamina no cianeto), trombolítico (TEP) e reperfusão após o retorno
+da circulação (IAM). Os 47 casos vermelhos e laranjas que podem parar têm a sua
+causa (`js/causas_pcr.js`). Corrigir a causa certa aumenta muito a chance de
+retorno da circulação; quando a causa é decisiva (pneumotórax hipertensivo,
+tamponamento, TEP, hipercalemia, hemorragia, intoxicação), sem corrigi-la o
+retorno é improvável. Procedimento invasivo ou remédio sem indicação é erro na
+hora (pericardiocentese sem derrame, trombolítico no trauma), e tratar às
+cegas tira pontos no fim. O resultado diz qual era a causa e como se corrige.
+
+## Painel de desempenho e lista de estudos
+
+A passagem de plantão mostra os temas para estudar e dois botões:
+**Abrir painel de desempenho** e **Copiar lista de estudos**. O painel
+(`painel.html`) abre em outra aba com:
+
+- os números do plantão e o desempenho por área: diagnóstico, medicações e
+  exames essenciais, destino, tempo de espera, condutas perigosas, exames
+  desnecessários e decisões na reanimação;
+- a nota média por cor da classificação de risco;
+- cada atendimento, óbito e evasão com tudo o que foi acertado (✓) e errado
+  (✕), a pérola clínica e as referências, com filtros;
+- as reanimações, com a causa reversível de cada uma;
+- a **lista de estudos**: um tema por caso com erro (e pela reanimação, pela
+  fila ou pela evasão), do mais urgente para o menos urgente, com o porquê,
+  a explicação, a conduta esperada, os diferenciais e o que ler. Dá para copiar
+  a lista inteira ou um tema e colar onde quiser, ou baixar em `.txt`.
+
+Os últimos 8 plantões ficam salvos só no navegador (há um botão para apagar).
+Sem armazenamento disponível, o link do painel leva os dados no próprio endereço.
+
 ## Imagens dos exames
 
 Raio-X, ultrassom, POCUS, Doppler e tomografia saem com o laudo e, quando há uma
@@ -337,7 +375,10 @@ suas referências. As listas ficam em `js/referencias.js` e `js/referencias2.js`
 | `img/exames/` | Imagens reais dos exames (até 1000 px) e miniaturas em `mini/` |
 | `js/imagens.js` | Escolha das imagens reais de cada caso e exame, marcação dos achados e miniaturas (sem imagem real, só o laudo) |
 | `js/clinica.js` | Chegada dos pacientes no ritmo escolhido, fluxo dos pacientes, piora, resposta imediata ao tratamento, ficha, visor de imagens, avaliação e pontuação |
-| `js/rcp.js` | Minijogo de RCP |
+| `js/rcp.js` | Minijogo de RCP, com o quadro das causas reversíveis |
+| `js/causas_pcr.js` | 5 H e 5 T: os botões de correção e a causa provável de cada caso que pode parar |
+| `js/painel.js` | Registro do plantão, painel de desempenho e lista de estudos (usado no fim do plantão e em `painel.html`) |
+| `painel.html` | Painel de desempenho com a lista de estudos para copiar |
 | `js/atores.js` | Pacientes e equipe em 3D, ambulância com sirene e trânsito |
 | `js/jogo.js` | Laço principal, câmera, controles, HUD e telas |
 | `js/feedback.js` | Opinião de quem testou, no fim do plantão e na pausa (WhatsApp, e-mail ou copiar) |

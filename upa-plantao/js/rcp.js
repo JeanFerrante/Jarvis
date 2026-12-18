@@ -1,5 +1,6 @@
 /* Plantão na UPA — minijogo de reanimação cardiopulmonar (ACLS simplificado):
-   ciclos de 2 min, compressões no ritmo, análise de ritmo, choque, adrenalina e amiodarona. */
+   ciclos de 2 min, compressões no ritmo, análise de ritmo, choque, adrenalina e amiodarona,
+   e a busca e correção das causas reversíveis (5 H e 5 T, dados em js/causas_pcr.js). */
 (() => {
   'use strict';
   const U = window.UPA;
@@ -8,8 +9,12 @@
   const CICLO = 12; // segundos reais por ciclo (representam 2 minutos)
   const MAX_CICLOS = 7;
   const PEROLA_AESP = 'AESP e assistolia não são chocáveis: RCP de alta qualidade e adrenalina 1 mg o quanto antes, repetida a cada 3–5 min. Procure e trate as causas reversíveis (5 H e 5 T): hipovolemia, hipóxia, H+ (acidose), hipo/hipercalemia, hipotermia; tensão no tórax (pneumotórax), tamponamento, toxinas, trombose pulmonar e trombose coronária.';
+  const CZ = window.UPA_CAUSAS;
+  const ACAO = Object.fromEntries(CZ.acoes.map(a => [a.id, a]));
   let R = null;
   U.rcpAtivo = p => !!R && (!p || R.p === p);
+  const virg = x => String(x).replace('.', ',');
+  const num = (txt, re) => { const m = re.exec(txt || ''); return m ? parseFloat(m[1].replace(',', '.')) : null; };
 
   const mon = $('#rcp-mon'), mg = mon.getContext('2d');
   const log = (t, cls) => {
@@ -29,7 +34,86 @@
     bs.querySelector('[data-r="encerrar"]').disabled = R.fim;
     $('#rcp-comp').disabled = R.fase !== 'rcp' || R.fim;
     $('#rcp-ciclo').textContent = Math.min(R.ciclo, MAX_CICLOS);
+    // POCUS só na pausa de análise do ritmo (menos de 10 s sem compressão)
+    const pocus = $('#rcp-causas [data-i="pocus"]');
+    pocus.disabled = R.fim || R.fase !== 'ritmo' || R.inv.pocus;
+    pocus.title = R.fase !== 'ritmo' && !R.inv.pocus ? 'O ultrassom é feito na pausa para checar o ritmo' : '';
+    $('#rcp-causas [data-i="gaso"]').disabled = R.fim || R.inv.gaso;
+    for (const b of document.querySelectorAll('#rcp-causas [data-a]')) {
+      b.disabled = R.fim || !!R.feito[b.dataset.a];
+      b.setAttribute('aria-pressed', R.feito[b.dataset.a] ? 'true' : 'false');
+    }
   };
+
+  // ---------------------------------------------------------------- causas reversíveis (5 H e 5 T)
+  // Painel montado uma vez: cada causa com o(s) botão(ões) que a corrigem.
+  (() => {
+    const linha = id => {
+      const c = CZ.causas[id];
+      const bts = CZ.acoes.filter(a => a.c === id).map(a => `<button type="button" data-a="${a.id}" aria-pressed="false">${esc(a.b)}</button>`).join('');
+      return `<div class="c5"><span>${esc(c.n)}</span><div>${bts}</div></div>`;
+    };
+    const grupo = g => Object.keys(CZ.causas).filter(id => CZ.causas[id].g === g).map(linha).join('');
+    $('#rcp-5').innerHTML = `<div><h4>5 H</h4>${grupo('H')}</div><div><h4>5 T</h4>${grupo('T')}</div>`;
+  })();
+  const achado = (tit, txt) => {
+    const el = $('#rcp-achados');
+    el.hidden = false;
+    el.insertAdjacentHTML('beforeend', `<p><b>${esc(tit)}:</b> ${esc(txt)}</p>`);
+  };
+  // Achados do ultrassom na pausa: pela causa principal do caso (ou o texto próprio do caso).
+  const textoPocus = () => {
+    const k = R.cfg, c0 = k.c[0];
+    if (k.pocus) return k.pocus;
+    if (R.ritmo === 'fv') return CZ.POCUS.fv;
+    return CZ.POCUS[c0] || CZ.POCUS.nada;
+  };
+  // Gasometria e eletrólitos à beira do leito, montados a partir dos exames do caso e da causa.
+  const textoGaso = () => {
+    const c = R.caso, k = R.cfg, hip = k.c[0] === 'hipoxia';
+    const ph = Math.max(6.85, (num(c.ex.gaso, /pH\s*([\d,.]+)/) ?? 7.32) - 0.1);
+    const hco3 = Math.max(4, Math.round((num(c.ex.gaso, /HCO₃\s*([\d,.]+)/) ?? 22) - 5));
+    const kk = k.k ?? num(c.ex.bioq, /\bK\s*([\d,.]+)/) ?? 4.3;
+    const glic = k.glic ?? num(c.ex.bioq, /Glicose\s*([\d.]+)/) ?? c.sv.hgt ?? 128;
+    const mg = num(c.ex.bioq, /Mg\s*([\d,.]+)/);
+    const cohb = /Carboxi-hemoglobina\s*([\d,]+%)/.exec(c.ex.gaso || '');
+    return [`pH ${virg(ph.toFixed(2))}`, `pCO₂ ${hip ? 74 : 48} mmHg`, `pO₂ ${hip ? 41 : 86} mmHg`, `HCO₃ ${hco3} mEq/L`, 'lactato 9,4 mmol/L',
+      `K ${virg(kk.toFixed(1))} mEq/L`, ...(mg != null ? [`Mg ${virg(mg.toFixed(1))} mg/dL`] : []), `Hb ${k.hb || '13,2 g/dL'}`, `glicose ${Math.round(glic)} mg/dL`,
+      ...(cohb ? [`carboxi-hemoglobina ${cohb[1]}`] : [])].join(' · ');
+  };
+  const historia = (p, c) => {
+    const h = c.resumo ? c.resumo[0].toUpperCase() + c.resumo.slice(1) + '.' : (c.hda.split(/(?<=\.)\s/)[0] || c.hda);
+    return `História: ${h} Antecedentes: ${c.ant} Em uso: ${c.uso} Temperatura antes da parada: ${virg(c.sv.t ?? 36.5)} °C.`;
+  };
+  $('#rcp-causas').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || !R || b.disabled) return;
+    Som.clique();
+    if (b.dataset.i === 'pocus') {
+      R.inv.pocus = true;
+      acerto();
+      achado('POCUS na pausa', textoPocus());
+      log('Ultrassom na pausa, em menos de 10 s: achados no quadro das causas.');
+    } else if (b.dataset.i === 'gaso') {
+      R.inv.gaso = true;
+      acerto();
+      achado('Gasometria e eletrólitos', textoGaso());
+      log('Gasometria e eletrólitos à beira do leito: resultado no quadro das causas.');
+    } else if (b.dataset.a) {
+      const a = ACAO[b.dataset.a], k = R.cfg;
+      R.feito[a.id] = R.ciclo;
+      log(a.log);
+      if (k.t.includes(a.id)) {
+        // corrige uma causa do caso: o efeito aparece na próxima checagem de ritmo
+        if (!R.tratou.includes(a.id)) R.tratou.push(a.id);
+        acerto();
+      } else if (a.dano && !k.neutro.includes(a.id)) {
+        if (a.id === 'trombolise' && k.sangra) erro('Trombolítico com sangramento ativo, AVC hemorrágico ou dissecção de aorta: contraindicação absoluta.');
+        else erro(a.dano);
+      } else if (a.id !== 'via') R.semIndic.push(a.id);
+    }
+    botoes();
+  });
 
   U.abreRCP = p => {
     if (R) return;
@@ -37,11 +121,15 @@
     R = {
       p, ciclo: 1, fase: 'ritmo', t: 0, comps: [], amostras: 0, boas: 0, totAm: 0, totBoas: 0, choques: 0,
       adren: [], amio: 0, erros: [], acertos: 0, ritmo: p.pcr.ritmo, mostra: p.pcr.ritmo, rce: false, fim: false,
-      drogaCiclo: {}, tmon: 0, mx: 0, my: 150, tAm: 0, tMet: 0, perola: p.pcr.ritmo === 'fv' ? U.CASO.pcr.perola : PEROLA_AESP, caso: c
+      drogaCiclo: {}, tmon: 0, mx: 0, my: 150, tAm: 0, tMet: 0, perola: p.pcr.ritmo === 'fv' ? U.CASO.pcr.perola : PEROLA_AESP, caso: c,
+      cfg: CZ.deCaso(c.id), inv: {}, feito: {}, tratou: [], semIndic: []
     };
     $('#rcp-tit').textContent = `Código azul · ${p.nome}`;
     $('#rcp-sub').textContent = `${p.idade} anos · ${U.local(p)} · sem pulso central e sem respiração. Monitor conectado.`;
     $('#rcp-log').innerHTML = '';
+    $('#rcp-ctx').textContent = historia(p, c);
+    $('#rcp-achados').innerHTML = '';
+    $('#rcp-achados').hidden = true;
     mg.fillStyle = '#040806';
     mg.fillRect(0, 0, 1200, 300);
     $('#rcp').hidden = false;
@@ -68,6 +156,12 @@
         chance = 0.25 + 0.3 * q + (R.adren.length >= 2 ? 0.15 : 0);
         if (R.ciclo >= 4 && !R.erros.length) chance = Math.max(chance, 0.75);
       } else chance = 0.03;
+      // Causa reversível: corrigida, ajuda; decisiva e sem correção, o retorno é improvável.
+      const k = R.cfg;
+      if (k.c.length && R.tratou.length && chance > 0.03) {
+        chance = Math.min(0.95, chance + (k.d ? 0.25 : 0.1));
+        if (k.d && R.ciclo >= 3 && q >= 0.5) chance = Math.max(chance, 0.8);
+      } else if (k.c.length && k.d) chance = Math.min(chance, 0.06);
       R.ciclo++;
       U.avancaRelogio && U.avancaRelogio(2);
       if (Math.random() < chance) {
@@ -159,7 +253,7 @@
       log(`Amiodarona ${R.amio === 1 ? '300' : '150'} mg EV em bolus.`);
       Som.clique();
     } else if (r === 'encerrar') {
-      if (R.ciclo < 5) erro('Esforços encerrados cedo demais (menos de 10 minutos e sem avaliar causas reversíveis).');
+      if (R.ciclo < 5) erro(`Esforços encerrados cedo demais (menos de 10 minutos${R.inv.pocus || R.inv.gaso || R.tratou.length ? '' : ' e sem procurar as causas reversíveis'}).`);
       R.fim = true;
       botoes();
       log('Esforços de reanimação encerrados.');
@@ -175,17 +269,41 @@
     $('#rcp').hidden = true;
     const q = r.totAm ? r.totBoas / r.totAm : 0;
     const base = ok ? 12 * q + 2 * r.acertos : 8 * q + r.acertos;
-    const pts = Math.round(U.clamp(base - 5 * r.erros.length, 0, ok ? 30 : 15));
+    // causas reversíveis: o que era, o que foi corrigido e o que ficou faltando
+    const k = r.cfg, nomeC = id => CZ.causas[id].n;
+    const corrigidas = [...new Set(r.tratou.map(id => ACAO[id].c))];
+    const faltam = k.c.filter(id => !corrigidas.includes(id));
+    const itCausa = [];
+    let ptsCausa = 0;
+    if (!k.c.length) itCausa.push({ t: 'Sem causa reversível evidente neste paciente: o que muda o desfecho é RCP de alta qualidade e adrenalina precoce.', pts: 0, cls: 'meio', k: 'causa' });
+    else if (corrigidas.length) {
+      ptsCausa = 4;
+      itCausa.push({ t: `Causa reversível corrigida: ${corrigidas.map(nomeC).join(' e ')} (${r.tratou.map(id => ACAO[id].b).join(', ')})`, pts: 4, cls: 'ok', k: 'causa' });
+      if (faltam.length) itCausa.push({ t: `Também pesava: ${faltam.map(id => `${nomeC(id)}, que se corrige com ${CZ.causas[id].trat}`).join('; ')}.`, pts: 0, cls: 'meio', k: 'causa' });
+    } else {
+      ptsCausa = -4;
+      itCausa.push({ t: `Causa reversível não corrigida: ${k.c.map(nomeC).join(' e ')}. Correção: ${k.c.map(id => CZ.causas[id].trat).join('; ')}.`, pts: -4, cls: 'erro', k: 'causa' });
+    }
+    if (r.inv.pocus || r.inv.gaso) itCausa.push({ t: `Procurou a causa: ${[r.inv.pocus && 'POCUS na pausa', r.inv.gaso && 'gasometria e eletrólitos'].filter(Boolean).join(' e ')}`, pts: 0, cls: 'ok', k: 'causa' });
+    const semIndic = r.semIndic.map(id => ({ t: `Tratamento sem indicação neste paciente: ${ACAO[id].b} (tratar às cegas atrasa o que importa)`, pts: -2, cls: 'meio', k: 'causa' }));
+    const pts = Math.round(U.clamp(base + ptsCausa - 2 * semIndic.length - 5 * r.erros.length, 0, ok ? 30 : 15));
     U.fimRCP(r.p, ok, pts);
     const itens = [
-      { t: `Compressões no alvo (100–120/min) em ${Math.round(q * 100)}% do tempo`, pts: Math.round(12 * q), cls: q >= 0.6 ? 'ok' : q >= 0.35 ? 'meio' : 'erro' },
+      { t: `Compressões no alvo (100–120/min) em ${Math.round(q * 100)}% do tempo`, pts: Math.round(12 * q), cls: q >= 0.6 ? 'ok' : q >= 0.35 ? 'meio' : 'erro', k: 'comp' },
       { t: `Choques: ${r.choques} · adrenalina: ${r.adren.length} dose(s) · amiodarona: ${r.amio}`, pts: 0, cls: 'meio' },
-      { t: `Decisões corretas: ${r.acertos}`, pts: 0, cls: 'ok' },
-      ...r.erros.map(e => ({ t: e, pts: -5, cls: 'erro' }))
+      { t: `Decisões corretas: ${r.acertos}`, pts: 0, cls: 'ok', k: 'decisoes', a: r.acertos, n: r.acertos + r.erros.length },
+      ...itCausa,
+      ...semIndic,
+      ...r.erros.map(e => ({ t: e, pts: -5, cls: 'erro', k: 'rcp' }))
     ];
     if (ok) itens.push({ t: 'Agora: estabilize, peça ECG e exames, e solicite vaga em UTI pela regulação.', pts: 0, cls: 'meio' });
+    let perola = r.perola + ` Neste paciente: ${k.por}.`;
+    if (k.c.length) perola += ` Correção: ${CZ.causas[k.c[0]].trat}.`;
+    if (k.gestante) perola += ' Na gestante, desloque o útero manualmente para a esquerda durante a RCP e, sem retorno da circulação em 4 a 5 min, prepare a cesárea perimortem.';
+    const s = U.S;
+    if (s) (s.rcps || (s.rcps = [])).push({ nome: r.p.nome, idade: r.p.idade, cor: r.p.cor, caso: r.caso.id, dx: r.caso.dx, ritmo: r.ritmo, ok, pts, ciclos: r.ciclo - (ok ? 1 : 0), itens, perola, causas: k.c.map(nomeC), t: s.t });
     U.mostraResultado(ok ? 'Retorno da circulação!' : 'Óbito', `${r.p.nome} · ${ok ? 'RCE após ' + (r.ciclo - 1) + ' ciclo(s)' : 'reanimação sem sucesso'}`,
-      pts, ok ? 'RCP eficaz' : 'Sem RCE', itens, r.perola, () => {}, U.refsDoCaso('pcr'));
+      pts, ok ? 'RCP eficaz' : 'Sem RCE', itens, perola, () => {}, U.refsDoCaso('pcr'));
   };
 
   // ---------------------------------------------------------------- monitor e relógio do ciclo

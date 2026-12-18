@@ -117,6 +117,7 @@ window.UPA_REFS = (() => {
     ],
     pcr: [
       R.aha2025,
+      R.aha2025esp,
       R.erc2025,
       'Hirsch KG et al. Part 11: Post-Cardiac Arrest Care — 2025 American Heart Association Guidelines for CPR and ECC. Circulation 2025;152(16 Suppl 2):S673-S718.'
     ],

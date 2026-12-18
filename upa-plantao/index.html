@@ -160,6 +160,13 @@ body.toque #sino svg{width:26px;height:26px}
 #conta-linha{margin:8px 0 0;font-size:14px;color:var(--suave)}
 #conta-linha.aviso{color:inherit;font-weight:600;padding:8px 12px;border-radius:10px;background:var(--fundo2)}
 #fim-rank{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:var(--fundo2);font-weight:600}
+.fim-estudo{margin:14px 0 4px;padding:12px 14px;border-radius:12px;background:var(--fundo2);border-left:4px solid var(--teal2)}
+.fim-estudo h3{margin:0 0 4px}
+.fim-estudo p{margin:0;font-size:14.5px}
+.fim-estudo .botoes{margin-top:10px}
+a.botao-link{display:inline-flex;align-items:center;justify-content:center;flex:1;min-height:48px;padding:8px 16px;border-radius:10px;background:var(--teal);color:#fff;font-weight:700;text-decoration:none}
+a.botao-link:focus-visible{outline:3px solid #ffbf3c;outline-offset:2px}
+.fim-copiado{margin-top:6px!important;font-weight:600;color:var(--teal2)}
 
 .modal{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(4,6,10,.55);padding:16px;overflow:auto}
 .cartao{width:min(620px,100%);background:var(--papel);color:var(--tinta);border-radius:14px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.5);max-height:100%;overflow:auto}
@@ -329,6 +336,27 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
 .rcp-bts button.choque{background:#f2c200;color:#111;border-color:#f2c200}
 .rcp-bts button:disabled{opacity:.4;cursor:default}
 #rcp-log{font-size:14px;color:#b9c4cd;margin-top:10px;max-height:110px;overflow:auto}
+.rcp-grade>.rcp-esq{min-width:0}
+@media (min-width:1000px){
+  #rcp .cartao{width:min(1240px,96vw)}
+  .rcp-grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+  .rcp-grade .rcp-causas{margin-top:0}
+  #rcp-log{max-height:150px}
+}
+.rcp-causas{margin-top:12px;border:1px solid #3c4a55;border-radius:12px;background:#121a20;padding:0 12px}
+.rcp-causas summary{cursor:pointer;padding:10px 0;font:600 17px var(--hud);color:#e9eef2}
+.rcp-ctx{margin:0 0 8px;font-size:13.5px;line-height:1.4;color:#c4ced6}
+.rcp-inv{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13.5px;color:#9fb0bd}
+.rcp-inv button,.rcp-5 button{min-height:36px;border-radius:8px;border:1px solid #3c4a55;background:#1b232a;color:#e9eef2;font-size:13.5px;font-weight:600;padding:4px 10px}
+.rcp-inv button:disabled,.rcp-5 button:disabled{opacity:.45;cursor:default}
+.rcp-5 button[aria-pressed=true]{background:#0d6b5f;border-color:#3fb3a2;opacity:1}
+.rcp-achados{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#0b2330;border-left:4px solid #3fb3a2;font-size:13.5px;line-height:1.4;color:#d6e2ea}
+.rcp-achados p{margin:3px 0}
+.rcp-dica{margin:8px 0 4px;font-size:12.5px;color:#8d9ba7}
+.rcp-5{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 14px;padding-bottom:10px}
+.rcp-5 h4{margin:4px 0;font:600 15px var(--hud);color:#ffd34d;letter-spacing:.03em}
+.rcp-5 .c5{display:grid;grid-template-columns:minmax(90px,38%) minmax(0,1fr);gap:8px;align-items:center;padding:4px 0;border-top:1px solid #26323b;font-size:13.5px;color:#c4ced6}
+.rcp-5 .c5>div{display:flex;flex-wrap:wrap;gap:4px}
 #rcp-log p{margin:2px 0}
 #rcp-metro{display:inline-block;width:14px;height:14px;border-radius:50%;background:#4fd18b;vertical-align:-2px;margin-right:6px;opacity:.25}
 #rcp-metro.on{opacity:1}
@@ -530,6 +558,7 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
   <div class="cartao" role="dialog" aria-modal="true" aria-labelledby="rcp-tit">
     <h2 id="rcp-tit">Código azul</h2>
     <p id="rcp-sub"></p>
+    <div class="rcp-grade"><div class="rcp-esq">
     <canvas id="rcp-mon" width="1200" height="300"></canvas>
     <div class="rcp-linha"><span>Ciclo <b id="rcp-ciclo">1</b></span><span>Tempo do ciclo <b id="rcp-tempo">2:00</b></span><span><i id="rcp-metro"></i>Frequência <b id="rcp-freq">0</b>/min</span></div>
     <div class="freq" aria-hidden="true"><i id="rcp-alvo"></i><u id="rcp-ponteiro"></u></div>
@@ -542,6 +571,16 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
       <button type="button" data-r="encerrar">Encerrar esforços</button>
     </div>
     <div id="rcp-log" aria-live="polite"></div>
+    </div>
+    <details id="rcp-causas" class="rcp-causas" open>
+      <summary>Causas reversíveis: 5 H e 5 T</summary>
+      <p id="rcp-ctx" class="rcp-ctx"></p>
+      <div class="rcp-inv"><span>Procurar a causa:</span><button type="button" data-i="pocus">POCUS na pausa</button><button type="button" data-i="gaso">Gasometria e eletrólitos</button></div>
+      <div id="rcp-achados" class="rcp-achados" aria-live="polite" hidden></div>
+      <p class="rcp-dica">Corrija a causa durante a RCP: o efeito aparece na próxima checagem de ritmo.</p>
+      <div id="rcp-5" class="rcp-5"></div>
+    </details>
+    </div>
   </div>
 </section>
 
@@ -585,6 +624,15 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
     <p id="fim-sub"></p>
     <div class="numeros" id="fim-num"></div>
     <p id="fim-rank" hidden></p>
+    <div class="fim-estudo">
+      <h3>Seu desempenho e o que estudar</h3>
+      <p id="fim-temas"></p>
+      <div class="botoes">
+        <a id="fim-painel" class="botao-link" href="painel.html" target="_blank" rel="noopener">Abrir painel de desempenho</a>
+        <button id="fim-copiar" class="secundario" type="button">Copiar lista de estudos</button>
+      </div>
+      <p id="fim-copiado" class="fim-copiado" role="status"></p>
+    </div>
     <h3>Atendimentos</h3>
     <ul class="registro" id="fim-reg"></ul>
     <div id="fim-op"></div>
@@ -610,9 +658,11 @@ ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.it
 <script src="js/exames_reais.js"></script>
 <script src="js/imagens.js"></script>
 <script src="js/clinica.js"></script>
+<script src="js/causas_pcr.js"></script>
 <script src="js/rcp.js"></script>
 <script src="js/atores.js"></script>
 <script src="js/jogo.js"></script>
+<script src="js/painel.js"></script>
 <script src="js/feedback.js"></script>
 <script src="plataforma/js/config.js"></script>
 <script src="js/conta.js"></script>

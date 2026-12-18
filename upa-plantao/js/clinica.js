@@ -72,7 +72,7 @@
   U.estadoNovo = cfg => ({
     v: 1, cfg, t: 0, dur: cfg.dur, pontos: 0, pac: [], prox: 1, agenda: U.geraAgenda(cfg.dur),
     porta: { de: 0, int: 1.5, n: 0 }, deck: [],
-    log: [], st: { atend: 0, obitos: 0, evasoes: 0, rce: 0, transf: 0 }, dicas: {}, sel: null,
+    log: [], rcps: [], st: { atend: 0, obitos: 0, evasoes: 0, rce: 0, transf: 0 }, dicas: {}, sel: null,
     jog: { x: U.INICIO.x, z: U.INICIO.z, ry: U.INICIO.ry }, cam: { yaw: 0, pitch: 0.3, dist: 4.4 },
     amb: [], ambProx: 1, acel: false, fim: false
   });
@@ -385,8 +385,9 @@
     U.dica('rcp', 'Na parada: aperte E ao lado do leito. Comprima no ritmo (Espaço), analise o ritmo a cada ciclo e decida choque e drogas.');
   };
   U.iniciaPCR = iniciaPCR;
-  const registra = (p, nota, conc, desf) => {
-    S().log.push({ nome: p.nome, idade: p.idade, cor: p.cor, dx: caso(p).dx, nota, conc, desf, t: S().t });
+  // Registro de cada desfecho. caso e itens alimentam o painel de desempenho e a lista de estudos.
+  const registra = (p, nota, conc, desf, itens) => {
+    S().log.push({ nome: p.nome, idade: p.idade, cor: p.cor, dx: caso(p).dx, nota, conc, desf, t: S().t, caso: p.caso, marcou: p.dx || null, rcp: p.rcpPts ?? null, itens: itens || [{ t: desf, pts: nota, cls: 'erro', k: 'desfecho' }] });
   };
   const obito = (p, pts, motivo) => {
     const s = S();
@@ -736,18 +737,19 @@
   // ---------------------------------------------------------------- avaliação
   U.avaliar = p => {
     const c = caso(p), s = S(), it = [];
-    const add = (t, pts, cls) => it.push({ t, pts, cls: cls || (pts > 0 ? 'ok' : pts < 0 ? 'erro' : 'meio') });
+    // k: área do item no painel de desempenho · a/n: acertos e total, quando o item conta
+    const add = (t, pts, cls, k, a, n) => it.push({ t, pts, cls: cls || (pts > 0 ? 'ok' : pts < 0 ? 'erro' : 'meio'), k, ...(n != null ? { a, n } : {}) });
     let n = 0;
-    if (p.dx === c.dx) { n += 30; add(`Diagnóstico correto: ${c.dx}`, 30); }
-    else add(`Diagnóstico: você marcou “${p.dx}”. O correto era ${c.dx}.`, 0, 'erro');
-    if (!c.req.length) { n += 30; add('Nenhuma medicação era obrigatória neste caso', 30); }
+    if (p.dx === c.dx) { n += 30; add(`Diagnóstico correto: ${c.dx}`, 30, 'ok', 'dx', 1, 1); }
+    else add(`Diagnóstico: você marcou “${p.dx}”. O correto era ${c.dx}.`, 0, 'erro', 'dx', 0, 1);
+    if (!c.req.length) { n += 30; add('Nenhuma medicação era obrigatória neste caso', 30, 'ok', 'req'); }
     else {
       const v = 30 / c.req.length;
       for (const g of c.req) {
         const alts = Array.isArray(g) ? g : [g];
         const nomes = alts.map(id => U.MED[id].n).join(' ou ');
-        if (alts.some(id => p.rx[id])) { n += v; add(`Prescreveu ${nomes}`, Math.round(v)); }
-        else add(`Faltou: ${nomes}`, 0, 'erro');
+        if (alts.some(id => p.rx[id])) { n += v; add(`Prescreveu ${nomes}`, Math.round(v), 'ok', 'req', 1, 1); }
+        else add(`Faltou: ${nomes}`, 0, 'erro', 'req', 0, 1);
       }
     }
     if (c.essEx.length) {
@@ -758,36 +760,36 @@
       n += v;
       const falta = grupos.filter(g => !feito(g)).map(g => g.map(id => U.EXA[id].n).join(' ou '));
       const ok = grupos.map(g => g.filter(id => p.ex[id]).map(id => U.EXA[id].n).join(' e '));
-      add(falta.length ? `Exame essencial não pedido: ${falta.join('; ')}` : `Pediu os exames essenciais (${ok.join(', ')})`, v, falta.length ? 'erro' : 'ok');
-    } else { n += 10; add('Nenhum exame era essencial', 10); }
+      add(falta.length ? `Exame essencial não pedido: ${falta.join('; ')}` : `Pediu os exames essenciais (${ok.join(', ')})`, v, falta.length ? 'erro' : 'ok', 'ex', grupos.length - falta.length, grupos.length);
+    } else { n += 10; add('Nenhum exame era essencial', 10, 'ok', 'ex'); }
     const dv = c.destino[p.dest] ?? 0;
     n += dv;
-    add(`Destino: ${D.DESTINOS[p.dest]}`, dv);
-    if (p.posPCR && p.dest !== 'transf') { n -= 20; add('Paciente pós-parada precisa de vaga em UTI (transferência)', -20); }
+    add(`Destino: ${D.DESTINOS[p.dest]}`, dv, null, 'dest', dv > 0 ? 1 : 0, 1);
+    if (p.posPCR && p.dest !== 'transf') { n -= 20; add('Paciente pós-parada precisa de vaga em UTI (transferência)', -20, null, 'dest'); }
     const bons = c.bom.filter(id => p.rx[id]).slice(0, 3);
-    if (bons.length) { n += bons.length * 2; add(`Boas condutas extras: ${bons.map(id => U.MED[id].n).join(', ')}`, bons.length * 2); }
-    for (const id in c.ruim) if (p.rx[id]) { n += c.ruim[id][0]; add(`${U.MED[id].n}: ${c.ruim[id][1]}`, c.ruim[id][0]); }
-    for (const id of p.antesErro) { const a = c.antes[id]; n += a.pts; add(a.msg[0].toUpperCase() + a.msg.slice(1), a.pts); }
-    if (c.bonus && c.bonus.ecg10 && p.ex.ecg && p.ex.ecg.pedido - p.chegada <= 10) { n += 5; add('ECG em até 10 minutos da chegada', 5); }
-    if (c.bonus && c.bonus.atb60 && p.rx.ceftriaxona && p.rx.ceftriaxona.presc - p.chegada <= 60) { n += 5; add('Antibiótico na primeira hora', 5); }
+    if (bons.length) { n += bons.length * 2; add(`Boas condutas extras: ${bons.map(id => U.MED[id].n).join(', ')}`, bons.length * 2, null, 'extra'); }
+    for (const id in c.ruim) if (p.rx[id]) { n += c.ruim[id][0]; add(`${U.MED[id].n}: ${c.ruim[id][1]}`, c.ruim[id][0], null, 'seg'); }
+    for (const id of p.antesErro) { const a = c.antes[id]; n += a.pts; add(a.msg[0].toUpperCase() + a.msg.slice(1), a.pts, null, 'seg'); }
+    if (c.bonus && c.bonus.ecg10 && p.ex.ecg && p.ex.ecg.pedido - p.chegada <= 10) { n += 5; add('ECG em até 10 minutos da chegada', 5, null, 'tempo'); }
+    if (c.bonus && c.bonus.atb60 && p.rx.ceftriaxona && p.rx.ceftriaxona.presc - p.chegada <= 60) { n += 5; add('Antibiótico na primeira hora', 5, null, 'tempo'); }
     const uteis = new Set([...c.essEx.flat(), ...c.uteis]);
     const desn = Object.keys(p.ex).filter(id => !uteis.has(id));
-    if (desn.length) { const v = -Math.min(8, desn.length * 2); n += v; add(`Exames sem indicação: ${desn.map(id => U.EXA[id].n).join(', ')}`, v); }
+    if (desn.length) { const v = -Math.min(8, desn.length * 2); n += v; add(`Exames sem indicação: ${desn.map(id => U.EXA[id].n).join(', ')}`, v, null, 'desn'); }
     const reqIot = c.req.flat().includes('iot');
     if (p.posPCR && !reqIot) {
-      if (p.rx.iot) { n += 5; add('Via aérea definitiva no pós-parada em coma', 5); }
-      else { n -= 8; add('Pós-parada com Glasgow 7 sem via aérea definitiva: precisava intubar', -8); }
+      if (p.rx.iot) { n += 5; add('Via aérea definitiva no pós-parada em coma', 5, null, 'extra'); }
+      else { n -= 8; add('Pós-parada com Glasgow 7 sem via aérea definitiva: precisava intubar', -8, null, 'seg'); }
     }
-    if (p.rx.iot && !reqIot && !c.bom.includes('iot') && !p.posPCR && !(c.ruim && c.ruim.iot)) { n -= 10; add('Intubação sem indicação: o paciente protegia a via aérea e oxigenava', -10); }
+    if (p.rx.iot && !reqIot && !c.bom.includes('iot') && !p.posPCR && !(c.ruim && c.ruim.iot)) { n -= 10; add('Intubação sem indicação: o paciente protegia a via aérea e oxigenava', -10, null, 'seg'); }
     const todos = new Set([...c.req.flat(), ...c.bom, ...Object.keys(c.ruim || {})]);
     for (const [id, txt] of [['drenagem', 'Drenagem torácica sem pneumotórax nem hemotórax: procedimento invasivo sem indicação'], ['descompressao', 'Punção de alívio sem pneumotórax hipertensivo: risco de criar um pneumotórax'], ['cardioversao', 'Cardioversão elétrica sem taquiarritmia instável']]) {
-      if (p.rx[id] && !todos.has(id)) { n -= 15; add(txt, -15); }
+      if (p.rx[id] && !todos.has(id)) { n -= 15; add(txt, -15, null, 'seg'); }
     }
     const cor = CORES[p.cor], tol = Math.max(8, cor.meta * 0.25);
     const esp = (p.atendidoEm ?? s.t) - p.chegada;
-    if (esp > cor.meta + 3 * tol) { n -= 10; add(`Espera de ${Math.round(esp)} min, muito acima da meta (${cor.meta} min)`, -10); }
-    else if (esp > cor.meta + tol) { n -= 5; add(`Espera de ${Math.round(esp)} min, acima da meta (${cor.meta} min)`, -5); }
-    else add(`Atendido em ${Math.max(0, Math.round(esp))} min (meta: ${cor.meta ? cor.meta + ' min' : 'imediato'})`, 0, 'ok');
+    if (esp > cor.meta + 3 * tol) { n -= 10; add(`Espera de ${Math.round(esp)} min, muito acima da meta (${cor.meta} min)`, -10, null, 'espera', 0, 1); }
+    else if (esp > cor.meta + tol) { n -= 5; add(`Espera de ${Math.round(esp)} min, acima da meta (${cor.meta} min)`, -5, null, 'espera', 0, 1); }
+    else add(`Atendido em ${Math.max(0, Math.round(esp))} min (meta: ${cor.meta ? cor.meta + ' min' : 'imediato'})`, 0, 'ok', 'espera', 1, 1);
     const nota = Math.round(U.clamp(n, -60, 110));
     const conc = nota >= 85 ? 'Excelente' : nota >= 65 ? 'Bom' : nota >= 40 ? 'Regular' : 'Precisa melhorar';
     return { nota, conc, itens: it, perola: c.perola };
@@ -839,7 +841,7 @@
     p.fin = true;
     s.pontos += r.nota;
     s.st.atend++;
-    registra(p, r.nota, r.conc, D.DESTINOS[p.dest]);
+    registra(p, r.nota, r.conc, D.DESTINOS[p.dest], r.itens);
     U.fechaFicha(true);
     if (r.nota >= 65) Som.sucesso(); else Som.falha();
     U.mostraResultado(p.nome, `${c.dx} · ${D.DESTINOS[p.dest]}`, r.nota, r.conc, r.itens, r.perola, () => aplicaDestino(p), U.refsDoCaso(c.id));
