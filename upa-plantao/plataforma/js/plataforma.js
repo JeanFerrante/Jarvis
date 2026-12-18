@@ -83,10 +83,10 @@
   };
 
   // ------------------------------------------------------------------ planos e pagamento
-  // Nome da plataforma de pagamento, pelo endereço do checkout.
+  // Nome da plataforma de pagamento: a Hotmart (a escolhida), a não ser que o checkout seja da Kiwify.
   const provedor = () => {
     const l = Object.values(C.checkout || {}).find(Boolean) || '';
-    return /hotmart/i.test(l) ? 'Hotmart' : /kiwify/i.test(l) ? 'Kiwify' : '';
+    return /kiwify/i.test(l) ? 'Kiwify' : 'Hotmart';
   };
   P.provedor = provedor;
   // Link do checkout com o e-mail preenchido e o id da conta (xcod na Hotmart, sck na Kiwify): é assim
@@ -133,7 +133,7 @@
       }
       if (escolhido === plano && s) { b.closest('article')?.classList.add('escolhido'); setTimeout(() => b.focus(), 300); }
     });
-    $$('[data-provedor]').forEach(e => { if (provedor()) e.textContent = provedor(); });
+    $$('[data-provedor]').forEach(e => { e.textContent = provedor(); });
     const n = $('#planos-nota');
     if (!n) return;
     n.hidden = false;
@@ -290,7 +290,7 @@
       const g = $('#p-plano-gerir');
       if (g) {
         g.hidden = !p || p.plano === 'vitalicio' || p.status === 'cancelada';
-        g.textContent = `A assinatura renova sozinha e a data avança a cada pagamento. Para cancelar ou trocar o cartão, use a área de compras ${provedor() ? 'da ' + provedor() : 'da plataforma de pagamento'} (link no e-mail da compra).`;
+        g.textContent = `A assinatura renova sozinha e a data avança a cada pagamento. Para cancelar ou trocar o cartão, use a área de compras da ${provedor()} (link no e-mail da compra).`;
       }
       return p;
     };

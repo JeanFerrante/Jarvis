@@ -95,7 +95,7 @@ const DIA = 86400e3;
 const hAprovada = (o = {}) => ({
   id: o.id || crypto.randomUUID(), creation_date: o.quando || agora, event: o.evento || 'PURCHASE_APPROVED', version: '2.0.0',
   data: {
-    product: { id: 1234567, ucode: 'u-1', name: o.produto || 'Plantão na UPA' },
+    product: { id: o.idProduto ?? 1234567, ucode: 'u-1', name: o.produto || 'Plantão na UPA' },
     buyer: { email: o.email || 'comprador.hotmart@exemplo.com', name: 'Fulana de Tal', document: '00000000000', checkout_phone: '11999990000' },
     purchase: Object.assign({
       transaction: o.transacao || 'HP000111', status: 'APPROVED', approved_date: o.quando || agora,
@@ -162,6 +162,30 @@ r = await hot('{"a":"' + 'x'.repeat(600 * 1024) + '"}');
 ok(r.status === 413, 'aviso grande demais é recusado');
 r = await hot(hAprovada({ assinante: 'SUBS-ERRO' }), { banco: async () => { throw new Error('banco fora do ar'); } });
 ok(r.status === 500, 'banco fora do ar: 500, para a plataforma reenviar');
+
+// envio de teste do painel da Hotmart: passa por tudo, mas não cria nem muda plano
+ok(W.ehTeste('testeComprador271101postman15@example.com') && W.ehTeste('a@sub.example.org') && W.ehTeste('a@loja.test')
+  && W.ehTeste(null, '0') && !W.ehTeste('a@exemplo.com') && !W.ehTeste('a@example.com.br') && !W.ehTeste('a@gmail.com') && !W.ehTeste(null),
+  'teste reconhecido por e-mail de domínio reservado (example.com, .test...) ou produto 0; e-mails reais não');
+const nAssin = async () => (await su('select count(*)::int n from public.assinaturas'))[0].n;
+const antesTeste = await nAssin();
+const planoU1 = (await plano(U1.id))?.plano ?? null;
+const evT = crypto.randomUUID();
+const hTeste = () => hAprovada({ id: evT, email: 'testeComprador271101postman15@example.com', assinante: 'SUBS-TESTE', nomePlano: 'Anual', valor: 27, xcod: '' });
+r = await hot(hTeste());
+ok(r.status === 200 && r.json.resultado === 'teste' && r.json.seria?.acao === 'ativar' && r.json.seria?.plano === 'anual' && r.json.banco === 'ignorado',
+  'Hotmart: botão de teste responde "teste" e diz o que um aviso de verdade faria (ativar anual)');
+ok(await nAssin() === antesTeste && !(await assin('assinatura:SUBS-TESTE')), 'Hotmart: o teste não cria assinatura');
+const [regT] = await su('select tipo, resultado, ref_externa from public.eventos_pagamento where evento_id = $1', ['teste:' + evT]);
+ok(regT && regT.tipo === 'teste:PURCHASE_APPROVED' && regT.resultado === 'ignorado' && regT.ref_externa === null,
+  'Hotmart: o teste fica no registro de avisos, marcado como teste e sem dados da compra');
+r = await hot(hTeste());
+ok(r.status === 200 && r.json.resultado === 'teste' && r.json.banco === 'repetido', 'Hotmart: apertar o teste de novo não dá erro');
+r = await hot(hAprovada({ idProduto: 0, assinante: 'SUBS-T0', nomePlano: 'Vitalício', evento: 'PURCHASE_REFUNDED' }));
+ok(r.json.resultado === 'teste' && r.json.seria?.acao === 'estornar' && !(await assin('assinatura:SUBS-T0')) && ((await plano(U1.id))?.plano ?? null) === planoU1,
+  'Hotmart: teste com produto 0 e o xcod de uma conta não mexe no plano dela');
+r = await hot(hAprovada({ id: evT, email: 'teste@example.com' }), { headers: { 'x-hotmart-hottok': 'errado' } });
+ok(r.status === 401, 'Hotmart: teste com hottok errado continua 401 (mostra no histórico que o segredo está errado)');
 ok(!logs.join('\n').includes('@'), 'o registro da função não tem e-mail de ninguém');
 
 // ------------------------------------------------------------------ Kiwify
@@ -204,6 +228,8 @@ a = await assin('compra:ord-4');
 ok(r.json.resultado === 'ativada' && a.plano === 'vitalicio' && a.fim === null, 'Kiwify: Pix pago de R$ 97 (pagamento único) vira vitalício');
 r = await kiw(kPedido({ evento: null, status: 'refused', pedido: 'ord-5', semAssinatura: true, atualizado: '2026-12-18 12:00' }));
 ok(r.json.resultado === 'sem_assinatura', 'Kiwify: aviso só com order_status (recusado) também é entendido');
+r = await kiw(kPedido({ pedido: 'ord-t', assinatura: 'ksub-t', email: 'cliente@example.com', atualizado: '2026-12-18 12:30' }));
+ok(r.json.resultado === 'teste' && !(await assin('assinatura:ksub-t')), 'Kiwify: teste com e-mail @example.com também não cria plano');
 r = await kiw({ id: 'cart-1', status: 'abandoned', email: 'x@y.com', product_name: 'Plantão na UPA' });
 ok(r.status === 200 && r.json.resultado === 'ignorado', 'Kiwify: carrinho abandonado é ignorado');
 

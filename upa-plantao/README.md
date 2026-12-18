@@ -343,7 +343,7 @@ suas referências. As listas ficam em `js/referencias.js` e `js/referencias2.js`
 | `js/feedback.js` | Opinião de quem testou, no fim do plantão e na pausa (WhatsApp, e-mail ou copiar) |
 | `js/conta.js` | Ponte opcional com a conta, o ranking e a trava de plano; sem configuração não faz nada |
 | `plataforma/` | Landing page com os planos, login (e-mail e Google), perfil, ranking, termos e privacidade |
-| `supabase/` | Banco de dados da plataforma (migrações SQL), a função que recebe os avisos de pagamento (Hotmart ou Kiwify) e os testes |
+| `supabase/` | Banco de dados da plataforma (migrações SQL), a função que recebe os avisos de pagamento da Hotmart e os testes |
 | `docs/PLATAFORMA.md` | Plano da plataforma: contas, ranking, planos, multijogador e passo a passo para ligar |
 | `vendor/three.min.js` | three.js 0.149.0 (MIT), ver `vendor/VERSIONS.txt` |
 
@@ -370,10 +370,11 @@ Supabase (`supabase/migrations/0001_plataforma.sql` e `0002_pagamentos.sql`).
 Enquanto `plataforma/js/config.js` estiver vazio, a plataforma fica desligada e
 o jogo segue aberto e igual, sem login.
 
-O pagamento é pela Hotmart ou pela Kiwify: os botões da landing levam ao
-checkout com o e-mail e o id da conta, e a função
-`supabase/functions/pagamento-webhook` recebe o aviso de cada pagamento,
-confere que veio da plataforma e ativa, renova, cancela ou estorna o plano. A
+O pagamento é pela Hotmart: os botões da landing levam ao checkout com o
+e-mail e o id da conta, e a função `supabase/functions/pagamento-webhook`
+recebe o aviso de cada pagamento (webhook 2.0.0), confere o hottok e ativa,
+renova, cancela ou estorna o plano. O botão de teste do webhook na Hotmart é
+reconhecido e não cria plano. A
 cobrança só vale quando ligada no Supabase (tabela `ajustes`, `exigir_plano`),
 e mesmo assim o meio plantão segue grátis como demonstração. O plano completo
 e o passo a passo para ligar estão em `docs/PLATAFORMA.md` (seções 9 e 16).

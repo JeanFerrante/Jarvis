@@ -15,7 +15,7 @@ Documento de arquitetura escrito **antes** de programar. Tudo o que está aqui r
 | 1 | Banco de dados de usuários | Esquema completo (SQL), segurança por linha (RLS), funções | Criar o projeto no Supabase (precisa da sua conta) |
 | 2 | Login com e-mail e senha ou Google | Telas de entrar, criar conta, esqueci a senha, nova senha, sair, apagar conta | Ligar o provedor Google no painel (passo a passo na seção 16) |
 | 3 | Ranking de meio plantão e plantão inteiro | Tabela de partidas, funções de ranking (geral e do mês), página de ranking, envio da pontuação ao fim do plantão | |
-| 4 | Landing page com 3 planos | Página de vendas com mensal R$ 7, anual R$ 27 e vitalício R$ 97; pagamento pela Hotmart ou Kiwify com aviso automático (rodada 16) | Criar os produtos na plataforma e publicar a função (seção 9) |
+| 4 | Landing page com 3 planos | Página de vendas com mensal R$ 7, anual R$ 27 e vitalício R$ 97; pagamento pela Hotmart com aviso automático (rodadas 16 e 17) | Criar os produtos na Hotmart, publicar a função e cadastrar o webhook (seção 9.4) |
 | 5 | IMC do médico | Altura e peso no menu; o corpo engorda ou emagrece com o IMC | |
 | 6 | Médica grávida ou não | Opção no menu, só para a médica | |
 | 7 | Jogar online dividindo o plantão | Desenho técnico (seção 12) e tabelas reservadas | Implementação (fase 3) |
@@ -47,7 +47,7 @@ Navegador (GitHub Pages, só arquivos estáticos)
                                           ├── Realtime (fase 3): salas multijogador
                                           └── Edge Function pagamento-webhook: avisos de pagamento
                                                                              ▲
-                                         Hotmart ou Kiwify (checkout e avisos) ┘
+                                  Hotmart (checkout e avisos, webhook 2.0.0) ┘
 ```
 
 O GitHub Pages só serve arquivos estáticos, então **não há servidor nosso**: o navegador fala direto com o Supabase usando a chave pública (anon) e todas as regras de segurança ficam no banco (RLS e funções).
@@ -86,7 +86,7 @@ upa-plantao/
 ├── supabase/
 │   ├── migrations/0001_plataforma.sql  banco: perfis, partidas, ranking, assinaturas, RLS, funções
 │   ├── migrations/0002_pagamentos.sql  pagamentos: avisos, ligação compra ↔ conta, trava de plano
-│   ├── functions/pagamento-webhook/    Edge Function que recebe os avisos da Hotmart ou da Kiwify
+│   ├── functions/pagamento-webhook/    Edge Function que recebe os avisos da Hotmart
 │   └── testes/                         banco (PGlite), função de pagamento e páginas (Playwright)
 └── docs/PLATAFORMA.md                  este plano
 ```
@@ -209,18 +209,19 @@ Honestidade técnica: o jogo roda no navegador, então essas checagens barram tr
 | Anual | R$ 27/ano | equivale a R$ 2,25/mês; economia de 68% sobre 12 × R$ 7 (R$ 84) |
 | Vitalício | R$ 97, pagamento único | |
 
-**Plataforma: Hotmart ou Kiwify.** A integração funciona com as duas, então a escolha é comercial: taxas, prazo para sacar, afiliados e o painel de que você gostar mais. Confira as taxas atuais nas páginas oficiais antes de decidir; no plano de R$ 7, a parte fixa da taxa por venda pesa bastante.
+**Plataforma: Hotmart** (escolhida na rodada 17). O código também entende a Kiwify, mas esse caminho fica desligado: só funciona se o segredo `KIWIFY_TOKEN` for criado. Confira as taxas atuais na página oficial da Hotmart; no plano de R$ 7, a parte fixa da taxa por venda pesa bastante.
 
 ### 9.1 Como funciona (rodada 16)
 
 1. **Botão na landing.** "Assinar" (mensal e anual) e "Comprar" (vitalício) usam os links de checkout de `config.js`.
    - Sem conta aberta: o botão leva a entrar ou criar a conta e volta para o plano escolhido, em destaque.
-   - Com conta aberta: abre o checkout com o e-mail já preenchido e o id da conta no link (`xcod` na Hotmart e `sck` na Kiwify; o link leva os dois).
+   - Com conta aberta: abre o checkout com o e-mail já preenchido e o id da conta no link (`xcod`, que a Hotmart devolve no aviso; vai também em `sck`, por garantia).
 2. **Aviso.** Quando o pagamento muda de situação, a plataforma manda um aviso (webhook) para a Edge Function `pagamento-webhook`.
-3. **Conferência.** A função só aceita aviso que prove ter vindo de lá: a Hotmart manda o *hottok* da sua conta no cabeçalho `X-HOTMART-HOTTOK`; a Kiwify assina o corpo do aviso (HMAC-SHA1 com o token do webhook) no parâmetro `signature`. Sem isso: recusado (401). A comparação não vaza o segredo pelo tempo de resposta.
+3. **Conferência.** A função só aceita aviso que prove ter vindo de lá: a Hotmart manda o *hottok* da sua conta no cabeçalho `X-HOTMART-HOTTOK`, e a função compara com o segredo `HOTMART_HOTTOK`. Sem isso: recusado (401). A comparação não vaza o segredo pelo tempo de resposta. (Na Kiwify, se um dia for usada, a conferência é a assinatura HMAC-SHA1 do corpo no parâmetro `signature`.)
 4. **Plano.** Na ordem: tabela `PLANOS` (opcional, por código de oferta, plano ou produto) → nome do plano ou da oferta ("Mensal", "Anual", "Vitalício") → periodicidade → preço (até R$ 15 mensal; até R$ 60 anual; acima disso, pagamento único é vitalício). Assinatura nunca vira vitalício por engano.
 5. **Dono da compra.** Primeiro o id da conta que veio no link; senão, a conta com o mesmo e-mail **já confirmado**; senão a compra fica guardada com o e-mail e passa para a conta quando alguém criar e confirmar uma conta com esse e-mail. Por isso a confirmação de e-mail do Supabase precisa ficar **ligada**: é ela que garante que só o dono do e-mail recebe uma compra feita sem conta.
 6. **Perfil.** Mostra o plano e até quando vale. A página de obrigado da plataforma deve apontar para `perfil.html?compra=ok`: o perfil avisa que o pagamento foi enviado e mostra o plano sozinho quando o aviso chega.
+7. **Botão de teste da Hotmart (rodada 17).** O aviso de teste do painel tem comprador de mentira. A função reconhece o teste pelo e-mail num domínio reservado para exemplos (`example.com`, `.test` e parecidos, que não existem para gente de verdade) ou pelo produto de código 0. Nesse caso ela confere o hottok, vai até o banco e grava o aviso no registro como `teste:<evento>`, mas **não cria nem muda plano**. A resposta mostra o que um aviso igual de verdade faria, por exemplo `{"ok":true,"resultado":"teste","seria":{"acao":"ativar","plano":"anual"},"banco":"ignorado"}`.
 
 ### 9.2 O que cada aviso faz
 
@@ -237,7 +238,7 @@ Honestidade técnica: o jogo roda no navegador, então essas checagens barram tr
 
 Avisos repetidos (as plataformas reenviam até receber resposta) não são aplicados de novo. Avisos que chegam atrasados, mais antigos que o último aplicado, não desfazem os mais novos. Se o banco não responder, a função devolve erro 500 e a plataforma tenta de novo depois.
 
-**De onde veio o formato dos avisos:** as páginas oficiais da Hotmart e da Kiwify não abriram a partir do ambiente onde o código foi escrito. Os campos foram conferidos em três bibliotecas públicas e independentes que integram essas plataformas, e as três batem entre si. Antes de vender, confirme com o aviso de teste da plataforma (passo 6 abaixo).
+**De onde veio o formato dos avisos:** as páginas oficiais da Hotmart e da Kiwify não abriram a partir do ambiente onde o código foi escrito. Os campos foram conferidos em três bibliotecas públicas e independentes que integram essas plataformas, e as três batem entre si. Antes de vender, confirme com o botão de teste e com uma compra real sua (9.4, partes C e D).
 
 ### 9.3 A cobrança (a trava)
 
@@ -246,31 +247,39 @@ Avisos repetidos (as plataformas reenviam até receber resposta) não são aplic
 - Vale nos dois lados: o jogo mostra o aviso no menu e não começa, e o servidor recusa registrar o plantão (`iniciar_partida`). Mexer no site não põe ninguém no ranking sem plano.
 - **Limite honesto:** o jogo é um site estático e público. Quem souber mexer no navegador consegue jogar sem plano, sem ranking e sem histórico. Bloquear o conteúdo de verdade exigiria servir os casos pelo servidor, um trabalho à parte para quando as vendas justificarem.
 
-### 9.4 Passo a passo
+### 9.4 Passo a passo (Hotmart)
 
-**Na Hotmart:**
-1. Crie um produto de **assinatura** com dois planos, "Mensal" (R$ 7) e "Anual" (R$ 27), e um produto de **pagamento único** "Vitalício" (R$ 97). Os nomes com "Mensal", "Anual" e "Vitalício" já bastam para a função saber qual é qual.
-2. Copie os três links de checkout e me mande, ou cole em `plataforma/js/config.js` (`checkout`).
-3. Em Ferramentas → Webhook (API e notificações), crie uma configuração com a URL `https://<seu-projeto>.supabase.co/functions/v1/pagamento-webhook`, versão **2.0.0**, marcando os eventos de compra e de assinatura. Copie o **hottok** da sua conta.
-4. No Supabase, em Edge Functions → Secrets, crie `HOTMART_HOTTOK` com esse valor.
-5. Página de obrigado dos produtos: `https://jeanferrante.github.io/Jarvis/upa-plantao/plataforma/perfil.html?compra=ok`.
+Os nomes dos menus seguem a central de ajuda da Hotmart e podem mudar um pouco no painel.
 
-**Na Kiwify:**
-1. Crie o produto com **assinatura** (planos "Mensal" R$ 7 e "Anual" R$ 27) e um produto de **pagamento único** "Vitalício" (R$ 97).
-2. Copie os três links de checkout para `config.js` (ou me mande).
-3. Em Apps → Webhooks, crie um webhook com a mesma URL da função, com todos os eventos de compra e de assinatura. Copie o **token**.
-4. No Supabase, em Edge Functions → Secrets, crie `KIWIFY_TOKEN` com esse valor.
-5. Página de obrigado ou redirecionamento depois da compra: o mesmo `perfil.html?compra=ok`.
-
-**No Supabase (uma vez, para as duas):**
-1. Rode `supabase/migrations/0002_pagamentos.sql` no SQL Editor, depois da 0001.
-2. Publique a função:
-   - pelo painel: Edge Functions → Deploy a new function → Via editor; nome `pagamento-webhook`; cole o conteúdo de `supabase/functions/pagamento-webhook/index.ts`; publique; nos detalhes da função, **desligue a verificação de JWT** ("Verify JWT"), porque a Hotmart e a Kiwify não mandam JWT;
+**A. No Supabase (depois da fase 1 da seção 16)**
+1. SQL Editor → rode `supabase/migrations/0002_pagamentos.sql` (depois da 0001).
+2. Publique a função `pagamento-webhook`:
+   - pelo painel: Edge Functions → Deploy a new function → Via editor; nome `pagamento-webhook`; cole o conteúdo de `supabase/functions/pagamento-webhook/index.ts`; publique; nos detalhes da função, **desligue a verificação de JWT** ("Verify JWT"), porque a Hotmart não manda JWT;
    - ou pela linha de comando: `supabase functions deploy pagamento-webhook --no-verify-jwt`.
-3. Abra a URL da função no navegador: deve aparecer `{"ok":true,"servico":"pagamento-webhook"}`.
-4. Na plataforma, use o botão de enviar um aviso de teste. Em Edge Functions → Logs deve aparecer o tipo do aviso e o resultado, e na tabela `eventos_pagamento` uma linha nova. O aviso de teste cria uma compra de mentira sem dono em `assinaturas`; pode apagar a linha.
-5. Faça uma compra real do mensal com a sua conta, confira o plano no perfil e peça o reembolso: o plano deve sumir.
-6. Opcional: o segredo `PLANOS` (JSON, por exemplo `{"codigo-da-oferta": "anual"}`) se os nomes dos planos não disserem qual é qual.
+3. Abra `https://<seu-projeto>.supabase.co/functions/v1/pagamento-webhook` no navegador: deve aparecer `{"ok":true,"servico":"pagamento-webhook"}`.
+
+**B. Na Hotmart: produtos e links**
+1. **+ Criar produto** → formato **Assinatura**, por exemplo "Plantão na UPA". Na aba **Precificação**, em **Novo plano**, crie dois planos: "**Mensal**" (R$ 7, periodicidade mensal) e "**Anual**" (R$ 27, periodicidade anual).
+2. Crie outro produto, de **pagamento único**, chamado "Plantão na UPA – **Vitalício**" (R$ 97).
+3. Os nomes "Mensal", "Anual" e "Vitalício" já bastam para a função saber qual é qual. Se a Hotmart pedir como o conteúdo é entregue, escolha a entrega fora da Hotmart (área de membros externa ou link próprio) com o endereço `https://jeanferrante.github.io/Jarvis/upa-plantao/plataforma/`. Se ela oferecer página de obrigado ou redirecionamento depois da compra, use `https://jeanferrante.github.io/Jarvis/upa-plantao/plataforma/perfil.html?compra=ok`.
+4. Copie os **três links de checkout** (`https://pay.hotmart.com/...`) e me mande. Eu coloco em `plataforma/js/config.js` e, com o código de oferta de cada link (`off=...`), monto o segredo opcional `PLANOS`, que dá o plano pelo código mesmo se um nome mudar.
+
+**C. Na Hotmart: webhook**
+1. **Ferramentas → Webhook**, aba **Autenticação**: copie o **Hottok de verificação**.
+2. No Supabase: Edge Functions → Secrets → crie `HOTMART_HOTTOK` com esse valor (e `PLANOS`, se eu tiver mandado).
+3. De volta à Hotmart: **+ Cadastrar Webhook**, versão **2.0.0**, URL `https://<seu-projeto>.supabase.co/functions/v1/pagamento-webhook`, os dois produtos e os eventos de compra e de assinatura: `PURCHASE_APPROVED`, `PURCHASE_COMPLETE`, `PURCHASE_BILLET_PRINTED`, `PURCHASE_CANCELED`, `PURCHASE_EXPIRED`, `PURCHASE_REFUNDED`, `PURCHASE_CHARGEBACK`, `PURCHASE_DELAYED`, `PURCHASE_PROTEST`, `SUBSCRIPTION_CANCELLATION`, `SWITCH_PLAN` e `UPDATE_SUBSCRIPTION_CHARGE_DATE` (se aparecerem com nomes em português, marque todos os de compra e de assinatura).
+4. Aba **Minhas configurações** → ícone de lista ao lado da configuração → envie um **teste**. No histórico da Hotmart, a resposta deve ser `200` com `"resultado":"teste"`. Se vier:
+   - `401 hottok não confere`: o `HOTMART_HOTTOK` do Supabase está diferente do da Hotmart;
+   - `500 HOTMART_HOTTOK não configurado`: falta criar o segredo;
+   - `401` sem texto ou erro de JWT: a verificação de JWT da função ficou ligada;
+   - `500 não deu para gravar agora`: a migração 0002 não foi rodada (veja Edge Functions → Logs).
+   - Se o teste da Hotmart vier com um e-mail que a função não reconheça como teste, ele aparece como compra sem dono em `assinaturas`; pode apagar a linha.
+
+**D. Compra de verdade (o teste que vale)**
+1. Entre no site com a sua conta, vá em Planos e assine o **Mensal** pelo botão (o link leva a sua conta).
+2. Depois de pagar, o perfil deve mostrar "Mensal · ativo, válido até…" em até 2 minutos.
+3. Peça o reembolso na Hotmart: quando o aviso chegar, o plano sai do perfil.
+4. Na tabela `eventos_pagamento` ficam os avisos e o resultado de cada um, sem dados pessoais.
 
 **Para começar a cobrar** (depois dos testes dos amigos): termos e privacidade preenchidos e revisados, imagens NãoComercial resolvidas (seção 14) e, no Supabase, Table Editor → `ajustes` → `exigir_plano` = `true`.
 
@@ -329,7 +338,7 @@ Desenho para não ter de refazer o banco depois:
 - **Em público** aparecem só apelido, faculdade, semestre e pontuações. E-mail e nome nunca.
 - **Direitos do titular:** ver e corrigir no perfil; apagar a conta com um botão (apaga perfil, partidas e acesso).
 - **Termos e privacidade:** modelos prontos em `termos.html` e `privacidade.html`, marcados para revisão. Falta preencher quem é o controlador (nome ou empresa, contato) e revisar com alguém da área jurídica antes de vender.
-- **Chaves:** a chave `anon` do Supabase é pública por natureza (vai no navegador); a segurança vem da RLS. A chave `service_role` e os segredos da Hotmart ou da Kiwify (`HOTMART_HOTTOK`, `KIWIFY_TOKEN`) ficam **só** nos segredos das Edge Functions, nunca no repositório.
+- **Chaves:** a chave `anon` do Supabase é pública por natureza (vai no navegador); a segurança vem da RLS. A chave `service_role` e o segredo da Hotmart (`HOTMART_HOTTOK`; `KIWIFY_TOKEN` só se um dia usar a Kiwify) ficam **só** nos segredos das Edge Functions, nunca no repositório.
 - **Pagamentos:** o site manda à plataforma de pagamento o e-mail e o id da conta no link do checkout, para a compra voltar para a conta certa. Do aviso de pagamento guardamos plano, situação, datas e o código da compra; nome, CPF e telefone do comprador **não** são guardados. O e-mail do pagamento só fica guardado enquanto a compra não tem dono e é apagado ao ligar à conta. O registro de avisos não tem dado pessoal.
 - **Senhas:** guardadas pelo Supabase (hash); nunca passam pelo nosso código além do formulário.
 
@@ -350,7 +359,7 @@ Antes de cobrar, uma destas saídas:
 | Jogo continua igual | Testes de regressão já existentes: 94 casos avaliados, referências, imagens, celular, sem erro no console |
 | IMC e gravidez | Capturas do personagem com IMC 16, 23, 30, 40 e médica grávida; conferir que o padrão não mudou |
 | Banco | `supabase/testes/teste_sql.mjs` (102 checagens): as migrações 0001 e 0002 num Postgres local (PGlite) com `auth.users` e `auth.uid()` simulados; RLS, funções, anti-trapaça, aceite dos termos, ranking, apagar conta e pagamentos (repetidos, atrasados, renovação, cancelamento, estorno, boleto, compra sem conta ligada ao confirmar o e-mail, trava de plano) |
-| Função de pagamento | `supabase/testes/teste_webhook.mjs` (55 checagens): a função de verdade recebe avisos no formato da Hotmart e da Kiwify, confere hottok e assinatura e grava pelo PostgREST simulado no mesmo banco local. Também passa no `deno check` e foi executada no Deno |
+| Função de pagamento | `supabase/testes/teste_webhook.mjs` (63 checagens): a função de verdade recebe avisos no formato da Hotmart (e da Kiwify), confere hottok e assinatura, reconhece o botão de teste sem criar plano e grava pelo PostgREST simulado no mesmo banco local. Também passa no `deno check` e no `deno lint` e foi executada no Deno |
 | Páginas da plataforma | `supabase/testes/teste_paginas.mjs` (64 checagens): no navegador, com a biblioteca oficial do Supabase falando com um Supabase falso: cadastro, login, Google, nova senha, perfil, ranking, apagar conta, landing no celular, botões de assinar (com e sem conta), volta do checkout no perfil e a trava no menu do jogo |
 | Ponte do jogo | Sem configuração: nenhuma requisição nova, nenhum botão novo e “Começar plantão” começa na hora; com o Supabase falso: plantão iniciado no servidor, finalizado e posição mostrada no fim |
 
@@ -370,6 +379,6 @@ Antes de cobrar, uma destas saídas:
 6. Authentication → Emails: deixar a confirmação de e-mail ligada e, se quiser, traduzir os modelos de e-mail para o português.
 7. Pronto: login, perfil e ranking passam a funcionar; o jogo continua aberto.
 
-**Fase 2 (vendas): código pronto e testado na rodada 16.** Falta, com a sua conta: escolher entre Hotmart e Kiwify, criar os 3 produtos, publicar a função e cadastrar o webhook (seção 9.4), revisar termos e privacidade, resolver as imagens NC e, quando os testes terminarem, ligar `exigir_plano`.
+**Fase 2 (vendas): código pronto e testado (rodadas 16 e 17), plataforma escolhida: Hotmart.** Falta, com a sua conta: criar os 3 produtos, publicar a função, cadastrar o webhook e testar (seção 9.4), revisar termos e privacidade, resolver as imagens NC e, quando os testes terminarem, ligar `exigir_plano`.
 
 **Fase 3 (multijogador):** separar o estado por médico, salas, canal em tempo real, pontuação de equipe.

@@ -7,9 +7,9 @@ window.UPA_PLATAFORMA = {
   supabaseUrl: '',
   supabaseChave: '',
 
-  // Links de checkout da Hotmart (https://pay.hotmart.com/...) ou da Kiwify (https://pay.kiwify.com.br/...).
-  // Vazios: os botões mostram "Em breve". Preenchidos: quem está logado vai para o pagamento com o
-  // e-mail já preenchido e o id da conta no link (xcod e sck), para a compra cair na conta certa.
+  // Links de checkout da Hotmart (https://pay.hotmart.com/...), um por plano. Vazios: os botões mostram
+  // "Em breve". Preenchidos: quem está logado vai para o pagamento com o e-mail já preenchido e o id da
+  // conta no link (xcod), para a compra cair na conta certa. (Um link da Kiwify também funcionaria.)
   checkout: { mensal: '', anual: '', vitalicio: '' },
 
   // Para quem estiver logado: enviar a pontuação e mostrar a posição no fim do plantão.

@@ -1,21 +1,23 @@
 // Plantão na UPA · pagamento-webhook (Supabase Edge Function)
 //
-// Recebe os avisos de pagamento da Hotmart (webhook versão 2.0.0) ou da Kiwify, confere que vieram
-// mesmo de lá e grava o plano da pessoa com a função registrar_pagamento (migração 0002).
+// Recebe os avisos de pagamento da Hotmart (webhook versão 2.0.0), confere que vieram mesmo de lá e
+// grava o plano da pessoa com a função registrar_pagamento (migração 0002). A Hotmart é a plataforma
+// escolhida; o caminho da Kiwify fica pronto, mas só funciona se KIWIFY_TOKEN for configurado.
 // Um arquivo só, sem dependências: dá para colar no editor de funções do painel do Supabase.
 //
 // Segredos (Supabase → Edge Functions → Secrets). Nunca no repositório:
-//   HOTMART_HOTTOK  o "hottok" da sua conta Hotmart (Ferramentas → Webhook)     [se usar Hotmart]
-//   KIWIFY_TOKEN    o token do webhook na Kiwify (Apps → Webhooks)              [se usar Kiwify]
+//   HOTMART_HOTTOK  o "hottok" da sua conta Hotmart (Ferramentas → Webhook → Autenticação)
+//   KIWIFY_TOKEN    só se um dia trocar para a Kiwify (Apps → Webhooks). Sem ele, avisos da Kiwify são recusados.
 //   PLANOS          opcional: JSON dizendo qual código é qual plano, por exemplo
 //                   {"1234567": "mensal", "7654321": "anual", "9999999": "vitalicio"}
 //                   (código da oferta, do plano ou do produto). Sem ele, o plano sai do nome
 //                   ("Mensal", "Anual", "Vitalício"), da periodicidade ou do preço.
 // SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY já existem em toda Edge Function.
 //
-// Publicar com a verificação de JWT DESLIGADA (a Hotmart e a Kiwify não mandam JWT):
+// Publicar com a verificação de JWT DESLIGADA (a Hotmart não manda JWT):
 //   supabase functions deploy pagamento-webhook --no-verify-jwt
-// Endereço para cadastrar nas duas: https://<seu-projeto>.supabase.co/functions/v1/pagamento-webhook
+// Endereço para cadastrar na Hotmart: https://<seu-projeto>.supabase.co/functions/v1/pagamento-webhook
+// O botão de teste do webhook na Hotmart é reconhecido: responde "teste" e não cria plano (veja ehTeste).
 // Passo a passo: docs/PLATAFORMA.md, seção 9.
 
 export type Acao = 'ativar' | 'confirmar' | 'pendente' | 'falhou' | 'cancelar' | 'estornar' | 'atualizar' | 'ignorar';
@@ -31,6 +33,7 @@ export type Aviso = {
   conta: string | null;
   quando: string | null;
   fim: string | null;
+  teste: boolean; // envio de teste do painel da plataforma: não cria nem muda plano
 };
 export type Ambiente = { get(nome: string): string | undefined };
 export type Resultado = { resultado: string; assinatura: string | null; conta: string | null };
@@ -76,6 +79,11 @@ const conta = (...vs: unknown[]): string | null => {
   }
   return null;
 };
+// Envio de teste do painel: o comprador tem e-mail num domínio reservado para exemplos (RFC 2606 e
+// 6761), que não existe para gente de verdade, ou o produto vem com código 0.
+const DOMINIO_TESTE = /@(?:[^@\s]+\.)?(?:example\.(?:com|net|org)|example|test|invalid|localhost)$/i;
+export const ehTeste = (email: string | null, produto: string | null = null): boolean =>
+  (!!email && DOMINIO_TESTE.test(email)) || produto === '0';
 const semAcento = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 // ---------------------------------------------------------------------------------- plano
@@ -177,6 +185,7 @@ export function hotmart(raw: Obj, mapa: Record<string, string>): Aviso {
   const acao = HOTMART[tipo] || 'ignorar';
   const moeda = txt(preco.currency_value, precoCheio.currency_value);
   const valor = moeda && moeda !== 'BRL' ? null : num(preco.value ?? precoCheio.value);
+  const email = txt(obj(d.buyer).email, assinante.email, obj(sub.user).email);
   return {
     provedor: 'hotmart',
     evento_id: txt(raw.id),
@@ -192,10 +201,11 @@ export function hotmart(raw: Obj, mapa: Record<string, string>): Aviso {
           valor
         }, mapa)
       : null,
-    email: txt(obj(d.buyer).email, assinante.email, obj(sub.user).email),
+    email,
     conta: conta(obj(compra.origin).xcod, obj(compra.origin).sck),
     quando: deEpoch(raw.creation_date),
-    fim: deEpoch(compra.date_next_charge ?? d.date_next_charge ?? sub.date_next_charge)
+    fim: deEpoch(compra.date_next_charge ?? d.date_next_charge ?? sub.date_next_charge),
+    teste: ehTeste(email, txt(produto.id))
   };
 }
 
@@ -231,6 +241,7 @@ export function kiwify(raw: Obj, mapa: Record<string, string>): Aviso {
   const quando = deTexto(raw.updated_at) || deTexto(raw.approved_date) || deTexto(raw.created_at);
   // a Kiwify não manda um id por aviso: pedido + tipo + hora identifica o reenvio do mesmo aviso
   const base = pedido || idAssinatura;
+  const email = txt(obj(raw.Customer).email);
   return {
     provedor: 'kiwify',
     evento_id: base ? [base, tipo, txt(raw.updated_at, raw.approved_date, raw.created_at) || ''].join(':') : null,
@@ -246,10 +257,11 @@ export function kiwify(raw: Obj, mapa: Record<string, string>): Aviso {
           valor: centavos === null ? null : centavos / 100
         }, mapa)
       : null,
-    email: txt(obj(raw.Customer).email),
+    email,
     conta: conta(rastreio.sck, rastreio.src, rastreio.s1),
     quando,
-    fim: deTexto(sub.next_payment)
+    fim: deTexto(sub.next_payment),
+    teste: ehTeste(email)
   };
 }
 
@@ -337,10 +349,21 @@ export async function trata(req: Request, env: Ambiente, banco = chamaBanco): Pr
   const mapa = lePlanos(env.get('PLANOS'));
   const aviso = provedor === 'hotmart' ? hotmart(json as Obj, mapa) : kiwify(json as Obj, mapa);
   if (!aviso.evento_id) aviso.evento_id = 'sha256:' + hex(await sha256(corpo));
+  // Envio de teste do painel: vai até o banco (confere a ligação toda), mas só fica no registro de
+  // avisos, sem criar nem mudar plano. A resposta diz o que um aviso igual de verdade faria.
+  let seria: Obj | null = null;
+  if (aviso.teste) {
+    seria = { acao: aviso.acao, plano: aviso.plano };
+    Object.assign(aviso, {
+      evento_id: 'teste:' + aviso.evento_id, tipo: 'teste:' + aviso.tipo, acao: 'ignorar',
+      ref_externa: null, plano: null, email: null, conta: null, fim: null
+    });
+  }
   try {
     const r = await banco(env, aviso);
     // registro sem dado pessoal: nada de e-mail nem nome
     console.log(JSON.stringify({ provedor, tipo: aviso.tipo, acao: aviso.acao, plano: aviso.plano, ref: aviso.ref_externa, resultado: r && r.resultado }));
+    if (seria) return resposta(200, { ok: true, resultado: 'teste', seria, banco: r ? r.resultado : null });
     return resposta(200, { ok: true, resultado: r ? r.resultado : null });
   } catch (e) {
     console.error('pagamento-webhook:', e instanceof Error ? e.message : e);
