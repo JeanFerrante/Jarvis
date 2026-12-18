@@ -1,6 +1,6 @@
 -- =====================================================================================
 -- Plantão na UPA · plataforma: perfis, partidas (ranking), assinaturas e salas (fase 3)
--- Rodar uma vez no Supabase: SQL Editor → New query → colar tudo → Run.
+-- Rodar uma vez no Supabase: SQL Editor → New query → colar tudo → Run. Depois, a 0002 (pagamentos).
 -- Plano completo em docs/PLATAFORMA.md.
 --
 -- Segurança: todas as tabelas com RLS. O navegador usa só a chave pública (anon) e só
@@ -281,13 +281,21 @@ language sql stable security definer set search_path = '' as $$
    where r.usuario = (select auth.uid());
 $$;
 
+-- Assinatura que dá acesso agora: ativa dentro do prazo (o vitalício não tem prazo) ou cancelada
+-- que ainda está no período já pago. Estornada, expirada ou pendente não dá acesso.
+create or replace function public._assinatura_vale(p_status text, p_fim timestamptz) returns boolean
+language sql stable set search_path = '' as $$
+  select coalesce((p_status = 'ativa' and (p_fim is null or p_fim > now()))
+               or (p_status = 'cancelada' and p_fim > now()), false);
+$$;
+
 create or replace function public.meu_plano()
 returns table (plano text, status text, fim timestamptz)
 language sql stable security definer set search_path = '' as $$
   select a.plano, a.status, a.fim
     from public.assinaturas a
-   where a.usuario = (select auth.uid()) and a.status = 'ativa' and (a.fim is null or a.fim > now())
-   order by (a.plano = 'vitalicio') desc, a.fim desc nulls first
+   where a.usuario = (select auth.uid()) and public._assinatura_vale(a.status, a.fim)
+   order by (a.plano = 'vitalicio') desc, (a.status = 'ativa') desc, a.fim desc nulls first
    limit 1;
 $$;
 
@@ -317,8 +325,8 @@ $$;
 revoke execute on function public.eh_membro(uuid), public.novo_usuario(), public.marca_atualizado(),
   public.iniciar_partida(int, text, text), public._melhores(int, text),
   public.finalizar_partida(uuid, int, int, int, int, int, int), public.ranking(int, text, int),
-  public.minha_posicao(int, text), public.meu_plano(), public.apelido_livre(text),
-  public.aceitar_termos(), public.apagar_minha_conta()
+  public.minha_posicao(int, text), public._assinatura_vale(text, timestamptz), public.meu_plano(),
+  public.apelido_livre(text), public.aceitar_termos(), public.apagar_minha_conta()
   from public, anon, authenticated;
 grant execute on function public.ranking(int, text, int), public.apelido_livre(text) to anon, authenticated;
 grant execute on function public.eh_membro(uuid), public.iniciar_partida(int, text, text),

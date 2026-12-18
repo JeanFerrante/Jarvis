@@ -82,26 +82,65 @@
     if (s) { a.textContent = 'Minha conta'; a.href = 'perfil.html'; }
   };
 
+  // ------------------------------------------------------------------ planos e pagamento
+  // Nome da plataforma de pagamento, pelo endereço do checkout.
+  const provedor = () => {
+    const l = Object.values(C.checkout || {}).find(Boolean) || '';
+    return /hotmart/i.test(l) ? 'Hotmart' : /kiwify/i.test(l) ? 'Kiwify' : '';
+  };
+  P.provedor = provedor;
+  // Link do checkout com o e-mail preenchido e o id da conta (xcod na Hotmart, sck na Kiwify): é assim
+  // que o aviso de pagamento chega dizendo de quem é a compra. Só endereços https.
+  const linkCompra = (base, s) => {
+    let u;
+    try { u = new URL(base); } catch (e) { return null; }
+    if (u.protocol !== 'https:') return null;
+    if (s && s.user) {
+      u.searchParams.set('xcod', s.user.id);
+      u.searchParams.set('sck', s.user.id);
+      if (s.user.email && !u.searchParams.has('email')) u.searchParams.set('email', s.user.email);
+    }
+    return u.href;
+  };
+  P.linkCompra = linkCompra;
+  const N_PLANO = { mensal: 'Mensal', anual: 'Anual', vitalicio: 'Vitalício' };
+
   // ------------------------------------------------------------------ landing
-  const landing = () => {
+  const landing = async () => {
     const ck = C.checkout || {};
+    const s = P.ligada ? await sessao().catch(() => null) : null;
+    const escolhido = new URLSearchParams(location.search).get('plano');
     let algum = false;
     $$('[data-plano]').forEach(b => {
-      const link = ck[b.dataset.plano];
-      if (link) {
-        algum = true;
-        b.href = link;
-        b.rel = 'noopener';
-        b.removeAttribute('aria-disabled');
-        b.textContent = 'Assinar';
-      } else {
+      const plano = b.dataset.plano;
+      const link = ck[plano] ? linkCompra(ck[plano], s) : null;
+      if (!link) {
         b.removeAttribute('href');
         b.setAttribute('aria-disabled', 'true');
         b.textContent = 'Em breve';
+        return;
       }
+      algum = true;
+      b.removeAttribute('aria-disabled');
+      b.textContent = plano === 'vitalicio' ? 'Comprar' : 'Assinar';
+      if (P.ligada && !s) {
+        // sem conta, a compra ficaria solta: primeiro entrar (ou criar a conta) e voltar a este plano
+        b.href = 'entrar.html?volta=' + encodeURIComponent(`index.html?plano=${plano}#planos`) + '#criar';
+        b.removeAttribute('rel');
+      } else {
+        b.href = link;
+        b.rel = 'noopener';
+      }
+      if (escolhido === plano && s) { b.closest('article')?.classList.add('escolhido'); setTimeout(() => b.focus(), 300); }
     });
+    $$('[data-provedor]').forEach(e => { if (provedor()) e.textContent = provedor(); });
     const n = $('#planos-nota');
-    if (n) n.hidden = algum;
+    if (!n) return;
+    n.hidden = false;
+    if (!algum) n.textContent = 'As assinaturas abrem em breve. Durante os testes o jogo segue aberto e gratuito.';
+    else if (P.ligada && !s) n.innerHTML = 'Para o plano ficar na sua conta, <a href="entrar.html?volta=index.html%23planos">entre</a> ou <a href="entrar.html?volta=index.html%23planos#criar">crie a conta grátis</a> antes de pagar.';
+    else if (s) n.innerHTML = `Você vai pagar com a conta <b>${esc(s.user.email || '')}</b>. O plano aparece no seu <a href="perfil.html">perfil</a> assim que o pagamento for aprovado.`;
+    else n.textContent = 'Use no pagamento o mesmo e-mail que você usa (ou vai usar) na sua conta.';
   };
 
   // ------------------------------------------------------------------ entrar / criar conta / esqueci a senha
@@ -210,7 +249,7 @@
     if (!P.ligada) return desligada('#p-msg');
     const c = P.cli();
     const s = await sessao();
-    if (!s) return location.replace('entrar.html?volta=perfil.html');
+    if (!s) return location.replace('entrar.html?volta=' + encodeURIComponent('perfil.html' + location.search));
     const eu = s.user.id;
     $('#p-email').textContent = s.user.email || '';
     $('#p-conteudo').hidden = false;
@@ -242,12 +281,32 @@
       msg('#p-msg', 'ok', 'Perfil salvo.');
     });
     // plano
-    c.rpc('meu_plano').then(({ data: pl }) => {
-      const p = pl && pl[0];
-      const N = { mensal: 'Mensal', anual: 'Anual', vitalicio: 'Vitalício' };
-      $('#p-plano').textContent = p ? `${N[p.plano] || p.plano}${p.fim ? ` · até ${data(p.fim)}` : ' · sem vencimento'}` : 'Nenhum plano';
+    const mostraPlano = p => {
+      const nome = p ? N_PLANO[p.plano] || p.plano : '';
+      $('#p-plano').textContent = !p ? 'Nenhum plano'
+        : p.status === 'cancelada' ? `${nome} · cancelado, acesso até ${data(p.fim)}`
+        : p.fim ? `${nome} · ativo, válido até ${data(p.fim)}` : `${nome} · ativo, sem vencimento`;
       $('#p-plano-dica').hidden = !!p;
-    });
+      const g = $('#p-plano-gerir');
+      if (g) {
+        g.hidden = !p || p.plano === 'vitalicio' || p.status === 'cancelada';
+        g.textContent = `A assinatura renova sozinha e a data avança a cada pagamento. Para cancelar ou trocar o cartão, use a área de compras ${provedor() ? 'da ' + provedor() : 'da plataforma de pagamento'} (link no e-mail da compra).`;
+      }
+      return p;
+    };
+    const lePlano = () => c.rpc('meu_plano').then(({ data: pl }) => mostraPlano(pl && pl[0]));
+    lePlano();
+    // de volta do checkout (página de obrigado → perfil.html?compra=ok): espera o aviso do pagamento chegar
+    if (new URLSearchParams(location.search).has('compra')) {
+      history.replaceState(null, '', 'perfil.html');
+      msg('#p-msg', 'info', 'Pagamento enviado! Assim que a plataforma confirmar, o plano aparece aqui. Cartão e Pix costumam levar menos de um minuto; boleto, até 3 dias úteis.');
+      let n = 0;
+      const espera = setInterval(async () => {
+        const p = await lePlano().catch(() => null);
+        if (p) { clearInterval(espera); msg('#p-msg', 'ok', `Plano ${N_PLANO[p.plano] || ''} ativo. Bom plantão!`); }
+        else if (++n >= 24) clearInterval(espera);
+      }, 5000);
+    }
     // posições
     for (const d of [360, 720]) {
       c.rpc('minha_posicao', { p_dur: d, p_periodo: 'geral' }).then(({ data: r }) => {

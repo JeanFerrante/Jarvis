@@ -1,7 +1,10 @@
-/* Plantão na UPA — ponte opcional entre o jogo e a conta (ranking).
+/* Plantão na UPA — ponte opcional entre o jogo e a conta (ranking e plano).
    Sem a URL e a chave em plataforma/js/config.js, não faz nada: nenhuma requisição, nenhum botão novo,
    e o jogo segue exatamente como antes. Configurada, o login continua opcional: quem não entra joga igual;
-   quem entra tem o plantão registrado e vê a posição no ranking no fim. Plano: docs/PLATAFORMA.md. */
+   quem entra tem o plantão registrado e vê a posição no ranking no fim.
+   Cobrança: só vale quando ligada no servidor (tabela ajustes, exigir_plano). Aí o plantão inteiro pede
+   um plano ativo e o meio plantão segue grátis como demonstração (se demo_meio_plantao estiver ligado).
+   Se o servidor não responder, o jogo libera. Plano: docs/PLATAFORMA.md. */
 (() => {
   const U = window.UPA, C = window.UPA_PLATAFORMA || {};
   if (!U || !C.supabaseUrl || !C.supabaseChave) return;
@@ -9,7 +12,7 @@
   const $ = s => document.querySelector(s);
   const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const DUR = { 360: 'meio plantão', 720: 'plantão inteiro' };
-  let cli = null, sessao = null, apelido = '', partida = null, pronto = null;
+  let cli = null, sessao = null, apelido = '', partida = null, pronto = null, regras = null, regrasEm = 0;
 
   // A biblioteca do Supabase só é baixada aqui, quando a plataforma está configurada.
   const carrega = () => pronto || (pronto = new Promise(res => {
@@ -31,11 +34,23 @@
   const mudouSessao = async s => {
     sessao = s || null;
     apelido = '';
+    regras = null;
     if (sessao) {
       const { data } = await cli.from('perfis').select('apelido').eq('id', sessao.user.id).maybeSingle();
       apelido = (data && data.apelido) || '';
     }
     linhaInicio();
+    pegaRegras().catch(() => null);
+  };
+
+  // regras da cobrança (servidor); guardadas por 1 minuto
+  const pegaRegras = async () => {
+    if (regras && Date.now() - regrasEm < 60e3) return regras;
+    const { data, error } = await cli.rpc('regras_do_jogo');
+    if (error || !data || !data[0]) return null;
+    regras = data[0];
+    regrasEm = Date.now();
+    return regras;
   };
 
   // linha discreta no menu inicial
@@ -43,9 +58,30 @@
     const el = $('#conta-linha');
     if (!el) return;
     el.hidden = false;
+    el.classList.remove('aviso');
     el.innerHTML = sessao
       ? `Jogando como <b>${esc(apelido || 'você')}</b>: seus plantões vão para o ranking. <a href="${BASE}perfil.html">Perfil</a> · <a href="${BASE}ranking.html">Ranking</a>`
       : `Opcional: <a href="${BASE}entrar.html?volta=${encodeURIComponent(location.pathname)}">entre na sua conta</a> para seus plantões irem para o ranking. <a href="${BASE}ranking.html">Ver ranking</a>`;
+  };
+
+  // Antes de começar: com a cobrança ligada, o plantão inteiro (ou tudo, sem demonstração) pede plano.
+  U.podeComecar = async cfg => {
+    if (!(await carrega())) return true;
+    const r = await pegaRegras().catch(() => null);
+    if (!r || !r.exigir_plano || r.tenho_plano) return true;
+    if (r.demo_meio_plantao && cfg.dur === 360) return true;
+    const el = $('#conta-linha');
+    if (el) {
+      const planos = `<a href="${BASE}index.html#planos">escolha um plano</a>`;
+      const demo = r.demo_meio_plantao ? ' O meio plantão continua grátis.' : '';
+      el.hidden = false;
+      el.classList.add('aviso');
+      const alvo = r.demo_meio_plantao ? 'o plantão inteiro' : 'o plantão';
+      el.innerHTML = sessao
+        ? `Seu plano não está ativo. Para jogar ${alvo}, ${planos}.${demo}`
+        : `Para jogar ${alvo}, <a href="${BASE}entrar.html?volta=${encodeURIComponent(location.pathname)}">entre na sua conta</a> e ${planos}.${demo}`;
+    }
+    return false;
   };
 
   U.aoComecar = cfg => {
@@ -54,7 +90,7 @@
     carrega().then(async ok => {
       if (!ok || !sessao) return;
       const r = cfg.ritmo == null ? '1' : String(cfg.ritmo);
-      const { data, error } = await cli.rpc('iniciar_partida', { p_dur: cfg.dur, p_ritmo: r, p_versao: 'r15' });
+      const { data, error } = await cli.rpc('iniciar_partida', { p_dur: cfg.dur, p_ritmo: r, p_versao: 'r16' });
       if (error) return console.warn('conta: plantão não registrado:', error.message);
       partida = data;
     });

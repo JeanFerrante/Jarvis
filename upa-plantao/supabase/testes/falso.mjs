@@ -4,14 +4,14 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 
 export const URL_FALSA = 'https://falso.supabase.co';
-const MIG = new URL('../migrations/0001_plataforma.sql', import.meta.url);
+const MIGS = ['0001_plataforma.sql', '0002_pagamentos.sql'].map(f => new URL('../migrations/' + f, import.meta.url));
 
 export async function criaBanco() {
   const db = new PGlite();
   await db.exec(`
     create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
     create schema auth;
-    create table auth.users (id uuid primary key default gen_random_uuid(), email text, raw_user_meta_data jsonb default '{}'::jsonb);
+    create table auth.users (id uuid primary key default gen_random_uuid(), email text, email_confirmed_at timestamptz default now(), raw_user_meta_data jsonb default '{}'::jsonb);
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema auth to anon, authenticated, service_role;
     grant usage on schema public to anon, authenticated, service_role;
@@ -19,7 +19,7 @@ export async function criaBanco() {
     alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
     alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
   `);
-  await db.exec(fs.readFileSync(MIG, 'utf8'));
+  for (const m of MIGS) await db.exec(fs.readFileSync(m, 'utf8'));
   return db;
 }
 
@@ -169,4 +169,4 @@ export function backend(db) {
 }
 
 // config.js ligada, apontando para o Supabase falso
-export const CONFIG_LIGADA = `window.UPA_PLATAFORMA = { supabaseUrl: '${URL_FALSA}', supabaseChave: 'chave-publica-de-teste', checkout: { mensal: '', anual: 'https://pagamento.exemplo/anual', vitalicio: '' }, exigirPlano: false, rankingNoJogo: true };`;
+export const CONFIG_LIGADA = `window.UPA_PLATAFORMA = { supabaseUrl: '${URL_FALSA}', supabaseChave: 'chave-publica-de-teste', checkout: { mensal: '', anual: 'https://pagamento.exemplo/anual', vitalicio: '' }, rankingNoJogo: true };`;

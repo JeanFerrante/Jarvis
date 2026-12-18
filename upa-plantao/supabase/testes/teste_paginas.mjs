@@ -1,7 +1,7 @@
 // Testes das páginas da plataforma e da ponte do jogo, no navegador (Playwright), com a biblioteca real do
 // Supabase falando com um Supabase falso (falso.mjs: o mesmo banco local + login simulado).
 // 1) Configuração vazia: nada novo é carregado e o jogo segue igual. 2) Ligada: cadastro, login, Google,
-// nova senha, perfil, ranking, envio da pontuação no fim do plantão e apagar conta.
+// nova senha, perfil, ranking, envio da pontuação no fim do plantão, planos (checkout, perfil e trava) e apagar conta.
 // Como rodar: sirva upa-plantao/ em http://127.0.0.1:8765 (python3 -m http.server 8765) e, nesta pasta,
 // npm i --no-save @electric-sql/pglite playwright  &&  node teste_paginas.mjs
 import { createRequire } from 'node:module';
@@ -62,7 +62,10 @@ const vigia = (page, erros, externas) => {
   await sleep(500);
   ok(await page.$eval('#conta-linha', e => e.hidden), 'jogo: sem linha de conta no menu');
   ok(!locais.some(u => /supabase/.test(u)), 'jogo: nenhuma requisição ao Supabase');
-  ok(await page.evaluate(() => !window.UPA.aoComecar && !window.UPA.aoTerminar), 'jogo: ganchos da conta não instalados');
+  ok(await page.evaluate(() => !window.UPA.aoComecar && !window.UPA.aoTerminar && !window.UPA.podeComecar), 'jogo: ganchos da conta e trava de plano não instalados');
+  await page.evaluate(() => localStorage.setItem('upa-graf2', 'leve'));
+  await page.click('#comecar');
+  ok(await page.isVisible('#hud') && await page.isHidden('#inicio'), 'jogo: “Começar plantão” começa na hora, como antes');
   ok(!externas.length, 'nenhuma requisição externa além das fontes' + (externas.length ? ': ' + externas.join(' ') : ''));
   ok(!erros.length, 'sem erros no console (desligada)' + (erros.length ? ': ' + erros.join(' | ') : ''));
   await ctx.close();
@@ -82,9 +85,10 @@ const texto = s => page.textContent(s);
 // landing com checkout do anual configurado
 await page.goto(SITE + '/plataforma/index.html');
 await page.waitForLoadState('networkidle');
-ok(await page.getAttribute('[data-plano="anual"]', 'href') === 'https://pagamento.exemplo/anual' && (await texto('[data-plano="anual"]')) === 'Assinar', 'landing: plano com link de checkout vira “Assinar”');
+await espera(async () => /entrar\.html/.test((await page.getAttribute('[data-plano="anual"]', 'href')) || ''));
+ok(/^entrar\.html\?volta=index\.html%3Fplano%3Danual%23planos#criar$/.test(await page.getAttribute('[data-plano="anual"]', 'href')) && (await texto('[data-plano="anual"]')) === 'Assinar', 'landing sem login: “Assinar” leva a criar a conta antes de pagar');
 ok(await page.getAttribute('[data-plano="mensal"]', 'aria-disabled') === 'true', 'landing: plano sem link continua “Em breve”');
-ok(await page.isHidden('#planos-nota'), 'landing: aviso some quando há checkout');
+ok(/antes de pagar/.test(await texto('#planos-nota')), 'landing sem login: explica que é preciso entrar antes de pagar');
 
 // perfil sem sessão → entrar
 await page.goto(SITE + '/plataforma/perfil.html');
@@ -128,10 +132,13 @@ await espera(async () => /em uso/.test(await texto('#p-msg')));
 ok(/em uso/.test(await texto('#p-msg')), 'perfil: apelido de outra pessoa recusado com mensagem clara');
 await page.fill('#pf-apelido', 'ana.plantao');
 
-// sair e entrar de novo
+// sair; “Assinar” sem login leva a entrar e volta ao plano escolhido
 await page.click('#p-sair');
 await page.waitForURL(/plataforma\/index\.html/);
-await page.goto(SITE + '/plataforma/entrar.html');
+await espera(async () => /entrar\.html/.test((await page.getAttribute('[data-plano="anual"]', 'href')) || ''));
+await page.click('[data-plano="anual"]');
+await page.waitForURL(/entrar\.html\?volta=/);
+await page.click('[data-aba="entrar"]');
 await page.fill('#en-email', 'ana@exemplo.com');
 await page.fill('#en-senha', 'errada-123');
 await page.click('#f-entrar button[type=submit]');
@@ -139,8 +146,20 @@ await espera(async () => !(await page.isHidden('#e-msg')));
 ok(/incorretos/.test(await texto('#e-msg')), 'entrar: senha errada em português');
 await page.fill('#en-senha', 'senha-boa-123');
 await page.click('#f-entrar button[type=submit]');
-await page.waitForURL(/perfil\.html/);
-ok(true, 'entrar com e-mail e senha');
+await page.waitForURL(/plataforma\/index\.html\?plano=anual#planos/);
+ok(true, 'entrar com e-mail e senha volta ao plano escolhido');
+const uidAna = B.senhas.get('ana@exemplo.com').id;
+await espera(async () => /xcod=/.test((await page.getAttribute('[data-plano="anual"]', 'href')) || ''));
+{
+  const h = new URL(await page.getAttribute('[data-plano="anual"]', 'href'));
+  ok(h.origin + h.pathname === 'https://pagamento.exemplo/anual' && h.searchParams.get('xcod') === uidAna && h.searchParams.get('sck') === uidAna && h.searchParams.get('email') === 'ana@exemplo.com',
+    'landing logado: checkout com o e-mail e o id da conta (xcod/sck)');
+}
+ok(await page.$('.plano.escolhido [data-plano="anual"]') !== null, 'landing: o plano escolhido fica em destaque');
+ok(/ana@exemplo\.com/.test(await texto('#planos-nota')), 'landing logado: diz com qual conta vai pagar');
+await page.locator('#planos').screenshot({ path: OUT + 'r16_planos_logado.png' });
+await page.goto(SITE + '/plataforma/perfil.html');
+await page.waitForSelector('#p-conteudo:not([hidden])');
 
 // esqueci a senha
 await page.click('#p-sair');
@@ -169,16 +188,26 @@ ok(B.log.some(l => l.startsWith('POST /auth/v1/recover')) && B.log.some(l => /re
   ok(B.senhas.get('ana@exemplo.com').senha === 'nova-senha-456', 'nova senha: senha trocada no servidor');
 }
 
-// o jogo logado: linha no menu, plantão registrado e posição no fim
+// o jogo logado com a cobrança ligada no servidor: plantão inteiro pede plano; meio plantão é demonstração
+await B.su(`update public.ajustes set exigir_plano = true`);
 await page.goto(SITE + '/index.html');
 await page.waitForSelector('#inicio:not([hidden])', { timeout: 30000 });
 await espera(async () => !(await page.$eval('#conta-linha', e => e.hidden)));
 ok(/Jogando como ana\.plantao/.test(await texto('#conta-linha')), 'jogo: menu mostra “Jogando como ana.plantao”');
 await page.evaluate(() => localStorage.setItem('upa-graf2', 'leve'));
+await page.click('#op-dur [data-v="720"]');
+await page.click('#comecar');
+await espera(async () => /plano não está ativo/.test(await texto('#conta-linha')));
+ok(/plano não está ativo/.test(await texto('#conta-linha')) && /meio plantão continua grátis/.test(await texto('#conta-linha')) && await page.isVisible('#inicio'), 'cobrança ligada: plantão inteiro sem plano fica no menu com o aviso');
+await page.locator('#inicio').screenshot({ path: OUT + 'r16_trava.png' });
+ok((await B.su(`select count(*)::int n from public.partidas`)).rows[0].n === 0, 'cobrança ligada: nada registrado no servidor');
+await page.click('#op-dur [data-v="360"]');
 await page.click('#comecar');
 await espera(async () => (await B.su(`select count(*)::int n from public.partidas`)).rows[0].n === 1);
+ok(await page.isVisible('#hud'), 'cobrança ligada: meio plantão começa (demonstração)');
+await B.su(`update public.ajustes set exigir_plano = false`);
 const part = (await B.su(`select id, dur, ritmo, versao_jogo from public.partidas`)).rows[0];
-ok(part && part.dur === 360 && part.ritmo === '1' && part.versao_jogo === 'r15', 'jogo: plantão iniciado no servidor (meio plantão, ritmo normal)');
+ok(part && part.dur === 360 && part.ritmo === '1' && part.versao_jogo === 'r16', 'jogo: plantão iniciado no servidor (meio plantão, ritmo normal)');
 await B.su(`update public.partidas set iniciada_em = now() - interval '200 seconds'`);
 await page.evaluate(() => { const U = window.UPA; U.S.pontos = 345; U.S.st.atend = 4; U.S.t = U.S.dur - 0.05; U.S.acel = true; });
 await page.waitForSelector('#fim:not([hidden])', { timeout: 30000 });
@@ -211,6 +240,31 @@ ok(/Meio plantão/.test(await texto('#p-hist')) && /no ranking/.test(await texto
 await espera(async () => (await texto('#p-pos-360')) === '1º');
 ok((await texto('#p-pos-360')) === '1º', 'perfil: posição no meio plantão');
 await page.screenshot({ path: OUT + 'r15_perfil.png', fullPage: true });
+
+// volta do checkout: o perfil espera o aviso do pagamento e mostra o plano sozinho
+await page.goto(SITE + '/plataforma/perfil.html?compra=ok');
+await espera(async () => /Pagamento enviado/.test(await texto('#p-msg')));
+ok(/Pagamento enviado/.test(await texto('#p-msg')) && page.url().endsWith('/perfil.html'), 'perfil: volta do checkout avisa e limpa o endereço');
+await B.su(`select * from public.registrar_pagamento('kiwify', 'ev-pg-1', 'order_approved', 'ativar', 'assinatura:pg1', 'anual', null, $1, now(), now() + interval '365 days')`, [uidAna]);
+await espera(async () => /Plano Anual ativo/.test(await texto('#p-msg')), 20000);
+ok(/Plano Anual ativo/.test(await texto('#p-msg')), 'perfil: o plano aparece sozinho quando o pagamento é confirmado');
+ok(/^Anual · ativo, válido até \d\d\/\d\d\/\d{4}$/.test(await texto('#p-plano')) && await page.isVisible('#p-plano-gerir') && await page.isHidden('#p-plano-dica'), 'perfil: plano anual ativo e como cancelar');
+await page.locator('.bloco:has(#p-plano)').screenshot({ path: OUT + 'r16_perfil_plano.png' });
+await B.su(`select * from public.registrar_pagamento('kiwify', 'ev-pg-2', 'subscription_canceled', 'cancelar', 'assinatura:pg1', null, null, null, now() + interval '1 minute', now() + interval '20 days')`);
+await page.reload();
+await espera(async () => /cancelado/.test(await texto('#p-plano')));
+ok(/^Anual · cancelado, acesso até /.test(await texto('#p-plano')) && await page.isHidden('#p-plano-gerir'), 'perfil: assinatura cancelada mostra até quando vale');
+// com plano, o plantão inteiro abre mesmo com a cobrança ligada
+await B.su(`update public.ajustes set exigir_plano = true`);
+await page.goto(SITE + '/index.html');
+await page.waitForSelector('#inicio:not([hidden])', { timeout: 30000 });
+await page.click('#op-dur [data-v="720"]');
+await page.click('#comecar');
+await espera(async () => (await B.su(`select count(*)::int n from public.partidas where dur = 720`)).rows[0].n === 1);
+ok(await page.isVisible('#hud'), 'cobrança ligada: quem tem plano joga o plantão inteiro');
+await B.su(`update public.ajustes set exigir_plano = false`);
+await page.goto(SITE + '/plataforma/perfil.html');
+await page.waitForSelector('#p-conteudo:not([hidden])');
 
 // apagar conta
 await page.click('summary:has-text("Apagar minha conta")');

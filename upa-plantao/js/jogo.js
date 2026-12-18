@@ -694,13 +694,22 @@
     }
     cena.focus();
   };
-  $('#comecar').addEventListener('click', () => {
-    Som.init();
+  const largar = () => {
     Som.chamada();
     U.S = U.estadoNovo(cfg);
     comeca(false);
     // conta e ranking (js/conta.js): opcional, não faz nada sem configuração
     try { if (U.aoComecar) U.aoComecar(U.S.cfg); } catch (e) { console.warn(e); }
+  };
+  $('#comecar').addEventListener('click', () => {
+    Som.init();
+    // trava de plano (js/conta.js): só existe com a plataforma configurada; com a cobrança desligada
+    // no servidor, libera na hora. Sem plataforma, começa exatamente como antes.
+    if (!U.podeComecar) return largar();
+    const b = $('#comecar');
+    b.disabled = true;
+    Promise.resolve().then(() => U.podeComecar(cfg)).catch(e => { console.warn(e); return true; })
+      .then(pode => { b.disabled = false; if (pode && tela !== 'jogo') largar(); });
   });
   const pausa = () => {
     if (tela !== 'jogo' || modalAberto()) return;
