@@ -345,6 +345,7 @@ suas referências. As listas ficam em `js/referencias.js` e `js/referencias2.js`
 | `plataforma/` | Landing page com os planos, login (e-mail e Google), perfil, ranking, termos e privacidade |
 | `supabase/` | Banco de dados da plataforma (migrações SQL), a função que recebe os avisos de pagamento da Hotmart e os testes |
 | `docs/PLATAFORMA.md` | Plano da plataforma: contas, ranking, planos, multijogador e passo a passo para ligar |
+| `docs/hotmart/` | Kit dos produtos na Hotmart: textos para cada campo (`PRODUTOS.md`) e as capas da assinatura e do vitalício |
 | `vendor/three.min.js` | three.js 0.149.0 (MIT), ver `vendor/VERSIONS.txt` |
 
 O progresso de um plantão não é salvo entre visitas; o navegador guarda só o

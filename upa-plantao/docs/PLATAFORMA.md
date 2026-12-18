@@ -258,10 +258,10 @@ Os nomes dos menus seguem a central de ajuda da Hotmart e podem mudar um pouco n
    - ou pela linha de comando: `supabase functions deploy pagamento-webhook --no-verify-jwt`.
 3. Abra `https://<seu-projeto>.supabase.co/functions/v1/pagamento-webhook` no navegador: deve aparecer `{"ok":true,"servico":"pagamento-webhook"}`.
 
-**B. Na Hotmart: produtos e links**
-1. **+ Criar produto** → formato **Assinatura**, por exemplo "Plantão na UPA". Na aba **Precificação**, em **Novo plano**, crie dois planos: "**Mensal**" (R$ 7, periodicidade mensal) e "**Anual**" (R$ 27, periodicidade anual).
+**B. Na Hotmart: produtos e links** (os textos de cada campo e as capas estão em [`docs/hotmart/PRODUTOS.md`](hotmart/PRODUTOS.md))
+1. **+ Criar produto** → formato **Assinatura**, "Plantão na UPA – Assinatura". Na aba **Precificação**, em **Novo plano**, crie dois planos: "**Mensal**" (R$ 7, periodicidade mensal) e "**Anual**" (R$ 27, periodicidade anual).
 2. Crie outro produto, de **pagamento único**, chamado "Plantão na UPA – **Vitalício**" (R$ 97).
-3. Os nomes "Mensal", "Anual" e "Vitalício" já bastam para a função saber qual é qual. Se a Hotmart pedir como o conteúdo é entregue, escolha a entrega fora da Hotmart (área de membros externa ou link próprio) com o endereço `https://jeanferrante.github.io/Jarvis/upa-plantao/plataforma/`. Se ela oferecer página de obrigado ou redirecionamento depois da compra, use `https://jeanferrante.github.io/Jarvis/upa-plantao/plataforma/perfil.html?compra=ok`.
+3. Os nomes "Mensal", "Anual" e "Vitalício" já bastam para a função saber qual é qual. Entrega: **área de membros externa** com `https://jeanferrante.github.io/Jarvis/upa-plantao/plataforma/perfil.html`. Garantia: 7 dias. Página de obrigado: Ferramentas → Configurações de pagamento → aba **Pós-venda** → **Externa** → `https://jeanferrante.github.io/Jarvis/upa-plantao/plataforma/perfil.html?compra=ok`.
 4. Copie os **três links de checkout** (`https://pay.hotmart.com/...`) e me mande. Eu coloco em `plataforma/js/config.js` e, com o código de oferta de cada link (`off=...`), monto o segredo opcional `PLANOS`, que dá o plano pelo código mesmo se um nome mudar.
 
 **C. Na Hotmart: webhook**
