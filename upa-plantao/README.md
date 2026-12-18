@@ -395,7 +395,7 @@ suas referências. As listas ficam em `js/referencias.js` e `js/referencias2.js`
 | `vendor/three.min.js` | three.js 0.149.0 (MIT), ver `vendor/VERSIONS.txt` |
 
 O progresso de um plantão não é salvo entre visitas; o navegador guarda só o
-recorde, as preferências (personagem, altura e peso, gestação, ritmo de chegada, som e qualidade gráfica) e quais casos
+recorde, as preferências (personagem, altura e peso, gestação, ritmo de chegada, som, qualidade gráfica e tema) e quais casos
 você já atendeu.
 
 ## Personagem: altura, peso e gestação
