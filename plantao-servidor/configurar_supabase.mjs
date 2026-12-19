@@ -90,7 +90,12 @@ async function api(metodo, caminho, corpo, { aceita = [] } = {}) {
   try { json = texto ? JSON.parse(texto) : null; } catch (e) { /* resposta sem JSON */ }
   if (!r.ok && !aceita.includes(r.status)) {
     const msg = (json && (json.message || json.error || json.msg)) || texto.slice(0, 300);
-    const e = new Falha(`${metodo} ${caminho.split('?')[0]} → ${r.status}: ${typeof msg === 'string' ? msg : JSON.stringify(msg)}`);
+    const dica = r.status === 401 && API === 'https://api.supabase.com'
+      ? '\n  O Supabase não aceitou o token. Ele precisa ser o da CONTA (Account → Access Tokens, começa com sbp_) e o' +
+        '\n  segredo de rede precisa ter o valor "Bearer sbp_..." (um Bearer só). Um segredo salvo ou trocado depois' +
+        '\n  de a sessão começar só vale numa sessão nova.'
+      : '';
+    const e = new Falha(`${metodo} ${caminho.split('?')[0]} → ${r.status}: ${typeof msg === 'string' ? msg : JSON.stringify(msg)}${dica}`);
     e.status = r.status;
     throw e;
   }
