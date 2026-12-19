@@ -165,6 +165,12 @@
     if (await sessao()) return location.replace(volta());
     const ocupa = (form, on) => form.querySelectorAll('button, input').forEach(e => { e.disabled = on; });
 
+    // Google só aparece depois de ligado no Supabase (config.js, google: true); antes, daria erro ao clicar
+    if (C.google === false) {
+      $('#e-google').hidden = true;
+      const ou = $('#e-google').nextElementSibling;
+      if (ou && ou.classList.contains('ou')) ou.hidden = true;
+    }
     $('#e-google').addEventListener('click', async () => {
       const { error } = await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: volta() === 'perfil.html' ? url('perfil.html') : volta() } });
       if (error) msg('#e-msg', 'erro', erroPt(error));

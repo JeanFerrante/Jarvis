@@ -2,6 +2,13 @@
 
 Este é o passo a passo para colocar a venda no ar. Cada passo diz quem faz: **você**, nas suas contas, ou **o Claude**, numa sessão nova. Nenhum segredo (token, hottok, senha) entra no repositório nem no chat.
 
+## Situação (19/12/2026)
+
+- **Passos 1 e 2 feitos.** O Supabase está ligado no projeto **UPA** (`arjivxbrrgwftpnkcnga`, região us-east-1), com banco, função do webhook e login configurados. O `config.js` aponta para ele; o botão do Google fica escondido até o passo 7.
+- **URL do webhook para a Hotmart:** `https://arjivxbrrgwftpnkcnga.supabase.co/functions/v1/pagamento-webhook`
+- **Falta:** os passos 3 (hottok), 4 (webhook na Hotmart), 5 (endereços dos produtos), 6 (ligar a cobrança), 7 (Google) e 9 (termos).
+- Os comandos `--verificar` e `--ligar-cobranca` acham o projeto pelo `config.js`, sem precisar dizer o nome.
+
 ## Os dois endereços
 
 | Endereço | O que é | Muda daqui em diante? |
@@ -76,7 +83,7 @@ Ele pode rodar de novo sem estragar nada.
 ## Passo 3 · Hottok (você, 2 minutos)
 
 1. Na Hotmart: **Ferramentas → Webhook (API e notificações)** → aba **Autenticação** → copie o **Hottok de verificação**.
-2. No Supabase: projeto `plantao-na-upa` → **Edge Functions → Secrets** → **Add new secret**. Nome `HOTMART_HOTTOK`, valor: o hottok. Salve.
+2. No Supabase: projeto **UPA** → **Edge Functions → Secrets** → **Add new secret**. Nome `HOTMART_HOTTOK`, valor: o hottok. Salve.
 
 Sem esse segredo a função responde erro e a Hotmart tenta de novo mais tarde; nada se perde.
 
@@ -84,7 +91,7 @@ Sem esse segredo a função responde erro e a Hotmart tenta de novo mais tarde; 
 
 1. **Ferramentas → Webhook → + Cadastrar Webhook**:
    - **Nome:** Plantão na UPA
-   - **URL:** `https://<ref-do-projeto>.supabase.co/functions/v1/pagamento-webhook` (o script mostra a URL exata no fim)
+   - **URL:** `https://arjivxbrrgwftpnkcnga.supabase.co/functions/v1/pagamento-webhook`
    - **Versão:** **2.0.0**
    - **Produtos:** os dois ("Plantão na UPA – Assinatura" e "Plantão na UPA – Vitalício")
 2. Marque os eventos:
@@ -135,8 +142,9 @@ Muita gente prefere "Entrar com Google", e esse login não depende de e-mail.
    - crie um projeto;
    - em **APIs e serviços → Tela de permissão OAuth**, escolha o tipo **Externo** e use o nome "Plantão na UPA";
    - em **Credenciais → Criar credenciais → ID do cliente OAuth**, escolha **Aplicativo da Web**.
-2. **URI de redirecionamento autorizado:** `https://<ref-do-projeto>.supabase.co/auth/v1/callback`
+2. **URI de redirecionamento autorizado:** `https://arjivxbrrgwftpnkcnga.supabase.co/auth/v1/callback`
 3. No Supabase: **Authentication → Sign In / Providers → Google** → ligue, cole o **Client ID** e o **Client Secret** e salve.
+4. Peça ao Claude para rodar `node plantao-servidor/configurar_supabase.mjs` de novo: ele mostra o botão do Google no site (`google: true` no `config.js`).
 
 ## Passo 8 · E-mails da conta (você, quando tiver domínio)
 

@@ -5,8 +5,8 @@
 window.UPA_PLATAFORMA = {
   // Supabase → Project Settings → API. A chave aqui é a PÚBLICA ("anon" ou "publishable").
   // Nunca coloque a service_role (ou "secret") neste arquivo: ele é público.
-  supabaseUrl: '',
-  supabaseChave: '',
+  supabaseUrl: 'https://arjivxbrrgwftpnkcnga.supabase.co',
+  supabaseChave: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFyaml2eGJycmd3ZnRwbmtjbmdhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2NDIyNjMsImV4cCI6MjExMzIxODI2M30._ViBwtH8hWsELK1SSjDNOGm494P6ADIHoYfAk6tOHlI',
 
   // Links de checkout da Hotmart, um por plano. Quem está logado vai para o pagamento com o e-mail já
   // preenchido e o id da conta no link (xcod), para a compra cair na conta certa.
@@ -19,6 +19,10 @@ window.UPA_PLATAFORMA = {
   // Teste grátis: quantos meios plantões completos cada navegador joga sem plano (0 = sem limite).
   // Só vale com a cobrança ligada no Supabase (tabela ajustes: exigir_plano e demo_meio_plantao).
   testeGratis: 1,
+
+  // Botão "Continuar com o Google" na página de entrar. Fica escondido até o Google ser ligado no Supabase
+  // (Authentication → Providers → Google); o configurar_supabase.mjs acerta este valor sozinho.
+  google: false,
 
   // Para quem estiver logado: enviar a pontuação e mostrar a posição no fim do plantão.
   rankingNoJogo: true

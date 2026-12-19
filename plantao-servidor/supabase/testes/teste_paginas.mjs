@@ -6,6 +6,7 @@
 // npm i --no-save @electric-sql/pglite playwright  &&  node teste_paginas.mjs
 import { createRequire } from 'node:module';
 import os from 'node:os';
+import fs from 'node:fs';
 import { criaBanco, backend, URL_FALSA, CONFIG_LIGADA } from './falso.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -24,9 +25,12 @@ const vigia = (page, erros, externas) => {
   page.on('request', r => { const u = r.url(); if (!u.startsWith(SITE) && !/fonts\.(googleapis|gstatic)\.com/.test(u) && !u.startsWith('data:')) externas.push(u); });
 };
 
-// ============ 1) DESLIGADA: config vazia, como está publicado
+// ============ 1) DESLIGADA: config com o Supabase em branco (como antes de ligar)
+const CONFIG_VAZIA = fs.readFileSync(new URL('../../../plantao/js/config.js', import.meta.url), 'utf8')
+  .replace(/(supabaseUrl\s*:\s*)'[^']*'/, "$1''").replace(/(supabaseChave\s*:\s*)'[^']*'/, "$1''");
 {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+  await ctx.route(SITE + '/js/config.js', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: CONFIG_VAZIA }));
   const page = await ctx.newPage();
   const erros = [], externas = [], locais = [];
   vigia(page, erros, externas);
