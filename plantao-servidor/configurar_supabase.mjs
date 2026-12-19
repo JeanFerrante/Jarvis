@@ -106,8 +106,22 @@ const sql = async (ref, query) => (await api('POST', `/v1/projects/${ref}/databa
 const refDe = p => p.ref || p.id;
 
 // ------------------------------------------------------------------ 1. projeto
+// Projeto já ligado ao site: o endereço gravado no config.js manda (o nome só vale para criar ou com --projeto).
+async function refDoConfig() {
+  try {
+    const m = (await readFile(CONFIG, 'utf8')).match(/supabaseUrl\s*:\s*'https:\/\/([a-z0-9]{20})\.supabase\.co/);
+    return m ? m[1] : null;
+  } catch (e) { return null; }
+}
+
 async function achaProjeto() {
   const lista = (await api('GET', '/v1/projects')).json || [];
+  const ref = opc('projeto') ? null : await refDoConfig();
+  if (ref) {
+    const p = lista.find(x => refDe(x) === ref);
+    if (p) return p;
+    throw new Falha(`o config.js aponta para o projeto ${ref}, que esta conta não encontra. Use --projeto NOME.`);
+  }
   return lista.find(p => p.name === NOME) || null;
 }
 
@@ -230,7 +244,7 @@ async function chavePublica(ref) {
   return k.api_key;
 }
 
-async function gravaConfig(url, chave) {
+async function gravaConfig(url, chave, google) {
   let s = await readFile(CONFIG, 'utf8');
   const troca = (campo, valor) => {
     const re = new RegExp(`(${campo}\\s*:\\s*)'[^']*'`);
@@ -239,8 +253,10 @@ async function gravaConfig(url, chave) {
   };
   troca('supabaseUrl', url);
   troca('supabaseChave', chave);
+  // botão do Google na página de entrar: só aparece com o Google ligado no Supabase
+  if (/google\s*:\s*(true|false)/.test(s)) s = s.replace(/(google\s*:\s*)(true|false)/, `$1${google ? 'true' : 'false'}`);
   await writeFile(CONFIG, s);
-  info(`${path.relative(process.cwd(), CONFIG) || CONFIG}: supabaseUrl e supabaseChave preenchidos`);
+  info(`${path.relative(process.cwd(), CONFIG) || CONFIG}: supabaseUrl e supabaseChave preenchidos; botão do Google ${google ? 'visível' : 'escondido até ligar o Google'}`);
 }
 
 // ------------------------------------------------------------------ verificar e interruptor
@@ -271,7 +287,7 @@ async function interruptor(ref, ligar) {
 // ------------------------------------------------------------------ principal
 async function principal() {
   console.log(`Plantão na UPA · Supabase (${API === 'https://api.supabase.com' ? 'api.supabase.com' : API})`);
-  passo(`projeto "${NOME}"`);
+  passo(`projeto ${opc('projeto') || !(await refDoConfig()) ? `"${NOME}"` : `do config.js (${await refDoConfig()})`}`);
   let p = await achaProjeto();
   if (!p && (tem('verificar') || tem('ligar-cobranca') || tem('desligar-cobranca'))) throw new Falha(`não existe projeto "${NOME}". Rode sem opções para criar.`);
   if (!p) { info(`não existe; criando em ${REGIAO}...`); p = await criaProjeto(); }
@@ -306,7 +322,7 @@ async function principal() {
   passo('login');
   const login = await ajustaLogin(ref);
   passo('site');
-  await gravaConfig(URL_PROJETO, await chavePublica(ref));
+  await gravaConfig(URL_PROJETO, await chavePublica(ref), login.google);
 
   const webhook = `${URL_PROJETO}/functions/v1/${SLUG}`;
   console.log('\nPronto. O que falta (LANCAMENTO.md explica cada um):');

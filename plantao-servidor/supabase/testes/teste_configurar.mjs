@@ -17,7 +17,9 @@ const SCRIPT = new URL('../../configurar_supabase.mjs', import.meta.url).pathnam
 const FUNCAO = fs.readFileSync(new URL('../functions/pagamento-webhook/index.ts', import.meta.url), 'utf8');
 const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'cfg-'));
 const CONFIG = path.join(pasta, 'config.js');
-fs.copyFileSync(new URL('../../../plantao/js/config.js', import.meta.url), CONFIG);
+// cópia do config.js de verdade, com o Supabase em branco (como antes de ligar)
+fs.writeFileSync(CONFIG, fs.readFileSync(new URL('../../../plantao/js/config.js', import.meta.url), 'utf8')
+  .replace(/(supabaseUrl\s*:\s*)'[^']*'/, "$1''").replace(/(supabaseChave\s*:\s*)'[^']*'/, "$1''"));
 
 const db = new PGlite();
 await db.exec(`
@@ -132,6 +134,7 @@ const cfg = fs.readFileSync(CONFIG, 'utf8');
 ok(cfg.includes(`supabaseUrl: 'https://${REF}.supabase.co'`) && cfg.includes(`supabaseChave: '${ANON}'`), 'config.js recebe a URL e a chave anon');
 ok(!cfg.includes(SERVICE) && !r.saida.includes(SERVICE), 'a service_role não vai para o config.js nem aparece na tela');
 ok(cfg.includes("vitalicio: 'https://pay.hotmart.com/G109051937C?off=j9vhvxp4'") && cfg.includes('testeGratis: 1'), 'o resto do config.js fica igual');
+ok(cfg.includes('google: false'), 'sem Google ligado no Supabase, o botão do Google fica escondido');
 ok(r.saida.includes(`https://${REF}.supabase.co/functions/v1/pagamento-webhook`), 'mostra a URL do webhook para a Hotmart');
 ok(r.saida.includes('HOTMART_HOTTOK'), 'avisa que falta o hottok');
 ok(E.semToken === 0, 'manda o token (de mentira, trocado pelo proxy) em todo pedido');
@@ -161,12 +164,23 @@ ok(r.codigo === 0 && (await db.query('select exigir_plano from public.ajustes'))
 // ------------------------------------------------------------------ hottok pelo ambiente, caminho antigo, SMTP
 E.deployQuebrado = true;
 E.auth.smtp_host = 'smtp.exemplo.com';
+E.auth.external_google_enabled = true;
 r = await roda([], { HOTMART_HOTTOK: 'hottok-secreto-123' });
 ok(r.codigo === 0 && E.segredos.HOTMART_HOTTOK === 'hottok-secreto-123', 'HOTMART_HOTTOK do ambiente vai para os segredos da função');
 ok(!r.saida.includes('hottok-secreto-123'), 'o hottok não aparece na tela');
 ok(E.funcao.caminho === 'antigo' && E.funcao.codigo === FUNCAO && E.funcao.verify_jwt === false, 'sem o deploy por arquivos, usa o caminho antigo da API (ainda sem JWT)');
 ok(E.auth.mailer_autoconfirm === false, 'com SMTP próprio, o cadastro volta a pedir confirmação');
+ok(fs.readFileSync(CONFIG, 'utf8').includes('google: true'), 'com o Google ligado no Supabase, o botão do Google aparece');
 ok(!/HOTMART_HOTTOK com o hottok/.test(r.saida), 'com o hottok configurado, não pede de novo');
+
+// ------------------------------------------------------------------ config.js apontando para projeto que não existe
+const cfgAntes = fs.readFileSync(CONFIG, 'utf8');
+fs.writeFileSync(CONFIG, cfgAntes.replace(`https://${REF}.supabase.co`, 'https://zzzzzzzzzzzzzzzzzzzz.supabase.co'));
+r = await roda(['--verificar']);
+ok(r.codigo === 1 && /zzzzzzzzzzzzzzzzzzzz/.test(r.saida) && E.criacoes === 1, 'config.js com projeto desconhecido: para sem criar outro');
+fs.writeFileSync(CONFIG, cfgAntes);
+r = await roda(['--verificar']);
+ok(r.codigo === 0 && r.saida.includes(`do config.js (${REF})`), 'com o config.js preenchido, acha o projeto pelo endereço');
 
 // ------------------------------------------------------------------ sem conexão
 r = await roda(['--verificar'], { SUPABASE_API: 'http://127.0.0.1:9' });
