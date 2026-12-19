@@ -698,13 +698,12 @@
     Som.chamada();
     U.S = U.estadoNovo(cfg);
     comeca(false);
-    // conta e ranking (js/conta.js): opcional, não faz nada sem configuração
+    // gancho opcional para uma plataforma externa (conta, ranking); sem ela, não faz nada
     try { if (U.aoComecar) U.aoComecar(U.S.cfg); } catch (e) { console.warn(e); }
   };
   $('#comecar').addEventListener('click', () => {
     Som.init();
-    // trava de plano (js/conta.js): só existe com a plataforma configurada; com a cobrança desligada
-    // no servidor, libera na hora. Sem plataforma, começa exatamente como antes.
+    // gancho opcional para uma plataforma externa decidir se o plantão pode começar; sem ela, começa na hora.
     if (!U.podeComecar) return largar();
     const b = $('#comecar');
     b.disabled = true;

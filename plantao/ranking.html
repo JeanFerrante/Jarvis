@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="index">
+<title>Ranking do plantão</title>
+<script>try{var t=JSON.parse(localStorage.getItem('upa-tema'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<meta name="claude:search" content="Ranking público do Plantão na UPA: melhores pontuações de cada jogador no meio plantão e no plantão inteiro, no geral e no mês, com apelido, faculdade, pontos, atendimentos, nota média e ritmo de chegada. Tabela com abas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/plataforma.css">
+</head>
+<body data-pagina="ranking">
+<header class="topo">
+  <a class="marca" href="index.html"><i aria-hidden="true"></i>Plantão na UPA</a>
+  <nav aria-label="Principal">
+    <a href="index.html#como">Como funciona</a>
+    <a href="index.html#planos">Planos</a>
+    <a href="ranking.html" aria-current="page">Ranking</a>
+    <a href="index.html#perguntas">Perguntas</a>
+    <a href="entrar.html" class="conta" data-conta>Entrar</a>
+  </nav>
+</header>
+<main>
+<section class="band">
+  <div class="dentro">
+    <h1>Ranking</h1>
+    <p class="suave">Melhor pontuação de cada pessoa. Ritmos de chegada mais rápidos trazem mais pacientes; o ritmo aparece ao lado de cada linha.</p>
+    <div class="abas" role="tablist" aria-label="Duração">
+      <button type="button" role="tab" data-dur="360" aria-selected="true">Meio plantão</button>
+      <button type="button" role="tab" data-dur="720" aria-selected="false">Plantão inteiro</button>
+    </div>
+    <div class="abas" role="tablist" aria-label="Período">
+      <button type="button" role="tab" data-periodo="geral" aria-selected="true">Geral</button>
+      <button type="button" role="tab" data-periodo="mes" aria-selected="false">Este mês</button>
+    </div>
+    <h2 id="r-titulo" style="margin-top:18px">Meio plantão · geral</h2>
+    <p class="msg info" id="r-minha" hidden></p>
+    <div class="tabela">
+      <table class="stack">
+        <thead><tr><th>#</th><th>Apelido</th><th>Faculdade</th><th class="n">Pontos</th><th class="n">Atend.</th><th class="n">Média</th><th>Chegada</th><th>Data</th></tr></thead>
+        <tbody id="r-corpo"><tr><td colspan="8" class="vazio">Carregando…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="rodape band">
+  <div class="dentro">
+    <p>Plantão na UPA · jogo educativo com pacientes e unidade fictícios; não substitui protocolos nem avaliação médica.</p>
+    <nav aria-label="Rodapé">
+      <a href="jogo/index.html">Jogar</a>
+      <a href="ranking.html">Ranking</a>
+      <a href="termos.html">Termos de uso</a>
+      <a href="privacidade.html">Privacidade</a>
+    </nav>
+  </div>
+</footer>
+<script src="js/config.js"></script>
+<script src="js/plataforma.js" defer></script>
+</body>
+</html>

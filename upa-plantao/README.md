@@ -387,11 +387,6 @@ suas referências. As listas ficam em `js/referencias.js` e `js/referencias2.js`
 | `js/atores.js` | Pacientes e equipe em 3D, ambulância com sirene e trânsito |
 | `js/jogo.js` | Laço principal, câmera, controles, HUD e telas |
 | `js/feedback.js` | Opinião de quem testou, no fim do plantão e na pausa (WhatsApp, e-mail ou copiar) |
-| `js/conta.js` | Ponte opcional com a conta, o ranking e a trava de plano; sem configuração não faz nada |
-| `plataforma/` | Landing page com os planos, login (e-mail e Google), perfil, ranking, termos e privacidade |
-| `supabase/` | Banco de dados da plataforma (migrações SQL), a função que recebe os avisos de pagamento da Hotmart e os testes |
-| `docs/PLATAFORMA.md` | Plano da plataforma: contas, ranking, planos, multijogador e passo a passo para ligar |
-| `docs/hotmart/` | Kit dos produtos na Hotmart: textos para cada campo (`PRODUTOS.md`) e as capas da assinatura e do vitalício |
 | `vendor/three.min.js` | three.js 0.149.0 (MIT), ver `vendor/VERSIONS.txt` |
 
 O progresso de um plantão não é salvo entre visitas; o navegador guarda só o
@@ -407,24 +402,6 @@ e o quadril, engrossa braços e pernas e, do sobrepeso em diante, ganha barriga
 por baixo do jaleco aberto. Os padrões (174 cm e 68 kg; 167 cm e 63 kg) dão o
 corpo de antes. Para a médica há ainda a opção **grávida**, com barriga de
 terceiro trimestre. Tudo fica salvo só no navegador.
-
-## Plataforma: conta, ranking e planos
-
-Em paralelo ao jogo, a pasta `plataforma/` tem a página de vendas (planos
-mensal R$ 7, anual R$ 27 e vitalício R$ 97), login com e-mail e senha ou com o
-Google, perfil e ranking do meio plantão e do plantão inteiro. O banco fica no
-Supabase (`supabase/migrations/0001_plataforma.sql` e `0002_pagamentos.sql`).
-Enquanto `plataforma/js/config.js` estiver vazio, a plataforma fica desligada e
-o jogo segue aberto e igual, sem login.
-
-O pagamento é pela Hotmart: os botões da landing levam ao checkout com o
-e-mail e o id da conta, e a função `supabase/functions/pagamento-webhook`
-recebe o aviso de cada pagamento (webhook 2.0.0), confere o hottok e ativa,
-renova, cancela ou estorna o plano. O botão de teste do webhook na Hotmart é
-reconhecido e não cria plano. A
-cobrança só vale quando ligada no Supabase (tabela `ajustes`, `exigir_plano`),
-e mesmo assim o meio plantão segue grátis como demonstração. O plano completo
-e o passo a passo para ligar estão em `docs/PLATAFORMA.md` (seções 9 e 16).
 
 ## Aviso
 

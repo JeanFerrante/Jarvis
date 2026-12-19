@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plantão na UPA · simulador 3D de plantão para estudantes de Medicina</title>
+<script>try{var t=JSON.parse(localStorage.getItem('upa-tema'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<meta name="claude:search" content="Página de vendas do Plantão na UPA, jogo 3D de simulação de plantão médico para estudantes de Medicina. Botão para jogar o meio plantão grátis sem cadastro, telas reais do jogo (sala de espera, reanimação com 5H e 5T, raio-X real, ficha do paciente, painel de desempenho), como funciona, comparação do teste grátis com a assinatura, três planos da Hotmart (mensal R$ 7, anual R$ 27, vitalício R$ 97), garantia de 7 dias e perguntas frequentes.">
+<meta name="description" content="Jogo 3D para estudantes de Medicina: seja o plantonista de uma UPA 24h, classifique o risco, peça exames com imagens reais, prescreva, reanime e decida o destino. Jogue o meio plantão grátis, sem cadastro.">
+<link rel="canonical" href="https://jeanferrante.github.io/Jarvis/plantao/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Plantão na UPA">
+<meta property="og:title" content="Plantão na UPA: faça seu primeiro plantão antes do plantão de verdade">
+<meta property="og:description" content="Simulador 3D de plantão para estudantes de Medicina: 94 casos, exames com imagens reais, RCP com 5H e 5T e lista de estudos. Jogue o meio plantão grátis.">
+<meta property="og:url" content="https://jeanferrante.github.io/Jarvis/plantao/">
+<meta property="og:image" content="https://jeanferrante.github.io/Jarvis/plantao/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Plantão na UPA: simulador 3D de plantão para estudantes de Medicina. Jogue o meio plantão grátis.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#08302b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2308302b'/%3E%3Ccircle cx='16' cy='32' r='8' fill='%23e02424'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23f2c200'/%3E%3Ccircle cx='48' cy='32' r='8' fill='%232e9e44'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/plataforma.css">
+</head>
+<body data-pagina="landing" class="com-barra">
+<header class="topo">
+  <a class="marca" href="index.html"><i aria-hidden="true"></i>Plantão na UPA</a>
+  <nav aria-label="Principal">
+    <a href="#como">Como funciona</a>
+    <a href="#recursos">O que tem</a>
+    <a href="#planos">Planos</a>
+    <a href="#perguntas">Perguntas</a>
+    <a href="entrar.html" class="conta" data-conta>Entrar</a>
+    <a href="jogo/index.html?gratis=1" class="cta-topo">Teste grátis</a>
+  </nav>
+</header>
+
+<main>
+  <section class="heroi band">
+    <div class="dentro">
+      <div>
+        <span class="selo">Simulador 3D de plantão para estudantes de Medicina</span>
+        <h1>Faça seu primeiro plantão de UPA antes do plantão de verdade</h1>
+        <p class="lead">Você é o plantonista da UPA 24h Vila Esperança. A espera enche, o SAMU chega com uma parada cardíaca e cada decisão é sua: classificar o risco, examinar, pedir exames, prescrever e decidir quem vai para casa, quem fica em observação e quem precisa de vaga.</p>
+        <div class="bts">
+          <a class="bt pri grande" href="jogo/index.html?gratis=1" data-cta="heroi">Jogar o meio plantão grátis</a>
+          <a class="bt sec" href="#planos">Ver os planos</a>
+        </div>
+        <ul class="micro" aria-label="Sobre o teste grátis">
+          <li>Sem cadastro</li><li>Sem cartão</li><li>No navegador do computador ou do celular</li>
+        </ul>
+      </div>
+      <figure>
+        <img src="img/jogo-espera.jpg" width="1440" height="810" fetchpriority="high" alt="Tela do jogo: a médica de jaleco na sala de espera da UPA, com pacientes identificados pela cor da pulseira, a lista de pacientes e o radar">
+        <figcaption>Tela real do jogo, no navegador.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band" aria-label="O jogo em números">
+    <div class="dentro numeros">
+      <div><b>94</b><span>casos clínicos de urgência e emergência</span></div>
+      <div><b>110</b><span>medicações para prescrever, com busca</span></div>
+      <div><b>26</b><span>exames, com 28 imagens reais de raio-X, tomografia e ultrassom</span></div>
+      <div><b>198</b><span>referências e diretrizes citadas no feedback dos casos</span></div>
+    </div>
+  </section>
+
+  <section class="band fundo2">
+    <div class="dentro">
+      <h2>Por que um jogo, e não mais uma lista de questões</h2>
+      <div class="cartoes3">
+        <article><h3>No plantão, ninguém te dá as alternativas</h3><p>Na prova, a resposta certa está entre cinco. Aqui você decide o que perguntar, o que examinar, que exame pedir e o que prescrever, do zero.</p></article>
+        <article><h3>Fila, tempo e prioridade de verdade</h3><p>Os graves pioram enquanto esperam e quem espera demais vai embora. Você treina o que mais pesa no primeiro plantão: saber quem atender primeiro.</p></article>
+        <article><h3>Erre aqui, não no paciente</h3><p>Dose errada, exame sem indicação, alta precoce: cada caso fecha com a nota, o que faltou, a pérola clínica e as referências usadas.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="como">
+    <div class="dentro">
+      <h2>Um plantão inteiro, do acolhimento ao destino</h2>
+      <ol class="passos">
+        <li><i style="background:var(--vermelho)"></i><div><h3>Classifique o risco</h3><p>Atenda na recepção, na triagem ou na maca do SAMU. A pulseira segue o Protocolo de Manchester e os graves pioram com o tempo.</p></div></li>
+        <li><i style="background:var(--laranja)"></i><div><h3>Examine e peça exames</h3><p>Anamnese, sinais vitais e exame físico. Os resultados saem no tempo do plantão, com imagens reais e laudo.</p></div></li>
+        <li><i style="background:var(--amarelo)"></i><div><h3>Prescreva e faça procedimentos</h3><p>Mais de cem medicações, intubação, drenagem torácica, cardioversão e reanimação com o ritmo no monitor.</p></div></li>
+        <li><i style="background:var(--verde)"></i><div><h3>Decida o destino e aprenda</h3><p>Alta, observação ou vaga pela regulação. Cada caso fecha com nota, pérola clínica e referências.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band fundo2" id="recursos">
+    <div class="dentro recursos">
+      <div class="lado">
+        <img src="img/jogo-rcp.jpg" width="1280" height="860" loading="lazy" alt="Tela da reanimação: monitor com o ritmo, barra de frequência das compressões, botões de choque e de adrenalina e o quadro das causas reversíveis 5 H e 5 T com POCUS e gasometria">
+        <div>
+          <h2>Reanimação com o ritmo no monitor e os 5 H e 5 T</h2>
+          <ul class="lista-check">
+            <li>Comprima no ritmo certo (100 a 120 por minuto) e cheque o ritmo a cada ciclo.</li>
+            <li>Choque na FV e na TV sem pulso; adrenalina e amiodarona na hora certa.</li>
+            <li>Procure a causa com POCUS na pausa e gasometria com eletrólitos.</li>
+            <li>Corrija: descompressão, pericardiocentese, volume, antídotos, trombolítico. Tratar às cegas custa pontos.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="lado inverte">
+        <figure>
+          <img src="img/jogo-raiox.jpg" width="1280" height="760" loading="lazy" alt="Visor de exames do jogo com um raio-X de tórax real mostrando pneumotórax à direita, o laudo e o botão para mostrar os achados">
+          <figcaption>Imagem do exame: Hellerhoff, Wikimedia Commons, CC BY-SA 3.0.</figcaption>
+        </figure>
+        <div>
+          <h2>Exames com imagens reais</h2>
+          <ul class="lista-check">
+            <li>Raio-X, tomografia, ultrassom e POCUS de bancos didáticos, com o crédito de cada autor.</li>
+            <li>Procure a alteração antes de ligar os achados marcados na imagem.</li>
+            <li>Laudo de cada exame, no tempo que ele levaria no plantão.</li>
+            <li>Exame sem indicação tira pontos: peça o que muda a conduta.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="lado">
+        <img src="img/jogo-ficha.jpg" width="1440" height="810" loading="lazy" alt="Ficha do paciente aberta na aba de exames, com busca e lista de exames à beira-leito">
+        <div>
+          <h2>Prontuário completo, como no plantão</h2>
+          <ul class="lista-check">
+            <li>Anamnese, sinais vitais, exame físico, exames, prescrição, hipótese e destino.</li>
+            <li>Os sinais vitais mudam com a sua conduta: o paciente melhora ou piora.</li>
+            <li>Meio plantão (19h à 1h) ou plantão inteiro (19h às 7h), com ritmo de chegada ajustável.</li>
+            <li>Seu personagem: médico ou médica, tom de pele, altura e peso, e a opção de médica grávida.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="lado inverte">
+        <img src="img/jogo-painel.jpg" width="1280" height="860" loading="lazy" alt="Painel de desempenho com os pontos do plantão, atendimentos, nota média e barras de desempenho por área: diagnóstico, medicações, exames, destino, espera e reanimação">
+        <div>
+          <h2>Painel de desempenho e lista de estudos</h2>
+          <ul class="lista-check">
+            <li>No fim do plantão, veja o que acertou e o que errou em cada área do atendimento.</li>
+            <li>Uma lista de estudos dos seus erros, com explicação, conduta esperada e o que ler.</li>
+            <li>Copie a lista inteira ou um tema e cole no seu caderno, no Notion ou onde quiser.</li>
+            <li>Tema claro ou escuro, no computador e no celular.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band faixa-cta">
+    <div class="dentro">
+      <div>
+        <h2>Teste antes de pagar: o primeiro meio plantão é grátis</h2>
+        <p>Seis horas de plantão, das 19h à 1h, com todos os recursos do jogo. Sem cadastro e sem cartão. Se gostar, continue com um plano.</p>
+      </div>
+      <a class="bt pri grande" href="jogo/index.html?gratis=1" data-cta="faixa">Jogar o meio plantão grátis</a>
+    </div>
+  </section>
+
+  <section class="band" id="planos">
+    <div class="dentro">
+      <h2>Escolha seu plano</h2>
+      <p class="suave">O jogo completo em todos os planos: plantão inteiro, todos os casos, ranking e histórico. Muda só o tempo de acesso.</p>
+      <div class="planos">
+        <article class="plano">
+          <h3>Mensal</h3>
+          <div class="preco">R$ 7 <small>por mês</small></div>
+          <p class="eq">Para experimentar sem compromisso. Cancele quando quiser.</p>
+          <ul class="lista-check">
+            <li>Plantão inteiro e meio plantão sem limite</li>
+            <li>Todos os 94 casos e as atualizações</li>
+            <li>Ranking e histórico dos seus plantões</li>
+          </ul>
+          <a class="bt teal" data-plano="mensal" aria-disabled="true">Em breve</a>
+        </article>
+        <article class="plano destaque">
+          <span class="etiqueta">Melhor custo-benefício</span>
+          <h3>Anual</h3>
+          <div class="preco">R$ 27 <small>por ano</small></div>
+          <p class="eq"><b>R$ 2,25 por mês</b>: 68% a menos que 12 meses do mensal.</p>
+          <ul class="lista-check">
+            <li>Plantão inteiro e meio plantão sem limite</li>
+            <li>Todos os 94 casos e as atualizações</li>
+            <li>Ranking e histórico dos seus plantões</li>
+          </ul>
+          <a class="bt pri" data-plano="anual" aria-disabled="true">Em breve</a>
+        </article>
+        <article class="plano">
+          <h3>Vitalício</h3>
+          <div class="preco">R$ 97 <small>uma vez</small></div>
+          <p class="eq">Pague uma vez e jogue para sempre, sem renovação.</p>
+          <ul class="lista-check">
+            <li>Plantão inteiro e meio plantão sem limite</li>
+            <li>Todos os casos e as atualizações futuras</li>
+            <li>Ranking e histórico dos seus plantões</li>
+          </ul>
+          <a class="bt teal" data-plano="vitalicio" aria-disabled="true">Em breve</a>
+        </article>
+      </div>
+      <p class="msg info" id="planos-nota">As assinaturas abrem em breve. Enquanto isso, o jogo está aberto: comece pelo meio plantão grátis.</p>
+      <div class="confianca">
+        <div class="garantia"><b>Garantia de 7 dias</b><span>Não gostou? Peça o reembolso integral em até 7 dias da compra, direto na <span data-provedor>Hotmart</span>.</span></div>
+        <div><b>Pagamento seguro</b><span>No checkout da <span data-provedor>Hotmart</span>, com cartão, Pix e as outras formas que ele oferecer. Não vemos os dados do seu cartão.</span></div>
+        <div><b>Acesso na hora</b><span>Assine com a sua conta aberta e o plano aparece no seu perfil assim que o pagamento é aprovado.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band fundo2" aria-labelledby="comp-tit">
+    <div class="estreito">
+      <h2 id="comp-tit">Teste grátis ou plano?</h2>
+      <div class="tabela">
+        <table class="comparacao">
+          <thead><tr><th scope="col"></th><th scope="col">Teste grátis</th><th scope="col">Com plano</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Meio plantão (19h à 1h)</th><td>1 completo</td><td>Sem limite</td></tr>
+            <tr><th scope="row">Plantão inteiro (19h às 7h)</th><td aria-label="Não">—</td><td aria-label="Sim">✓</td></tr>
+            <tr><th scope="row">Casos, exames, prescrição e RCP</th><td aria-label="Sim">✓</td><td aria-label="Sim">✓</td></tr>
+            <tr><th scope="row">Painel de desempenho e lista de estudos</th><td aria-label="Sim">✓</td><td aria-label="Sim">✓</td></tr>
+            <tr><th scope="row">Ranking e histórico dos plantões</th><td aria-label="Não">—</td><td aria-label="Sim">✓</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="bts centro"><a class="bt pri" href="jogo/index.html?gratis=1" data-cta="tabela">Começar o teste grátis</a><a class="bt sec" href="#planos">Ver os planos</a></div>
+    </div>
+  </section>
+
+  <section class="band" id="perguntas">
+    <div class="estreito faq">
+      <h2>Perguntas frequentes</h2>
+      <details><summary>Para quem é?</summary><p>Para estudantes de Medicina, do ciclo clínico ao internato, e para quem quer revisar condutas de urgência e emergência de um jeito prático.</p></details>
+      <details><summary>O que tem no teste grátis?</summary><p>Um meio plantão completo, das 19h à 1h, com todos os recursos: casos sorteados entre os 94, exames com imagens reais, prescrição, reanimação, painel de desempenho e lista de estudos. Não precisa de cadastro nem de cartão.</p></details>
+      <details><summary>Preciso instalar alguma coisa? Funciona no celular?</summary><p>Não precisa instalar. O jogo abre no navegador do computador ou do celular. No celular, os controles aparecem na tela.</p></details>
+      <details><summary>Como recebo o acesso depois de pagar?</summary><p>Crie sua conta grátis aqui no site e assine com ela aberta: o plano aparece no seu perfil assim que o pagamento é aprovado, em geral em poucos minutos. Se pagar sem estar logado, crie a conta com o mesmo e-mail usado na compra.</p></details>
+      <details><summary>Qual a diferença entre os planos?</summary><p>Nenhuma no jogo: todos liberam tudo. O mensal renova todo mês, o anual renova uma vez por ano e sai por R$ 2,25 ao mês, e o vitalício é um pagamento único, sem renovação.</p></details>
+      <details><summary>Posso cancelar? E se eu não gostar?</summary><p>Sim. A assinatura mensal ou anual pode ser cancelada a qualquer momento na área de compras da <span data-provedor>Hotmart</span> (o link vem no e-mail da compra), e o acesso continua até o fim do período já pago. Em qualquer plano, você tem 7 dias para desistir com reembolso integral (Código de Defesa do Consumidor, art. 49).</p></details>
+      <details><summary>As condutas seguem as diretrizes atuais?</summary><p>Cada caso cita as diretrizes e as referências usadas, como as do Ministério da Saúde e as da AHA de 2025 para a reanimação, e elas aparecem no feedback. As condutas são simplificadas para o jogo: confira sempre as referências e os protocolos da sua instituição.</p></details>
+      <details><summary>Substitui aula, livro ou protocolo?</summary><p>Não. É um jogo educativo, com pacientes e unidade fictícios. Use para treinar o raciocínio e a priorização, e estude pelas referências de cada caso.</p></details>
+      <details><summary>Como funciona o ranking?</summary><p>Vale a melhor pontuação de cada pessoa, separada em meio plantão e plantão inteiro, no geral e no mês. Aparece só o seu apelido e, se quiser, a faculdade e o semestre. Plantões terminados rápido demais ou com números impossíveis ficam de fora.</p></details>
+      <details><summary>O que vocês fazem com os meus dados?</summary><p>O e-mail serve para entrar na conta e para avisos sobre ela. Você pode apagar a conta quando quiser, no seu perfil. Detalhes na <a href="privacidade.html">política de privacidade</a>.</p></details>
+    </div>
+  </section>
+
+  <section class="band faixa-cta final">
+    <div class="dentro">
+      <div>
+        <h2>O plantão começa às 19h</h2>
+        <p>Jogue o primeiro meio plantão de graça agora e veja, no fim, o que estudar.</p>
+      </div>
+      <div class="bts"><a class="bt pri grande" href="jogo/index.html?gratis=1" data-cta="final">Jogar o meio plantão grátis</a><a class="bt sec claro" href="#planos">Ver os planos</a></div>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape band">
+  <div class="dentro">
+    <p>Plantão na UPA · jogo educativo com pacientes e unidade fictícios; não substitui protocolos nem avaliação médica.</p>
+    <nav aria-label="Rodapé">
+      <a href="jogo/index.html?gratis=1">Teste grátis</a>
+      <a href="ranking.html">Ranking</a>
+      <a href="termos.html">Termos de uso</a>
+      <a href="privacidade.html">Privacidade</a>
+    </nav>
+  </div>
+</footer>
+
+<nav class="barra-movel" aria-label="Atalhos">
+  <a class="bt pri" href="jogo/index.html?gratis=1" data-cta="barra">Jogar grátis</a>
+  <a class="bt teal" href="#planos">Planos</a>
+</nav>
+<script src="js/config.js"></script>
+<script src="js/plataforma.js" defer></script>
+</body>
+</html>
