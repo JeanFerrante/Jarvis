@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plantão na UPA</title>
+<script>try{var t=JSON.parse(localStorage.getItem('upa-tema'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<meta name="claude:search" content="Jogo 3D de simulação médica em que você é o plantonista de uma UPA 24h fictícia: anda pelos corredores, chama pacientes, examina, pede exames, prescreve e decide alta, observação ou transferência, enquanto o SAMU chega com emergências. Gráficos low-poly noturnos ao estilo dos jogos 3D da era PS2, com radar, fila de classificação de risco de Manchester e minijogo de reanimação cardiopulmonar. Também conhecido como simulador de pronto-socorro, jogo de médico ou plantão médico.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --papel:light-dark(#ffffff,#161a1f);--tinta:light-dark(#14181d,#e8ecf0);--suave:light-dark(#56606b,#a3adb8);
+  --linha:light-dark(#dde2e7,#2b323a);--fundo2:light-dark(#f1f4f6,#1e242b);--teal:#0d6b5f;--teal2:light-dark(#0d6b5f,#3fb3a2);
+  --alerta:#d7263d;--vermelho:#e02424;--laranja:#f47b20;--amarelo:#f2c200;--verde:#2e9e44;--azul:#1f6fd1;
+  --hud:'Oswald','Arial Narrow',Impact,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#0a0e15;color:var(--tinta);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ffbf3c;outline-offset:2px}
+[hidden]{display:none!important}
+#cena{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#vinheta{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(125% 100% at 50% 46%,transparent 56%,rgba(3,5,10,.42) 100%)}
+
+/* ---------- carregando ---------- */
+#carregando{position:fixed;inset:0;display:grid;place-items:center;background:#0a0e15;color:#e9eef3;z-index:50;font:600 18px var(--hud);letter-spacing:.02em;text-align:center;padding:24px}
+#carregando small{display:block;font:400 14px Inter,sans-serif;color:#9aa6b2;margin-top:6px}
+
+/* ---------- HUD ---------- */
+.hudtxt{color:#fff;font-family:var(--hud);-webkit-text-stroke:5px #0b0d10;paint-order:stroke fill;text-shadow:0 2px 0 #0b0d10}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#relogio{position:absolute;left:max(16px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));line-height:1}
+#hora{font-size:44px;font-weight:700;display:block}
+#turno{font-size:17px;font-weight:500;color:#dfe6ec;display:block;margin-top:4px}
+#pontos{font-size:28px;font-weight:700;color:#9ef0c6;display:block;margin-top:8px}
+#vel{font-size:20px;color:#ffd25a;display:block;margin-top:4px}
+#ritmo-hud{font-size:14px;color:#9fe3d6;display:block;margin-top:2px}
+.dica-op{width:100%;color:var(--suave);font-size:13px;line-height:1.35}
+#radar{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));width:176px;height:176px;border-radius:50%;box-shadow:0 0 0 4px #0b0d10,0 0 0 6px rgba(255,255,255,.55)}
+#fila{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:300px;max-height:calc(100% - 140px);overflow:auto;background:rgba(9,12,16,.78);color:#eef2f5;border-radius:10px;padding:10px 10px 6px;pointer-events:auto;font-size:14px}
+#fila h2{margin:0 0 6px;font:600 18px var(--hud);display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:space-between;align-items:baseline}
+#fila h2 small{font:500 13px Inter,sans-serif;color:#aab5bf}
+#lista{list-style:none;margin:0;padding:0}
+#lista li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 4px;border-top:1px solid rgba(255,255,255,.08);cursor:pointer;border-radius:6px}
+#lista li:hover,#lista li.sel{background:rgba(255,255,255,.08)}
+#lista .chip{width:10px;height:30px;border-radius:3px}
+#lista b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lista span{color:#aab5bf;font-size:13px}
+#lista em{font-style:normal;font-size:13px;text-align:right;white-space:nowrap}
+#lista em.atr{color:#ff8a8a;font-weight:600}
+#lista em.ok{color:#9ef0c6;font-weight:600}
+#lista .vazia{display:block;color:#aab5bf;padding:6px 2px;cursor:default}
+#etiquetas{position:absolute;inset:0;overflow:hidden;z-index:0}
+.etq{position:absolute;left:0;top:0;transform-origin:50% 100%;display:flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border-radius:7px;background:rgba(9,12,16,.8);color:#fff;font:600 14px/1.25 Inter,sans-serif;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.35);margin-top:-6px}
+.etq i{width:7px;align-self:stretch;min-height:20px;border-radius:4px;background:var(--c)}
+.etq em{font-style:normal;font-weight:500;color:#c9d2da}
+.etq small{font:700 11px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--c);padding-left:2px}
+.etq .bd{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#ffd21f;color:#111;font-weight:800;font-size:13px}
+.etq .ok{color:#9ef0c6;font-weight:700}
+.etq.sel{box-shadow:0 0 0 2px #fff,0 2px 10px rgba(0,0,0,.35)}
+.etq.pcr{background:rgba(120,8,20,.92);animation:pisca 0.8s steps(2) infinite}
+.etq.pcr small{color:#fff}
+@keyframes pisca{50%{background:rgba(9,12,16,.85)}}
+#prompt{position:absolute;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(9,12,16,.86);color:#fff;border-radius:999px;padding:10px 18px 10px 10px;display:flex;gap:10px;align-items:center;font-weight:500;max-width:calc(100% - 32px);pointer-events:auto}
+#prompt kbd{display:inline-grid;place-items:center;min-width:32px;height:32px;border-radius:8px;background:#fff;color:#111;font:700 16px var(--hud)}
+#prompt .cor{width:12px;height:12px;border-radius:50%;flex:none}
+#prompt.inativo kbd{background:#59636d;color:#dfe5ea}
+#prompt.inativo .sep~kbd{background:#fff;color:#111}
+#prompt .sep{width:1px;align-self:stretch;background:rgba(255,255,255,.28);margin:0 2px}
+#encaminha{position:absolute;left:50%;bottom:calc(max(24px,env(safe-area-inset-bottom)) + 64px);transform:translateX(-50%);background:#0b0f14;color:#fff;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:260px;max-width:calc(100% - 32px);pointer-events:auto;box-shadow:0 8px 28px rgba(0,0,0,.45);z-index:4}
+#encaminha b{font:600 14px var(--hud);padding:2px 6px 4px;color:#cfd8df}
+#encaminha button{display:flex;gap:10px;align-items:center;text-align:left;background:#1c232b;color:#fff;border:0;border-radius:9px;padding:7px 10px;font:500 15px var(--hud);min-height:40px;cursor:pointer}
+#encaminha button:hover:not(:disabled),#encaminha button:focus-visible{background:#2f3a46;outline:none}
+#encaminha button:disabled{opacity:.45;cursor:default}
+#encaminha button.fechar{background:transparent;color:#cfd8df}
+#encaminha kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:7px;background:#fff;color:#111;font:700 14px var(--hud)}
+#avisos{position:absolute;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);width:clamp(260px,calc(100% - 640px),520px);display:grid;gap:8px;justify-items:center}
+.aviso{background:rgba(9,12,16,.9);color:#fff;border-left:5px solid var(--teal2);border-radius:8px;padding:9px 14px;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.35);animation:entra .25s ease-out}
+.aviso.alerta{border-left-color:var(--alerta)}
+.aviso.bom{border-left-color:#4fd18b}
+body.ficha-aberta #avisos{top:calc(max(12px,env(safe-area-inset-top)) + 112px);left:calc((100% - min(600px,50vw)) / 2);width:min(520px,calc(100% - min(600px,50vw) - 32px))}
+.aviso.dica{border-left-color:#ffd25a;background:rgba(24,20,6,.92)}
+.aviso.dica::before{content:"Dica · ";font-weight:700;color:#ffd25a}
+@keyframes entra{from{transform:translateY(-8px);opacity:0}}
+#codigo{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:40px;color:#ff4d5e;text-align:center;line-height:1.1;font-weight:700}
+#codigo small{display:block;font-size:22px;color:#fff}
+#banner{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);text-align:center;font-size:clamp(34px,6vw,64px);font-weight:700;line-height:1;white-space:nowrap}
+#banner small{display:block;font-size:.45em;color:#ffd25a;margin-top:8px}
+/* sino do SAMU: ambulância a caminho */
+#sino{position:absolute;left:max(16px,env(safe-area-inset-left));top:calc(max(12px,env(safe-area-inset-top)) + 134px);width:64px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff}
+#sino .ic{position:relative;width:56px;height:56px;border-radius:50%;background:#d6283b;display:grid;place-items:center;box-shadow:0 0 0 3px #0b0d10,0 0 0 5px rgba(255,255,255,.75);animation:sino-pulso 1.2s ease-out infinite}
+#sino svg{width:32px;height:32px;transform-origin:50% 14%;animation:sino-bal 1.2s ease-in-out infinite}
+#sino b{font:700 15px/1 var(--hud);-webkit-text-stroke:4px #0b0d10;paint-order:stroke fill;letter-spacing:.03em}
+#sino small{font:700 13px/1.25 Inter,sans-serif;background:rgba(9,12,16,.88);border-radius:6px;padding:2px 7px;white-space:nowrap}
+#sino i{position:absolute;right:-6px;top:-6px;min-width:22px;height:22px;padding:0 4px;border-radius:11px;background:#ffd21f;color:#111;font:800 13px/22px Inter,sans-serif;text-align:center;font-style:normal;box-shadow:0 0 0 2px #0b0d10}
+#sino.chegou .ic{background:#1f8f5a;animation:none}
+#sino.chegou svg{animation:none}
+@keyframes sino-bal{0%,55%,100%{transform:rotate(0)}10%{transform:rotate(20deg)}20%{transform:rotate(-16deg)}30%{transform:rotate(11deg)}40%{transform:rotate(-6deg)}}
+@keyframes sino-pulso{0%{box-shadow:0 0 0 3px #0b0d10,0 0 0 5px rgba(255,255,255,.75),0 0 0 5px rgba(214,40,59,.7)}100%{box-shadow:0 0 0 3px #0b0d10,0 0 0 5px rgba(255,255,255,.75),0 0 0 24px rgba(214,40,59,0)}}
+@media (prefers-reduced-motion:reduce){#sino .ic,#sino svg{animation:none}}
+#btn-pausa{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));pointer-events:auto;background:rgba(9,12,16,.8);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:600 16px var(--hud);min-height:44px}
+#btn-fila{display:none}
+
+/* toque */
+#toque{display:none}
+body.toque #toque{display:block}
+#joy{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);pointer-events:auto;touch-action:none}
+#joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.55)}
+.bt{position:absolute;pointer-events:auto;border:0;border-radius:50%;width:72px;height:72px;background:rgba(9,12,16,.78);color:#fff;font:700 16px var(--hud);box-shadow:0 0 0 2px rgba(255,255,255,.4);touch-action:none}
+#bt-agir{right:max(22px,env(safe-area-inset-right));bottom:max(96px,calc(env(safe-area-inset-bottom) + 80px));width:84px;height:84px;background:#0d6b5f}
+#bt-correr{right:max(118px,calc(env(safe-area-inset-right) + 100px));bottom:max(30px,env(safe-area-inset-bottom))}
+#bt-correr.on{background:#a8741a}
+#bt-enc{right:max(118px,calc(env(safe-area-inset-right) + 100px));bottom:max(118px,calc(env(safe-area-inset-bottom) + 104px));background:#1f4f8a;font-size:14px}
+body.toque #radar{width:112px;height:112px;left:auto;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));bottom:auto}
+body.toque #fila{display:none;top:136px}
+body.toque #fila.aberta{display:block;width:min(300px,calc(100% - 24px))}
+body.toque #btn-fila{display:block;position:absolute;right:max(12px,env(safe-area-inset-right));top:132px;pointer-events:auto;background:rgba(9,12,16,.8);color:#fff;border:0;border-radius:10px;padding:8px 12px;font:600 15px var(--hud);min-height:44px}
+body.toque #btn-pausa{bottom:auto;top:max(12px,env(safe-area-inset-top));right:max(132px,calc(env(safe-area-inset-right) + 132px))}
+body.toque #prompt{bottom:auto;top:46%}
+body.toque #encaminha{top:auto;bottom:calc(54% + 8px);display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:7px;min-width:0;width:min(380px,calc(100% - 24px))}
+body.toque #encaminha b{grid-column:1/-1;font-size:13px;padding:0 4px 2px}
+body.toque #encaminha button{font-size:13.5px;min-height:38px;padding:5px 9px;line-height:1.15}
+body.toque #avisos{top:calc(max(12px,env(safe-area-inset-top)) + 136px);width:calc(100% - 32px)}
+body.toque .aviso{font-size:14px;padding:7px 12px}
+body.toque #sino{top:max(12px,env(safe-area-inset-top));left:calc(max(16px,env(safe-area-inset-left)) + 214px);width:auto;flex-direction:row;gap:8px}
+body.toque #sino .ic{width:44px;height:44px}
+body.toque #sino svg{width:26px;height:26px}
+@media (orientation:portrait){body.toque #sino{top:calc(max(12px,env(safe-area-inset-top)) + 140px);left:max(16px,env(safe-area-inset-left))}}
+
+/* ---------- telas e modais ---------- */
+.tela{position:fixed;inset:0;z-index:20;overflow:auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#inicio{display:flex;align-items:flex-start;background:linear-gradient(90deg,rgba(6,9,14,.82) 0%,rgba(6,9,14,.35) 55%,rgba(6,9,14,0) 100%)}
+.capa{margin-top:auto;margin-bottom:auto;width:min(500px,100%);background:var(--papel);color:var(--tinta);border-radius:14px;padding:26px 26px 20px;margin-left:clamp(0px,5vw,72px);box-shadow:0 24px 60px rgba(0,0,0,.45);border-top:10px solid var(--teal)}
+.capa .selo{margin:0;color:var(--teal2);font-weight:600;font-size:15px}
+.capa h1{font:700 clamp(38px,6vw,52px)/1.05 var(--hud);margin:4px 0 10px}
+.capa p{margin:0 0 14px;color:var(--suave)}
+.capa .lead{color:var(--tinta)}
+.opcoes{display:grid;gap:10px;margin:14px 0}
+.opcoes fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.opcoes legend{font-weight:600;font-size:14px;margin-bottom:6px;padding:0;width:100%}
+.seg{border:2px solid var(--linha);background:var(--papel);border-radius:10px;padding:8px 14px;min-height:44px;font-weight:600}
+.seg[aria-pressed=true]{border-color:var(--teal);background:var(--teal);color:#fff}
+.medida{display:flex;align-items:center;gap:10px;width:100%;font-size:14px}
+.medida span{width:52px;font-weight:600}
+.medida input{flex:1;min-width:0;height:44px;accent-color:var(--teal)}
+.medida output{width:64px;text-align:right;font-variant-numeric:tabular-nums}
+#v-imc b{color:var(--tinta)}
+.pele{width:44px;height:44px;border-radius:50%;border:3px solid var(--papel);box-shadow:0 0 0 2px var(--linha);padding:0}
+.pele[aria-pressed=true]{box-shadow:0 0 0 3px var(--teal)}
+.primario{background:var(--teal);color:#fff;border:0;border-radius:12px;padding:14px 22px;font:600 20px var(--hud);min-height:52px;width:100%;margin-top:6px}
+.primario:hover{filter:brightness(1.1)}
+.secundario{background:var(--fundo2);color:var(--tinta);border:1px solid var(--linha);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
+.capa details{margin-top:14px;border-top:1px solid var(--linha);padding-top:10px}
+.capa summary{font-weight:600;cursor:pointer;min-height:32px}
+.teclas{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px;margin-top:8px}
+.teclas kbd{font:600 13px Inter,sans-serif;background:var(--fundo2);border:1px solid var(--linha);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.nota{font-size:13px!important;margin-top:12px!important}
+#recorde{font-weight:600;color:var(--teal2)!important;margin:10px 0 0!important}
+#conta-linha{margin:8px 0 0;font-size:14px;color:var(--suave)}
+#conta-linha.aviso{color:inherit;font-weight:600;padding:8px 12px;border-radius:10px;background:var(--fundo2)}
+#fim-rank{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:var(--fundo2);font-weight:600}
+.fim-estudo{margin:14px 0 4px;padding:12px 14px;border-radius:12px;background:var(--fundo2);border-left:4px solid var(--teal2)}
+.fim-estudo h3{margin:0 0 4px}
+.fim-estudo p{margin:0;font-size:14.5px}
+.fim-estudo .botoes{margin-top:10px}
+a.botao-link{display:inline-flex;align-items:center;justify-content:center;flex:1;min-height:48px;padding:8px 16px;border-radius:10px;background:var(--teal);color:#fff;font-weight:700;text-decoration:none}
+a.botao-link:focus-visible{outline:3px solid #ffbf3c;outline-offset:2px}
+.fim-copiado{margin-top:6px!important;font-weight:600;color:var(--teal2)}
+
+.modal{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(4,6,10,.55);padding:16px;overflow:auto}
+.cartao{width:min(620px,100%);background:var(--papel);color:var(--tinta);border-radius:14px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.5);max-height:100%;overflow:auto}
+.cartao h2{font:700 32px/1.05 var(--hud);margin:0 0 4px}
+.cartao h3{font:600 18px var(--hud);margin:16px 0 6px}
+.cartao p{margin:0 0 10px}
+
+/* ficha (prontuário) */
+#ficha{position:fixed;top:0;right:0;bottom:0;width:min(600px,50vw);z-index:25;background:var(--papel);color:var(--tinta);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;box-shadow:-20px 0 50px rgba(0,0,0,.4)}
+#f-cab{padding:14px 18px 10px;border-top:10px solid var(--cor,#888);background:var(--fundo2)}
+#f-cab .linha1{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+#f-cab h2{font:700 26px/1.1 var(--hud);margin:0}
+#f-cab .tag{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;font-weight:700;font-size:13px;background:var(--cor,#888)}
+#f-cab .tag.escuro{color:#111}
+#f-cab .meta{font-size:14px;color:var(--suave);margin-top:4px}
+.barra{height:10px;border-radius:5px;background:var(--linha);overflow:hidden;margin-top:8px}
+.barra i{display:block;height:100%;border-radius:5px}
+.estado{display:flex;justify-content:space-between;font-size:13px;margin-top:4px;color:var(--suave)}
+#f-cab .monitor{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:6px;padding:5px 10px;border-radius:8px;background:#06100c;font:600 16px/1.3 var(--hud);color:#4fd18b}
+#f-cab .monitor span:nth-child(1){color:#f2d14b}
+#f-cab .monitor span:nth-child(3){color:#5ed0f2}
+#f-cab .monitor span:nth-child(4){color:#c8d2d8}
+#f-cab .monitor .alt{color:#ff5263!important}
+.item .resp{grid-column:1/-1;margin:0;padding:6px 10px;border-radius:8px;font-size:14px;background:var(--fundo2);box-shadow:inset 4px 0 0 #9aa4aa}
+.item .resp.melhora,.item .resp.melhorou{box-shadow:inset 4px 0 0 #2e9e44}
+.item .resp.melhorou{font-weight:600}
+.item .resp.parcial{box-shadow:inset 4px 0 0 #7fb069}
+.item .resp.piora{box-shadow:inset 4px 0 0 #e02424;color:#b3261e;font-weight:600}
+.abas{display:flex;overflow-x:auto;border-bottom:1px solid var(--linha);background:var(--papel)}
+.abas button{flex:none;border:0;background:none;padding:12px 12px 10px;min-height:44px;font-weight:600;color:var(--suave);border-bottom:3px solid transparent;font-size:15px}
+.abas button[aria-selected=true]{color:var(--tinta);border-bottom-color:var(--teal2)}
+.abas button .n{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--alerta);color:#fff;font-size:12px;margin-left:4px;padding:0 5px}
+.corpo{overflow:auto;padding:16px 18px 24px}
+.corpo h3{font:600 18px var(--hud);margin:18px 0 8px}
+.corpo h3:first-child{margin-top:0}
+.corpo h3.topo-ex{display:flex;align-items:center;gap:8px}
+.corpo h3.topo-ex span{font:700 13px var(--hud);background:#2b5797;color:#fff;border-radius:10px;padding:1px 8px}
+.fala{font-size:18px;line-height:1.45;margin:0 0 4px;padding:12px 14px;background:var(--fundo2);border-radius:10px;border-left:4px solid var(--cor,#888)}
+.quem{font-size:13px;color:var(--suave);margin:0 0 14px}
+dl.dados{margin:0;display:grid;gap:10px}
+dl.dados dt{font-weight:600;font-size:14px;color:var(--suave)}
+dl.dados dd{margin:0}
+.vitais{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.vitais div{background:var(--fundo2);border-radius:10px;padding:10px 12px}
+.vitais span{display:block;font-size:13px;color:var(--suave)}
+.vitais b{font:600 24px/1.15 var(--hud)}
+.vitais b.alt{color:var(--alerta)}
+.vitais b.pend{color:var(--suave);font-size:16px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--linha)}
+.item:first-of-type{border-top:0}
+.item b{font-weight:600}
+.item small{display:block;color:var(--suave);font-size:13px}
+.item .res{grid-column:1/-1;background:var(--fundo2);border-radius:8px;padding:8px 10px;font-size:15px}
+.item .res.novo{box-shadow:inset 4px 0 0 #f2c200}
+.imgs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.mini{display:flex;flex-direction:column;align-items:stretch;gap:3px;width:140px;padding:4px;border:1px solid var(--linha);border-radius:9px;background:#05080b;color:#dfe6ec;font:600 11.5px/1.25 Inter,system-ui,sans-serif;text-align:left;cursor:zoom-in}
+.mini img{display:block;width:130px;height:98px;object-fit:contain;background:#000;border-radius:5px}
+.mini span{padding:0 2px 1px;min-height:2.5em}
+.mini:hover,.mini:focus-visible{border-color:var(--teal2);outline:none;box-shadow:0 0 0 2px var(--teal2)}
+#visor{z-index:40;background:rgba(2,4,7,.82)}
+#visor .cartao{width:min(1000px,100%);background:#080b0e;color:#e6ebef;padding:14px 16px 12px;display:flex;flex-direction:column;gap:8px}
+.v-topo{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#v-tit{font:700 24px/1.1 var(--hud);margin:0}
+#v-sub{margin:2px 0 0;font-size:14px;color:#9fb0bd}
+.v-x{flex:none;width:44px;height:44px;border-radius:10px;border:1px solid #2a333c;background:#11161b;color:#e6ebef;font-size:28px;line-height:1}
+.v-x:hover{background:#1c242c}
+.v-tela{position:relative;flex:none;display:grid;place-items:center;background:#000;border-radius:10px;min-height:200px}
+#v-cv{display:block;max-width:100%;max-height:calc(100dvh - 270px);width:auto;height:auto;border-radius:6px}
+.v-seta{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border:0;border-radius:10px;background:rgba(20,26,32,.72);color:#fff;font-size:34px;line-height:1}
+.v-seta.ant{left:6px}.v-seta.prox{right:6px}
+.v-seta:hover{background:rgba(40,52,64,.9)}
+.v-seta[hidden]{display:none}
+.v-barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.v-ach{display:flex;align-items:center;gap:8px;font-weight:700;color:#ffd84d;cursor:pointer;min-height:40px;padding:0 12px;border:1px solid #4a4220;border-radius:10px;background:#15130a}
+.v-ach input{width:20px;height:20px;accent-color:#ffd84d}
+#v-dica{font-size:13px;color:#9fb0bd;flex:1 1 200px}
+.v-minis{display:flex;gap:6px;flex-wrap:wrap}
+.v-minis button{padding:2px;border:2px solid transparent;border-radius:7px;background:#000}
+.v-minis button[aria-current=true]{border-color:#ffd84d}
+.v-minis img{display:block;width:72px;height:54px;object-fit:contain}
+.v-laudo{margin:0;padding:8px 12px;border-radius:8px;background:#11171c;font-size:14.5px;box-shadow:inset 4px 0 0 #3fb3a2}
+.v-laudo b{color:#9fe0d4}
+.v-orig{display:block;margin-top:6px;padding-top:6px;border-top:1px solid #26323b;font-size:13px;color:#b9c6cf}
+.v-orig b{color:#a9c7e0}
+.v-cred{margin:0;font-size:12px;color:#8d9ba6}
+.v-cred a{color:#a9c7e0}
+.v-tela.carregando::after{content:'Carregando imagem…';position:absolute;inset:auto 0 12px;text-align:center;font-size:13px;color:#9fb0bd}
+@media (min-width:900px) and (min-height:521px){
+  #visor .cartao{width:min(1240px,100%);height:min(calc(100dvh - 32px),880px);display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,330px);grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px 16px}
+  .v-tela{grid-column:1;grid-row:1/5;min-height:0}
+  .v-topo{grid-column:2;grid-row:1}
+  .v-barra{grid-column:2;grid-row:2}
+  .v-laudo{grid-column:2;grid-row:3;align-self:start;max-height:100%;overflow:auto}
+  .v-cred{grid-column:2;grid-row:4}
+  #v-cv{max-height:calc(min(calc(100dvh - 32px),880px) - 30px)}
+}
+.acao{border:1px solid var(--teal2);color:var(--teal2);background:none;border-radius:8px;padding:6px 12px;min-height:40px;font-weight:600;font-size:14px;white-space:nowrap}
+.acao:hover{background:var(--teal);color:#fff;border-color:var(--teal)}
+.status{font-size:13px;font-weight:600;color:var(--suave);text-align:right;white-space:nowrap}
+.status.ok{color:var(--teal2)}
+.busca{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--linha);background:var(--fundo2);color:var(--tinta);margin-bottom:6px;min-height:44px}
+.busca-fixa{position:sticky;top:-16px;margin:-16px -18px 10px;padding:12px 18px 10px;background:var(--papel);z-index:2;box-shadow:0 1px 0 var(--linha)}
+.busca-fixa .busca{margin:0}
+.dica-busca{font-size:13px;color:var(--suave);margin:2px 0 4px}
+details.grupo{border:1px solid var(--linha);border-radius:10px;margin-bottom:8px;padding:0 12px}
+details.grupo summary{display:flex;align-items:center;gap:8px;min-height:48px;cursor:pointer;list-style:none}
+details.grupo summary::-webkit-details-marker{display:none}
+details.grupo summary::before{content:"▸";color:var(--suave);width:12px}
+details.grupo[open] summary::before{content:"▾"}
+details.grupo summary span{font-size:13px;color:var(--suave);margin-left:auto;text-align:right}
+details.grupo .item:first-of-type{border-top:1px solid var(--linha)}
+.opc{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--linha);border-radius:10px;margin-bottom:8px;cursor:pointer}
+.opc input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--teal)}
+.opc:has(input:checked){border-color:var(--teal2);background:var(--fundo2)}
+.pend-aviso{font-size:14px;color:var(--suave);margin:6px 0 10px}
+#f-pe{padding:10px 18px;border-top:1px solid var(--linha);display:flex;gap:10px;justify-content:space-between;align-items:center;background:var(--papel)}
+#f-pe small{color:var(--suave);font-size:13px}
+
+/* resultado */
+.nota-g{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:6px 0 10px}
+.nota-g b{font:700 56px/1 var(--hud)}
+.nota-g span{font-weight:600;font-size:18px}
+ul.itens{list-style:none;margin:0;padding:0}
+ul.itens li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:8px 0;border-top:1px solid var(--linha);font-size:15px}
+ul.itens li i{font-style:normal;font-weight:700;font-family:var(--hud);font-size:17px;white-space:nowrap}
+ul.itens li.ok i{color:var(--teal2)}ul.itens li.erro i{color:var(--alerta)}ul.itens li.meio i{color:#c88a00}
+.perola{background:var(--fundo2);border-radius:10px;padding:12px 14px;margin-top:14px;border-left:4px solid var(--teal2)}
+.perola b{display:block;font-family:var(--hud);font-weight:600;font-size:17px;margin-bottom:4px}
+.refs{margin-top:12px;border:1px solid var(--linha);border-radius:10px;padding:0 14px;background:var(--fundo2)}
+.refs summary{cursor:pointer;padding:10px 0;font:600 16px var(--hud);list-style-position:outside}
+.refs[open] summary{border-bottom:1px solid var(--linha);margin-bottom:8px}
+.refs ol{margin:0;padding-left:20px;font-size:13.5px;line-height:1.4}
+.refs li{margin:0 0 6px}
+.refs p{margin:6px 0 12px;font-size:12.5px;color:var(--suave)}
+.botoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.botoes .primario{width:auto;flex:1}
+.opiniao{border-top:1px solid var(--linha);margin-top:16px;padding-top:4px}
+.opiniao h3{margin-top:12px}
+.op-sub{font-size:14px;color:var(--suave);margin:4px 0 8px}
+.op-campo{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+.op-campo small,.opiniao legend small{font-weight:400;color:var(--suave)}
+.op-txt{width:100%;box-sizing:border-box;font:inherit;font-size:16px;color:var(--tinta);background:var(--papel);border:1px solid var(--linha);border-radius:10px;padding:10px 12px;resize:vertical}
+.op-txt:focus{outline:2px solid var(--teal2);outline-offset:1px}
+.opiniao .opcoes{margin:8px 0}
+.opiniao .seg{min-width:44px}
+.op-env a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
+.op-env .primario{margin-top:0;font-size:18px;flex:1 1 100%}
+.op-env .secundario{flex:1 1 0}
+.op-status{font-size:14px;margin:8px 0 0;min-height:1.2em}
+.op-texto{width:100%;box-sizing:border-box;margin-top:8px;font:13px/1.4 ui-monospace,monospace;color:var(--tinta);background:var(--fundo2);border:1px solid var(--linha);border-radius:10px;padding:8px}
+#opiniao .cartao{width:min(600px,100%)}
+
+/* RCP */
+#rcp .cartao{width:min(680px,100%);background:#0f1418;color:#e9eef2;color-scheme:dark}
+#rcp h2{color:#ff5263}
+#rcp-mon{width:100%;height:150px;display:block;background:#040806;border-radius:10px;border:2px solid #24302a}
+.rcp-linha{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0;font-size:15px}
+.rcp-linha b{font:700 22px var(--hud)}
+.freq{position:relative;height:18px;border-radius:9px;background:#26313a;overflow:hidden;margin:6px 0 12px}
+.freq i{position:absolute;top:0;bottom:0;background:rgba(79,209,139,.35);border-left:2px solid #4fd18b;border-right:2px solid #4fd18b}
+.freq u{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:#fff;border-radius:3px;text-decoration:none}
+#rcp-comp{width:100%;min-height:76px;border:0;border-radius:14px;background:#d7263d;color:#fff;font:700 24px var(--hud);touch-action:manipulation;user-select:none}
+#rcp-comp.bate{filter:brightness(1.3)}
+#rcp-comp:disabled{background:#3a4650;color:#9aa6b2}
+.rcp-bts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.rcp-bts button{min-height:48px;border-radius:10px;border:1px solid #3c4a55;background:#1b232a;color:#e9eef2;font-weight:600;padding:6px 10px}
+.rcp-bts button.choque{background:#f2c200;color:#111;border-color:#f2c200}
+.rcp-bts button:disabled{opacity:.4;cursor:default}
+#rcp-log{font-size:14px;color:#b9c4cd;margin-top:10px;max-height:110px;overflow:auto}
+.rcp-grade>.rcp-esq{min-width:0}
+@media (min-width:1000px){
+  #rcp .cartao{width:min(1240px,96vw)}
+  .rcp-grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+  .rcp-grade .rcp-causas{margin-top:0}
+  #rcp-log{max-height:150px}
+}
+.rcp-causas{margin-top:12px;border:1px solid #3c4a55;border-radius:12px;background:#121a20;padding:0 12px}
+.rcp-causas summary{cursor:pointer;padding:10px 0;font:600 17px var(--hud);color:#e9eef2}
+.rcp-ctx{margin:0 0 8px;font-size:13.5px;line-height:1.4;color:#c4ced6}
+.rcp-inv{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13.5px;color:#9fb0bd}
+.rcp-inv button,.rcp-5 button{min-height:36px;border-radius:8px;border:1px solid #3c4a55;background:#1b232a;color:#e9eef2;font-size:13.5px;font-weight:600;padding:4px 10px}
+.rcp-inv button:disabled,.rcp-5 button:disabled{opacity:.45;cursor:default}
+.rcp-5 button[aria-pressed=true]{background:#0d6b5f;border-color:#3fb3a2;opacity:1}
+.rcp-achados{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#0b2330;border-left:4px solid #3fb3a2;font-size:13.5px;line-height:1.4;color:#d6e2ea}
+.rcp-achados p{margin:3px 0}
+.rcp-dica{margin:8px 0 4px;font-size:12.5px;color:#8d9ba7}
+.rcp-5{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 14px;padding-bottom:10px}
+.rcp-5 h4{margin:4px 0;font:600 15px var(--hud);color:#ffd34d;letter-spacing:.03em}
+.rcp-5 .c5{display:grid;grid-template-columns:minmax(90px,38%) minmax(0,1fr);gap:8px;align-items:center;padding:4px 0;border-top:1px solid #26323b;font-size:13.5px;color:#c4ced6}
+.rcp-5 .c5>div{display:flex;flex-wrap:wrap;gap:4px}
+#rcp-log p{margin:2px 0}
+#rcp-metro{display:inline-block;width:14px;height:14px;border-radius:50%;background:#4fd18b;vertical-align:-2px;margin-right:6px;opacity:.25}
+#rcp-metro.on{opacity:1}
+
+#fim .cartao,#pausa .cartao{width:min(560px,100%)}
+.numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.numeros div{background:var(--fundo2);border-radius:10px;padding:10px 12px}
+.numeros b{display:block;font:700 30px/1.1 var(--hud)}
+.numeros span{font-size:13px;color:var(--suave)}
+.registro{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto}
+.registro li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--linha);font-size:14px}
+.registro li i{width:10px;height:22px;border-radius:3px}
+
+@media (max-width:760px){
+  #ficha{width:100%}
+  #visor{padding:8px}
+  #visor .cartao{padding:10px 10px 8px}
+  #v-cv{max-height:calc(100dvh - 300px)}
+  .mini{width:118px}.mini img{width:108px;height:81px}
+  #hora{font-size:34px}
+  #turno{font-size:14px}
+  #pontos{font-size:22px}
+  #fila{width:250px}
+  .capa{padding:20px 18px 16px;margin:0 auto}
+  #inicio{align-items:flex-start;background:rgba(6,9,14,.45)}
+}
+@media (max-height:520px){
+  #visor{padding:6px}
+  #visor .cartao{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,34%);grid-template-rows:auto auto auto 1fr;gap:6px 12px;padding:8px 10px;height:100%;width:100%;overflow-y:auto}
+  .v-tela{grid-column:1;grid-row:1/5;min-height:0;position:sticky;top:0;align-self:start;height:calc(100dvh - 28px)}
+  .v-topo{grid-column:2;grid-row:1}
+  .v-barra{grid-column:2;grid-row:2;gap:6px}
+  .v-laudo{grid-column:2;grid-row:3;align-self:start;font-size:13px;padding:6px 9px}
+  .v-cred{grid-column:2;grid-row:4;align-self:start;font-size:11px}
+  #v-tit{font-size:18px}
+  #v-sub{font-size:12px}
+  .v-x{width:38px;height:38px}
+  #v-cv{max-height:calc(100dvh - 30px)}
+  .v-ach{min-height:36px;padding:0 10px}
+  #v-dica{font-size:12px;flex-basis:100%}
+  .v-minis img{width:54px;height:40px}
+  #f-cab{padding:6px 14px 6px;border-top-width:6px}
+  #f-cab h2{font-size:19px}
+  #f-cab .tag{font-size:12px;padding:1px 8px}
+  #f-cab .meta{font-size:12px;margin-top:1px}
+  #f-cab .barra{height:6px;margin-top:4px}
+  #f-cab .monitor{font-size:13px;padding:3px 8px;margin-top:4px}
+  .item .resp{font-size:12.5px;padding:4px 8px}
+  #f-cab .estado{font-size:12px;margin-top:2px}
+  .abas button{padding:6px 10px 5px;min-height:36px;font-size:14px}
+  .corpo{padding:10px 14px 16px}
+  .busca-fixa{top:-10px;margin:-10px -14px 8px;padding:6px 14px 6px}
+  .busca{min-height:38px;padding:6px 10px}
+  #f-pe{padding:5px 14px;justify-content:flex-end}
+  #f-pe small{display:none}
+  #f-pe button{min-height:38px;padding-top:4px;padding-bottom:4px}
+  .item{padding:6px 0}
+  .corpo h3{font-size:15px;margin:10px 0 6px}
+}
+@media (prefers-reduced-motion:reduce){.aviso{animation:none}}
+</style>
+</head>
+<body>
+<div id="carregando">Montando a UPA…<small>carregando o motor 3D</small></div>
+
+<canvas id="cena" tabindex="0" aria-label="Cena 3D da UPA"></canvas>
+<div id="vinheta" aria-hidden="true"></div>
+
+<div id="hud" hidden>
+  <div id="relogio" class="hudtxt"><b id="hora">19:00</b><span id="turno">Plantão noturno</span><b id="pontos">0 pts</b><span id="vel" hidden>Tempo ×4</span><span id="ritmo-hud" hidden></span></div>
+  <div id="etiquetas" aria-hidden="true"></div>
+  <canvas id="radar" width="352" height="352" aria-hidden="true"></canvas>
+  <aside id="fila" aria-label="Pacientes na unidade"><h2>Pacientes <small id="nfila"></small></h2><ol id="lista"></ol></aside>
+  <button id="btn-fila" type="button">Fila</button>
+  <div id="avisos" aria-live="polite"></div>
+  <div id="sino" role="status" hidden><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.2a1.5 1.5 0 0 0-1.5 1.5v.55A6.4 6.4 0 0 0 5.6 10.5v4.3l-1.75 2.7a.85.85 0 0 0 .72 1.3h14.86a.85.85 0 0 0 .72-1.3l-1.75-2.7v-4.3a6.4 6.4 0 0 0-4.9-6.25V3.7A1.5 1.5 0 0 0 12 2.2z"/><path d="M9.4 19.9a2.6 2.6 0 0 0 5.2 0z"/></svg><i id="sino-n" hidden></i></span><b>SAMU</b><small id="sino-t"></small></div>
+  <div id="banner" class="hudtxt" hidden></div>
+  <div id="codigo" class="hudtxt" hidden></div>
+  <div id="prompt" hidden></div>
+  <div id="encaminha" role="menu" aria-label="Encaminhar paciente" hidden></div>
+  <button id="btn-pausa" type="button">Pausa</button>
+  <div id="toque">
+    <div id="joy"><i></i></div>
+    <button class="bt" id="bt-agir" type="button">Agir</button>
+    <button class="bt" id="bt-enc" type="button" hidden>Levar</button>
+    <button class="bt" id="bt-correr" type="button">Correr</button>
+  </div>
+</div>
+
+<section id="inicio" class="tela" hidden>
+  <div class="capa">
+    <p class="selo">UPA 24h Vila Esperança · plantão noturno</p>
+    <h1>Plantão na UPA</h1>
+    <p class="lead">Você é o médico plantonista. Atenda quem chega já na recepção ou chame da sala de espera, receba o SAMU na maca, examine, peça exames, prescreva e decida quem tem alta, quem fica em observação e quem precisa de vaga, enquanto a fila cresce.</p>
+    <div class="opcoes">
+      <fieldset id="op-sexo"><legend>Seu personagem</legend>
+        <button type="button" class="seg" data-v="M" aria-pressed="true">Médico</button>
+        <button type="button" class="seg" data-v="F" aria-pressed="false">Médica</button>
+      </fieldset>
+      <fieldset id="op-pele"><legend>Tom de pele</legend></fieldset>
+      <fieldset id="op-corpo"><legend>Altura e peso</legend>
+        <label class="medida"><span>Altura</span><input type="range" id="op-altura" min="150" max="200" step="1" aria-describedby="v-imc"><output id="v-altura" for="op-altura"></output></label>
+        <label class="medida"><span>Peso</span><input type="range" id="op-peso" min="40" max="160" step="1" aria-describedby="v-imc"><output id="v-peso" for="op-peso"></output></label>
+        <small class="dica-op" id="v-imc" aria-live="polite"></small>
+      </fieldset>
+      <fieldset id="op-gravida" hidden><legend>Gestação</legend>
+        <button type="button" class="seg" data-v="0" aria-pressed="true">Não grávida</button>
+        <button type="button" class="seg" data-v="1" aria-pressed="false">Grávida</button>
+      </fieldset>
+      <fieldset id="op-dur"><legend>Duração</legend>
+        <button type="button" class="seg" data-v="360" aria-pressed="true">Meio plantão · 19h–01h</button>
+        <button type="button" class="seg" data-v="720" aria-pressed="false">Plantão inteiro · 19h–07h</button>
+      </fieldset>
+      <fieldset id="op-ritmo"><legend>Chegada de pacientes pela porta</legend>
+        <button type="button" class="seg" data-v="0.5" aria-pressed="false">Bem devagar</button>
+        <button type="button" class="seg" data-v="0.75" aria-pressed="false">Devagar</button>
+        <button type="button" class="seg" data-v="1" aria-pressed="true">Normal</button>
+        <button type="button" class="seg" data-v="1.5" aria-pressed="false">Rápido</button>
+        <button type="button" class="seg" data-v="2" aria-pressed="false">Muito rápido</button>
+        <button type="button" class="seg" data-v="auto" aria-pressed="false">Automático</button>
+        <small class="dica-op">Automático: acelera com a espera vazia e freia quando ela enche. Muda também no plantão (pausa ou teclas + e −).</small>
+      </fieldset>
+      <fieldset id="op-tema" class="tema-esc"><legend>Tema das janelas</legend>
+        <button type="button" class="seg" data-v="auto" aria-pressed="true">Automático</button>
+        <button type="button" class="seg" data-v="light" aria-pressed="false">Claro</button>
+        <button type="button" class="seg" data-v="dark" aria-pressed="false">Escuro</button>
+        <small class="dica-op">Automático segue o tema do aparelho. Vale para a ficha do paciente, os resultados, o fim do plantão e o painel de desempenho.</small>
+      </fieldset>
+    </div>
+    <button id="comecar" class="primario" type="button">Começar plantão</button>
+    <p id="recorde" hidden></p>
+    <p id="conta-linha" hidden></p>
+    <details>
+      <summary>Como jogar</summary>
+      <div class="teclas">
+        <kbd>W A S D</kbd><span>andar</span>
+        <kbd>Shift</kbd><span>correr</span>
+        <kbd>Mouse</kbd><span>arraste para girar a câmera; clique duplo solta o olhar livre (Esc devolve o cursor); roda: zoom</span>
+        <kbd>Setas</kbd><span>girar e inclinar a câmera · <kbd>C</kbd> volta para trás do médico</span>
+        <kbd>E</kbd><span>atender o paciente à sua frente, onde ele estiver: entrando, na recepção, na triagem (você classifica na hora), na sala de espera ou na maca do SAMU, antes do leito</span>
+        <kbd>Q</kbd><span>encaminhar o paciente à sua frente direto ao Consultório 1, à Sala vermelha, ao corredor, à Observação ou à Medicação (escolha com 1 a 6); na maca do SAMU, escolhe o leito</span>
+        <kbd>T</kbd><span>acelerar o tempo quando estiver tudo calmo</span>
+        <kbd>+ −</kbd><span>mais ou menos pacientes chegando pela porta (também no menu e na pausa)</span>
+        <kbd>Tab</kbd><span>mostrar ou esconder a fila</span>
+        <kbd>Esc</kbd><span>fechar a ficha ou pausar</span>
+        <kbd>Espaço</kbd><span>compressões torácicas na RCP</span>
+        <kbd>Fazer agora</kbd><span>na prescrição: intubação, sutura, drenagem torácica, punção de alívio, cardioversão e marca-passo são do médico, feitos por você na hora</span>
+        <kbd>Sala vermelha</kbd><span>a equipe está no leito: o que você prescreve é feito na hora, e o monitor mostra a resposta</span>
+        <kbd>Sino</kbd><span>à esquerda da tela: o SAMU está a caminho, com o tempo até a ambulância chegar</span>
+      </div>
+      <p class="nota" style="margin-top:10px!important">A cor da pulseira segue o Protocolo de Manchester: vermelho imediato, laranja em até 10 min, amarelo em até 60, verde em até 120, azul em até 240. Pacientes graves pioram com o tempo; verdes e azuis vão embora se esperarem demais.</p>
+    </details>
+    <p class="nota">Jogo educativo com pacientes e unidade fictícios. As condutas são simplificadas e não substituem protocolos nem avaliação médica real.</p>
+  </div>
+</section>
+
+<section id="ficha" hidden aria-label="Prontuário do paciente">
+  <header id="f-cab"></header>
+  <nav id="f-abas" class="abas" role="tablist">
+    <button type="button" role="tab" data-aba="anamnese">Anamnese</button>
+    <button type="button" role="tab" data-aba="sinais">Sinais vitais</button>
+    <button type="button" role="tab" data-aba="exame">Exame físico</button>
+    <button type="button" role="tab" data-aba="exames">Exames</button>
+    <button type="button" role="tab" data-aba="prescricao">Prescrição</button>
+    <button type="button" role="tab" data-aba="conduta">Conduta</button>
+  </nav>
+  <div id="f-corpo" class="corpo"></div>
+  <footer id="f-pe"><small>O tempo segue correndo, mais devagar, enquanto a ficha está aberta.</small><button type="button" class="secundario" data-acao="fechar">Fechar ficha</button></footer>
+</section>
+
+<section id="visor" class="modal" hidden>
+  <div class="cartao" role="dialog" aria-modal="true" aria-labelledby="v-tit">
+    <div class="v-topo">
+      <div><h2 id="v-tit"></h2><p id="v-sub"></p></div>
+      <button type="button" class="v-x" data-v="fechar" aria-label="Fechar imagem">×</button>
+    </div>
+    <div class="v-tela">
+      <canvas id="v-cv" width="640" height="480"></canvas>
+      <button type="button" class="v-seta ant" data-v="ant" aria-label="Imagem anterior">‹</button>
+      <button type="button" class="v-seta prox" data-v="prox" aria-label="Próxima imagem">›</button>
+    </div>
+    <div class="v-barra">
+      <label class="v-ach"><input type="checkbox" id="v-ach"> Mostrar achados</label>
+      <span id="v-dica"></span>
+      <div id="v-minis" class="v-minis"></div>
+    </div>
+    <p id="v-laudo" class="v-laudo"></p>
+    <p id="v-cred" class="v-cred"></p>
+  </div>
+</section>
+
+<section id="resultado" class="modal" hidden>
+  <div class="cartao" role="dialog" aria-modal="true" aria-labelledby="r-tit">
+    <h2 id="r-tit"></h2>
+    <p id="r-sub"></p>
+    <div class="nota-g"><b id="r-nota"></b><span id="r-conc"></span></div>
+    <ul class="itens" id="r-itens"></ul>
+    <div class="perola" id="r-perola"></div>
+    <details class="refs" id="r-refs" hidden></details>
+    <div class="botoes"><button id="r-ok" class="primario" type="button">Continuar plantão</button></div>
+  </div>
+</section>
+
+<section id="rcp" class="modal" hidden>
+  <div class="cartao" role="dialog" aria-modal="true" aria-labelledby="rcp-tit">
+    <h2 id="rcp-tit">Código azul</h2>
+    <p id="rcp-sub"></p>
+    <div class="rcp-grade"><div class="rcp-esq">
+    <canvas id="rcp-mon" width="1200" height="300"></canvas>
+    <div class="rcp-linha"><span>Ciclo <b id="rcp-ciclo">1</b></span><span>Tempo do ciclo <b id="rcp-tempo">2:00</b></span><span><i id="rcp-metro"></i>Frequência <b id="rcp-freq">0</b>/min</span></div>
+    <div class="freq" aria-hidden="true"><i id="rcp-alvo"></i><u id="rcp-ponteiro"></u></div>
+    <button id="rcp-comp" type="button">Comprimir · Espaço</button>
+    <div class="rcp-bts" id="rcp-bts">
+      <button type="button" class="choque" data-r="choque" disabled>Choque 200 J</button>
+      <button type="button" data-r="semchoque" disabled>Sem choque, retomar RCP</button>
+      <button type="button" data-r="adrenalina">Adrenalina 1 mg EV</button>
+      <button type="button" data-r="amiodarona">Amiodarona EV</button>
+      <button type="button" data-r="encerrar">Encerrar esforços</button>
+    </div>
+    <div id="rcp-log" aria-live="polite"></div>
+    </div>
+    <details id="rcp-causas" class="rcp-causas" open>
+      <summary>Causas reversíveis: 5 H e 5 T</summary>
+      <p id="rcp-ctx" class="rcp-ctx"></p>
+      <div class="rcp-inv"><span>Procurar a causa:</span><button type="button" data-i="pocus">POCUS na pausa</button><button type="button" data-i="gaso">Gasometria e eletrólitos</button></div>
+      <div id="rcp-achados" class="rcp-achados" aria-live="polite" hidden></div>
+      <p class="rcp-dica">Corrija a causa durante a RCP: o efeito aparece na próxima checagem de ritmo.</p>
+      <div id="rcp-5" class="rcp-5"></div>
+    </details>
+    </div>
+  </div>
+</section>
+
+<section id="pausa" class="modal" hidden>
+  <div class="cartao" role="dialog" aria-modal="true" aria-labelledby="p-tit">
+    <h2 id="p-tit">Pausa</h2>
+    <p>O plantão está parado. Nenhum paciente piora enquanto você está aqui.</p>
+    <div class="botoes">
+      <button id="p-voltar" class="primario" type="button">Voltar ao plantão</button>
+    </div>
+    <div class="botoes">
+      <button id="p-som" class="secundario" type="button">Som: ligado</button>
+      <button id="p-graf" class="secundario" type="button">Gráficos: alta qualidade</button>
+      <button id="p-reiniciar" class="secundario" type="button">Recomeçar do zero</button>
+      <button id="p-opiniao" class="secundario" type="button">Dar minha opinião</button>
+    </div>
+    <div class="opcoes"><fieldset id="p-ritmo"><legend>Chegada de pacientes pela porta</legend>
+      <button type="button" class="seg" data-v="0.5" aria-pressed="false">Bem devagar</button>
+      <button type="button" class="seg" data-v="0.75" aria-pressed="false">Devagar</button>
+      <button type="button" class="seg" data-v="1" aria-pressed="true">Normal</button>
+      <button type="button" class="seg" data-v="1.5" aria-pressed="false">Rápido</button>
+      <button type="button" class="seg" data-v="2" aria-pressed="false">Muito rápido</button>
+      <button type="button" class="seg" data-v="auto" aria-pressed="false">Automático</button>
+    </fieldset>
+    <fieldset id="p-tema" class="tema-esc"><legend>Tema das janelas</legend>
+      <button type="button" class="seg" data-v="auto" aria-pressed="true">Automático</button>
+      <button type="button" class="seg" data-v="light" aria-pressed="false">Claro</button>
+      <button type="button" class="seg" data-v="dark" aria-pressed="false">Escuro</button>
+    </fieldset></div>
+    <div class="teclas" style="margin-top:16px">
+      <kbd>W A S D</kbd><span>andar · <kbd>Shift</kbd> corre</span>
+      <kbd>Setas</kbd><span>câmera · <kbd>C</kbd> recentraliza</span>
+      <kbd>Clique duplo</kbd><span>olhar livre com o mouse</span>
+      <kbd>E</kbd><span>atender onde o paciente estiver</span>
+      <kbd>Q</kbd><span>encaminhar a outro setor</span>
+      <kbd>T</kbd><span>acelerar o tempo</span>
+      <kbd>+ −</kbd><span>mais ou menos pacientes chegando</span>
+      <kbd>1 a 6</kbd><span>abas da ficha</span>
+    </div>
+  </div>
+</section>
+
+<section id="fim" class="modal" hidden>
+  <div class="cartao" role="dialog" aria-modal="true" aria-labelledby="fim-tit">
+    <h2 id="fim-tit">Passagem de plantão</h2>
+    <p id="fim-sub"></p>
+    <div class="numeros" id="fim-num"></div>
+    <p id="fim-rank" hidden></p>
+    <div class="fim-estudo">
+      <h3>Seu desempenho e o que estudar</h3>
+      <p id="fim-temas"></p>
+      <div class="botoes">
+        <a id="fim-painel" class="botao-link" href="painel.html" target="_blank" rel="noopener">Abrir painel de desempenho</a>
+        <button id="fim-copiar" class="secundario" type="button">Copiar lista de estudos</button>
+      </div>
+      <p id="fim-copiado" class="fim-copiado" role="status"></p>
+    </div>
+    <h3>Atendimentos</h3>
+    <ul class="registro" id="fim-reg"></ul>
+    <div id="fim-op"></div>
+    <div class="botoes"><button id="fim-novo" class="primario" type="button">Novo plantão</button></div>
+  </div>
+</section>
+
+<section id="opiniao" class="modal" hidden>
+  <div class="cartao" role="dialog" aria-modal="true" aria-label="Sua opinião sobre o jogo">
+    <div id="op-caixa"></div>
+    <div class="botoes"><button id="op-fechar" class="secundario" type="button">Voltar</button></div>
+  </div>
+</section>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/casos.js"></script>
+<script src="js/casos2.js"></script>
+<script src="js/referencias.js"></script>
+<script src="js/referencias2.js"></script>
+<script src="js/base.js"></script>
+<script src="js/mundo.js"></script>
+<script src="js/pessoas.js"></script>
+<script src="js/exames_reais.js"></script>
+<script src="js/imagens.js"></script>
+<script src="js/clinica.js"></script>
+<script src="js/causas_pcr.js"></script>
+<script src="js/rcp.js"></script>
+<script src="js/atores.js"></script>
+<script src="js/jogo.js"></script>
+<script src="js/painel.js"></script>
+<script src="js/feedback.js"></script>
+<script src="../js/config.js"></script>
+<script src="js/conta.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+Vendored libraries. The platform pages load these from disk and never touch a CDN.
+
+@supabase/supabase-js 2.120.1 (UMD build, MIT licence, Copyright (c) 2020 Supabase)
+  source: https://registry.npmjs.org/@supabase/supabase-js/-/supabase-js-2.120.1.tgz  (package/dist/umd/supabase.js)
+  sha256: cd6b2c20154d569a06b18f3e73493db0e2d59b2ae44dd8317a046a8613ca5246

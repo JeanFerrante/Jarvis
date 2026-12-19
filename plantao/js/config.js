@@ -1,0 +1,28 @@
+// Configuração do site pago (plantao/): landing, contas, ranking, planos e o jogo em plantao/jogo/.
+// Com supabaseUrl e supabaseChave vazios, a parte de contas fica desligada: os botões de compra mostram
+// "Em breve" (para ninguém pagar antes de o webhook existir) e o jogo abre inteiro, sem login.
+// Para ligar: plantao-servidor/LANCAMENTO.md (o script configurar_supabase.mjs preenche os dois campos).
+window.UPA_PLATAFORMA = {
+  // Supabase → Project Settings → API. A chave aqui é a PÚBLICA ("anon" ou "publishable").
+  // Nunca coloque a service_role (ou "secret") neste arquivo: ele é público.
+  supabaseUrl: '',
+  supabaseChave: '',
+
+  // Links de checkout da Hotmart, um por plano. Quem está logado vai para o pagamento com o e-mail já
+  // preenchido e o id da conta no link (xcod), para a compra cair na conta certa.
+  checkout: {
+    mensal: 'https://pay.hotmart.com/Q109049723F?off=5zsbpic5',
+    anual: 'https://pay.hotmart.com/Q109049723F?off=3n24s3pp',
+    vitalicio: 'https://pay.hotmart.com/G109051937C?off=j9vhvxp4'
+  },
+
+  // Teste grátis: quantos meios plantões completos cada navegador joga sem plano (0 = sem limite).
+  // Só vale com a cobrança ligada no Supabase (tabela ajustes: exigir_plano e demo_meio_plantao).
+  testeGratis: 1,
+
+  // Para quem estiver logado: enviar a pontuação e mostrar a posição no fim do plantão.
+  rankingNoJogo: true
+
+  // A cobrança (exigir plano para jogar) NÃO fica aqui: liga e desliga no Supabase, na tabela
+  // "ajustes" (exigir_plano), para ninguém burlar mexendo neste arquivo.
+};

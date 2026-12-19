@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<!-- Modelo das capas da Hotmart (docs/hotmart/capa-*.jpg). Para gerar de novo: troque TIPO por
+     "assinatura" ou "vitalicio" e SELO pelo texto do selo, abra num navegador em 600 × 600 e capture
+     com escala 2 (1200 × 1200). As fotos vêm de plantao/img/. -->
+<html lang="pt-BR"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:600px;height:600px;overflow:hidden}
+body{background:#08302b;color:#fff;font-family:Inter,sans-serif;position:relative}
+.foto{position:absolute;left:0;top:0;width:600px;height:372px;background:url('../../../plantao/img/jogo-espera.jpg') -209.4px -153.5px/1004.7px auto no-repeat}
+.foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,48,43,0) 0%,rgba(8,48,43,0) 62%,rgba(8,48,43,.88) 90%,#08302b 100%)}
+.ficha{position:absolute;right:22px;top:126px;width:236px;height:147px;border-radius:10px;border:3px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.45);background:#fff url('../../../plantao/img/jogo-ficha.jpg') -271.1px -3.5px/507.1px auto no-repeat}
+.linha{display:flex;align-items:center;gap:16px;margin-bottom:12px}.selo{font-family:Oswald;font-weight:600;font-size:15px;letter-spacing:.08em;padding:4px 11px 5px;border-radius:6px;color:#fff}
+.assinatura .selo{background:#0d6b5f;border:2px solid #46bfad}
+.vitalicio .selo{background:#f47b20;border:2px solid #ffb27a}
+.texto{position:absolute;left:30px;right:30px;bottom:30px}
+.marca{display:flex;gap:9px}
+.marca i{width:13px;height:13px;border-radius:50%}
+h1{font-family:Oswald;font-weight:700;font-size:70px;line-height:.95;margin:0 0 8px;letter-spacing:.005em}
+p{margin:0 0 16px;text-wrap:balance;font-size:19.5px;line-height:1.3;color:#d5ebe7;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{font-size:14.5px;font-weight:600;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25)}
+</style></head>
+<body class="TIPO">
+<div class="foto"></div>
+<div class="ficha"></div>
+<div class="texto">
+  <div class="linha"><div class="marca"><i style="background:#e02424"></i><i style="background:#f2c200"></i><i style="background:#2e9e44"></i></div><span class="selo">SELO</span></div>
+  <h1>Plantão na UPA</h1>
+  <p>Simulador 3D de pronto atendimento para estudantes de medicina</p>
+  <div class="chips"><span>94 casos clínicos</span><span>Exames com imagens reais</span><span>Feedback com diretrizes</span></div>
+</div>
+</body></html>
