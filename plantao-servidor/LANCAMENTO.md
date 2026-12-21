@@ -2,12 +2,17 @@
 
 Este é o passo a passo para colocar a venda no ar. Cada passo diz quem faz: **você**, nas suas contas, ou **o Claude**, numa sessão nova. Nenhum segredo (token, hottok, senha) entra no repositório nem no chat.
 
-## Situação (19/12/2026)
+## Situação (21/12/2026)
 
-- **Passos 1 e 2 feitos.** O Supabase está ligado no projeto **UPA** (`arjivxbrrgwftpnkcnga`, região us-east-1), com banco, função do webhook e login configurados. O `config.js` aponta para ele; o botão do Google fica escondido até o passo 7.
-- **URL do webhook para a Hotmart:** `https://arjivxbrrgwftpnkcnga.supabase.co/functions/v1/pagamento-webhook`
-- **Falta:** os passos 3 (hottok), 4 (webhook na Hotmart), 5 (endereços dos produtos), 6 (ligar a cobrança), 7 (Google) e 9 (termos).
-- Os comandos `--verificar` e `--ligar-cobranca` acham o projeto pelo `config.js`, sem precisar dizer o nome.
+- **Passos 1 a 4 feitos.** O Supabase está ligado no projeto **UPA** (`arjivxbrrgwftpnkcnga`, região us-east-1), com banco, função do webhook e login configurados. O `HOTMART_HOTTOK` está salvo, o webhook está cadastrado na Hotmart e o teste de 21/12 chegou inteiro, com o hottok conferindo. Nenhum aviso de teste criou plano. O botão do Google fica escondido até o passo 7.
+- **Cobrança ligada em 21/12 (passo 6).** Na versão paga, quem não tem plano joga só o meio plantão grátis, um por navegador. Isso foi conferido no site publicado. A versão dos colegas (`/upa-plantao/`) continua livre. Para voltar atrás: `--desligar-cobranca`.
+- **URL do webhook:** `https://arjivxbrrgwftpnkcnga.supabase.co/functions/v1/pagamento-webhook`
+- **Falta:**
+  - conferir o passo 5 (endereços dos produtos);
+  - fazer a primeira compra de verdade (fim do passo 6);
+  - passos 7 (Google), 8 (e-mails) e 9 (termos).
+- **Testes que não vêm marcados.** Alguns envios de teste da Hotmart não vêm com marca de teste: cancelamento de assinatura, pedido entregue, carrinho abandonado e área de membros. Eles ficam no registro como `ignorar`. O cancelamento fica como `sem_assinatura`, porque o código de teste `0000aaaa` não é de ninguém. Nada muda para ninguém.
+- Os comandos `--verificar`, `--ligar-cobranca` e `--desligar-cobranca` acham o projeto pelo `config.js`, sem precisar dizer o nome.
 
 ## Os dois endereços
 
