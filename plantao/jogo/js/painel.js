@@ -276,14 +276,14 @@ window.UPA_PAINEL = (() => {
       const refs = c ? (REFS().casos[c.id] || []) : [];
       return `<details class="caso" data-f="${f}"><summary><i class="chip" style="background:${COR(corDe(l))}" title="${esc(NOMECOR(corDe(l)))}"></i>
         <span class="quem"><b>${esc(l.nome)}</b>${l.idade ? `, ${l.idade} anos` : ''} · ${esc(l.dx)}<small>${esc(l.conc)} · ${esc(l.desf)}</small></span>
-        <span class="cont"><b class="ic ok">✓</b>${ok} <b class="ic erro">✕</b>${er}</span><b class="nota ${l.nota >= 65 ? 'boa' : l.nota >= 40 ? 'media' : 'ruim'}">${sinal(l.nota)}</b></summary>
+        <span class="cont"><b class="ic ok">✓</b>${ok} <b class="ic erro">✕</b>${er}</span><b class="nota ${l.nota >= 65 ? 'boa' : l.nota >= 40 ? 'media' : 'ruim'}">${l.nota}</b></summary>
         <div class="corpo">${itensHtml(it)}
         ${c && finalizado(l) ? `<div class="perola"><b>Pérola clínica</b>${esc(c.perola)}</div>` : ''}
         ${refs.length ? `<details class="refs-c"><summary>Referências deste caso (${refs.length})</summary><ol>${refs.map(r => `<li>${esc(r)}</li>`).join('')}</ol></details>` : ''}</div></details>`;
     };
     const rcpHtml = r => `<details class="caso"><summary><i class="chip" style="background:${COR(corDe(r))}" title="${esc(NOMECOR(corDe(r)))}"></i>
         <span class="quem"><b>${esc(r.nome)}</b> · ${r.ritmo === 'fv' ? 'FV/TV sem pulso' : 'AESP/assistolia'}<small>${esc(r.dx)} · ${r.ok ? `retorno da circulação após ${r.ciclos} ciclo(s)` : 'sem retorno da circulação'}</small></span>
-        <span class="cont">${r.causas && r.causas.length ? esc(r.causas.join(', ')) : 'sem causa evidente'}</span><b class="nota ${r.ok ? 'boa' : 'ruim'}">${sinal(r.pts)}</b></summary>
+        <span class="cont">${r.causas && r.causas.length ? esc(r.causas.join(', ')) : 'sem causa evidente'}</span><b class="nota ${r.ok ? 'boa' : 'ruim'}">${r.nota != null ? r.nota : sinal(r.pts)}</b></summary>
         <div class="corpo">${itensHtml(r.itens || [])}<div class="perola"><b>Pérola clínica</b>${esc(r.perola)}</div></div></details>`;
     const opcoes = hist.length > 1 || (hist.length && hist[0].id !== reg.id)
       ? `<label class="hist">Plantões salvos neste navegador <select id="pn-hist">${(hist.some(h => h.id === reg.id) ? hist : [reg, ...hist]).map(h => `<option value="${h.id}"${h.id === reg.id ? ' selected' : ''}>${dataBR(h.data)} ${horaBR(h.data)} · ${h.dur >= 720 ? '12 h' : '6 h'} · ${h.pontos} pts</option>`).join('')}</select></label>` : '';
@@ -294,7 +294,7 @@ window.UPA_PAINEL = (() => {
       <section class="kpis">${k.map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join('')}</section>
       <div class="duas">
         <section class="bloco"><h2>Desempenho por área</h2><p class="suave">Quanto do esperado você fez em cada parte do atendimento.</p>${areas}</section>
-        <section class="bloco"><h2>Nota média por classificação de risco</h2><p class="suave">De −60 a 110 pontos por atendimento; a barra vai de 0 a 100.</p>${cores || '<p class="suave">Sem atendimentos finalizados.</p>'}</section>
+        <section class="bloco"><h2>Nota média por classificação de risco</h2><p class="suave">Cada atendimento tem nota de 0 a 100.</p>${cores || '<p class="suave">Sem atendimentos finalizados.</p>'}</section>
       </div>
       <section class="bloco"><h2>Atendimentos</h2>
         <div class="filtros" role="group" aria-label="Filtrar atendimentos">

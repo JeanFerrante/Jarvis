@@ -77,7 +77,7 @@ Quando eu disser que fiz o "Enviar teste" na Hotmart, rode `--verificar` e, se o
 O script:
 
 1. cria o projeto `plantao-na-upa` em São Paulo (`sa-east-1`) e espera ele subir;
-2. aplica as migrações 0001 e 0002;
+2. aplica as migrações 0001 a 0003;
 3. publica a função `pagamento-webhook` com a verificação de JWT **desligada**;
 4. aponta o login para `/Jarvis/plantao/` e preenche `supabaseUrl` e `supabaseChave` (a chave **pública**) no `config.js`.
 

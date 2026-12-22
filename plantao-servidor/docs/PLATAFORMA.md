@@ -96,6 +96,7 @@ plantao-servidor/
 ├── supabase/
 │   ├── migrations/0001_plataforma.sql  banco: perfis, partidas, ranking, assinaturas, RLS, funções
 │   ├── migrations/0002_pagamentos.sql  pagamentos: avisos, ligação compra ↔ conta, trava de plano
+│   ├── migrations/0003_notas_0_a_100.sql  conferência do ranking para notas de 0 a 100
 │   ├── functions/pagamento-webhook/    Edge Function que recebe os avisos da Hotmart
 │   └── testes/                         banco (PGlite), função, script de configuração e páginas (Playwright)
 └── docs/PLATAFORMA.md                  este plano (e docs/hotmart/, textos e capas dos produtos)
@@ -105,7 +106,7 @@ A biblioteca vai copiada para dentro do repositório (como o three.js), sem depe
 
 ## 6. Banco de dados
 
-Arquivos: `supabase/migrations/0001_plataforma.sql` e depois `0002_pagamentos.sql`, no SQL Editor do Supabase. As duas podem rodar de novo sem estragar nada.
+Arquivos: `supabase/migrations/0001_plataforma.sql`, depois `0002_pagamentos.sql` e `0003_notas_0_a_100.sql`, no SQL Editor do Supabase. Todas podem rodar de novo sem estragar nada.
 
 ### 6.1 Tabelas
 
@@ -368,7 +369,7 @@ Antes de cobrar, uma destas saídas:
 |---|---|
 | Jogo continua igual | Testes de regressão já existentes: 94 casos avaliados, referências, imagens, celular, sem erro no console |
 | IMC e gravidez | Capturas do personagem com IMC 16, 23, 30, 40 e médica grávida; conferir que o padrão não mudou |
-| Banco | `supabase/testes/teste_sql.mjs` (102 checagens): as migrações 0001 e 0002 num Postgres local (PGlite) com `auth.users` e `auth.uid()` simulados; RLS, funções, anti-trapaça, aceite dos termos, ranking, apagar conta e pagamentos (repetidos, atrasados, renovação, cancelamento, estorno, boleto, compra sem conta ligada ao confirmar o e-mail, trava de plano) |
+| Banco | `supabase/testes/teste_sql.mjs` (106 checagens): as migrações 0001 a 0003 num Postgres local (PGlite) com `auth.users` e `auth.uid()` simulados; RLS, funções, anti-trapaça, aceite dos termos, ranking, apagar conta e pagamentos (repetidos, atrasados, renovação, cancelamento, estorno, boleto, compra sem conta ligada ao confirmar o e-mail, trava de plano) |
 | Função de pagamento | `supabase/testes/teste_webhook.mjs` (63 checagens): a função de verdade recebe avisos no formato da Hotmart (e da Kiwify), confere hottok e assinatura, reconhece o botão de teste sem criar plano e grava pelo PostgREST simulado no mesmo banco local. Também passa no `deno check` e no `deno lint` e foi executada no Deno |
 | Páginas da plataforma | `supabase/testes/teste_paginas.mjs` (64 checagens): no navegador, com a biblioteca oficial do Supabase falando com um Supabase falso: cadastro, login, Google, nova senha, perfil, ranking, apagar conta, landing no celular, botões de assinar (com e sem conta), volta do checkout no perfil e a trava no menu do jogo |
 | Ponte do jogo | Sem configuração: nenhuma requisição nova, nenhum botão novo e “Começar plantão” começa na hora; com o Supabase falso: plantão iniciado no servidor, finalizado e posição mostrada no fim |

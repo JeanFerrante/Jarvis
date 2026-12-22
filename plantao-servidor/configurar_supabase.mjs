@@ -3,7 +3,7 @@
 //
 // O que faz, nesta ordem. Pode rodar de novo quantas vezes quiser: o que já está pronto é pulado.
 //   1. acha o projeto "plantao-na-upa" (ou cria, em São Paulo: sa-east-1) e espera ele ficar no ar;
-//   2. cria as tabelas e funções do banco (migrações 0001 e 0002), só se ainda não existirem;
+//   2. cria as tabelas e funções do banco (migrações 0001 a 0003), só as que ainda faltam;
 //   3. publica a função pagamento-webhook com a verificação de JWT desligada (a Hotmart não manda JWT);
 //   4. ajusta o login: endereço do site, páginas de volta e, sem SMTP próprio, cadastro sem e-mail de
 //      confirmação (o e-mail padrão do Supabase só entrega para a equipe do projeto);
@@ -57,10 +57,16 @@ const FUNCAO = path.join(AQUI, 'supabase', 'functions', 'pagamento-webhook', 'in
 const SLUG = 'pagamento-webhook';
 const PAUSA = Number(process.env.PAUSA_MS || 10000); // entre uma olhada e outra enquanto o projeto sobe
 
-// Cada migração e a tabela que só existe depois dela (para não rodar de novo à toa).
+// Cada migração e o que só existe depois dela (para não rodar de novo à toa): uma tabela (marca)
+// ou uma consulta que responde ok (confere).
 const MIGRACOES_LISTA = [
   { arquivo: '0001_plataforma.sql', marca: 'public.perfis' },
-  { arquivo: '0002_pagamentos.sql', marca: 'public.eventos_pagamento' }
+  { arquivo: '0002_pagamentos.sql', marca: 'public.eventos_pagamento' },
+  {
+    arquivo: '0003_notas_0_a_100.sql',
+    descricao: 'a nova conferência do ranking',
+    confere: `select coalesce(obj_description(to_regprocedure('public.finalizar_partida(uuid,integer,integer,integer,integer,integer,integer)'), 'pg_proc'), '') like 'notas de 0 a 100%' as ok`
+  }
 ];
 
 const dorme = ms => new Promise(r => setTimeout(r, ms));
@@ -166,11 +172,17 @@ async function existe(ref, tabela) {
   return !!(r[0] && r[0].ok);
 }
 
+async function aplicada(ref, m) {
+  if (m.marca) return existe(ref, m.marca);
+  const r = await sql(ref, m.confere);
+  return !!(r[0] && r[0].ok);
+}
+
 async function aplicaMigracoes(ref) {
   for (const m of MIGRACOES_LISTA) {
-    if (await existe(ref, m.marca)) { info(`${m.arquivo}: já aplicada`); continue; }
+    if (await aplicada(ref, m)) { info(`${m.arquivo}: já aplicada`); continue; }
     await sql(ref, await readFile(path.join(MIGRACOES, m.arquivo), 'utf8'));
-    if (!(await existe(ref, m.marca))) throw new Falha(`${m.arquivo} rodou, mas ${m.marca} não apareceu.`);
+    if (!(await aplicada(ref, m))) throw new Falha(`${m.arquivo} rodou, mas ${m.marca || m.descricao} não apareceu.`);
     info(`${m.arquivo}: aplicada`);
   }
   const aj = (await sql(ref, 'select exigir_plano, demo_meio_plantao from public.ajustes where id'))[0] || {};
