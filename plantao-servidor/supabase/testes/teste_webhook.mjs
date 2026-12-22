@@ -21,8 +21,12 @@ ok(P({ nomes: ['Acesso por 12 meses'] }) === 'anual', 'plano pelo nome: "12 mese
 ok(P({ assinatura: false, nomes: ['Plantão na UPA · Vitalício'] }) === 'vitalicio', 'plano pelo nome: vitalício');
 ok(P({ nomes: ['Vitalício'] }) === 'mensal', 'assinatura nunca vira vitalício pelo nome');
 ok(P({ nomes: ['Plantão na UPA'], periodos: ['monthly'] }) === 'mensal' && P({ periodos: [365] }) === 'anual', 'plano pela periodicidade');
-ok(P({ valor: 7 }) === 'mensal' && P({ valor: 27 }) === 'anual' && P({ assinatura: false, valor: 97 }) === 'vitalicio', 'plano pelo preço (7, 27, 97)');
-ok(P({ assinatura: false, valor: 27 }) === 'anual', 'pagamento único de R$ 27 é o anual, não o vitalício');
+ok(P({ valor: 17.42 }) === 'mensal' && P({ valor: 123.47 }) === 'anual' && P({ assinatura: false, valor: 197.36 }) === 'vitalicio', 'plano pelo preço (17,42, 123,47 e 197,36)');
+ok(P({ assinatura: false, valor: 123.47 }) === 'anual', 'pagamento único de R$ 123,47 é o anual, não o vitalício');
+ok(P({ valor: 7 }) === 'mensal', 'preço antigo do mensal (R$ 7) continua mensal');
+ok(P({ nomes: ['Anual'], valor: 27 }) === 'anual' && P({ codigos: ['3n24s3pp'], valor: 27 }, W.OFERTAS) === 'anual', 'anual no preço antigo (R$ 27): o nome e a oferta decidem antes do preço');
+ok(P({ assinatura: false, valor: 153.3 }) === 'anual' && P({ assinatura: false, valor: 245.06 }) === 'vitalicio', 'parcelado com juros: anual (R$ 153,30) e vitalício (R$ 245,06) continuam certos');
+ok(P({ valor: 245.06 }) === 'anual' && P({ valor: 13.07 }) === 'mensal', 'assinatura cara não vira vitalício; mensal com cupom de 25% continua mensal');
 ok(P({ codigos: ['OFR27'], nomes: ['Assinatura'] }, { OFR27: 'anual' }) === 'anual', 'tabela PLANOS manda primeiro');
 ok(P({}) === 'mensal' && P({ assinatura: false }) === 'vitalicio', 'sem pista nenhuma: assinatura → mensal; avulso → vitalício');
 ok(Object.keys(W.lePlanos('{quebrado')).length === 0, 'PLANOS inválido não derruba a função');
@@ -99,7 +103,7 @@ const hAprovada = (o = {}) => ({
     buyer: { email: o.email || 'comprador.hotmart@exemplo.com', name: 'Fulana de Tal', document: '00000000000', checkout_phone: '11999990000' },
     purchase: Object.assign({
       transaction: o.transacao || 'HP000111', status: 'APPROVED', approved_date: o.quando || agora,
-      price: { value: o.valor ?? 7, currency_value: 'BRL' }, offer: { code: o.oferta || 'ofr7' },
+      price: { value: o.valor ?? 17.42, currency_value: 'BRL' }, offer: { code: o.oferta || 'ofr17' },
       origin: { xcod: o.xcod ?? U1.id, sck: '' }
     }, o.semAssinatura ? {} : { date_next_charge: o.proxima || agora + 30 * DIA, recurrence_number: o.recorrencia || 1 }),
     ...(o.semAssinatura ? {} : { subscription: { status: 'ACTIVE', plan: { id: 111, name: o.nomePlano ?? 'Mensal' }, subscriber: { code: o.assinante || 'SUBS-1' } } })
@@ -135,23 +139,23 @@ a = await assin('assinatura:SUBS-1');
 ok(r.json.resultado === 'cancelada' && a.status === 'cancelada' && perto(a.fim, new Date(agora + 60 * DIA)), 'Hotmart: cancelamento mantém o acesso até a próxima cobrança');
 ok((await plano(U1.id))?.status === 'cancelada', 'Hotmart: perfil mostra "cancelada" com acesso até o fim do período');
 
-r = await hot(hAprovada({ assinante: 'SUBS-2', nomePlano: 'Plano anual', valor: 27, proxima: agora + 365 * DIA, xcod: U2.id, transacao: 'HP000333' }));
+r = await hot(hAprovada({ assinante: 'SUBS-2', nomePlano: 'Plano anual', valor: 123.47, proxima: agora + 365 * DIA, xcod: U2.id, transacao: 'HP000333' }));
 ok((await assin('assinatura:SUBS-2')).plano === 'anual', 'Hotmart: "Plano anual" vira anual');
-r = await hot(hAprovada({ assinante: 'SUBS-3', nomePlano: 'Assinatura', valor: 27, oferta: 'ofr27', xcod: U3.id, transacao: 'HP000444' }), { env: amb({ PLANOS: '{"ofr27":"anual"}' }) });
+r = await hot(hAprovada({ assinante: 'SUBS-3', nomePlano: 'Assinatura', valor: 123.47, oferta: 'ofr27', xcod: U3.id, transacao: 'HP000444' }), { env: amb({ PLANOS: '{"ofr27":"anual"}' }) });
 ok((await assin('assinatura:SUBS-3')).plano === 'anual', 'Hotmart: tabela PLANOS pelo código da oferta');
-r = await hot(hAprovada({ assinante: 'SUBS-4', nomePlano: 'Assinatura', valor: 7, xcod: U3.id, transacao: 'HP000555' }));
-ok((await assin('assinatura:SUBS-4')).plano === 'mensal', 'Hotmart: sem nome claro, R$ 7 vira mensal');
+r = await hot(hAprovada({ assinante: 'SUBS-4', nomePlano: 'Assinatura', valor: 17.42, xcod: U3.id, transacao: 'HP000555' }));
+ok((await assin('assinatura:SUBS-4')).plano === 'mensal', 'Hotmart: sem nome claro, R$ 17,42 vira mensal');
 r = await hot(hAprovada({ assinante: 'SUBS-5', nomePlano: 'Assinatura', valor: 7, oferta: '3n24s3pp', xcod: U3.id, transacao: 'HP000556' }));
 ok((await assin('assinatura:SUBS-5')).plano === 'anual', 'Hotmart: oferta 3n24s3pp do lançamento é o anual, mesmo sem PLANOS e com preço de cupom');
 ok(W.OFERTAS['5zsbpic5'] === 'mensal' && W.OFERTAS['3n24s3pp'] === 'anual' && W.OFERTAS['j9vhvxp4'] === 'vitalicio', 'as três ofertas dos links de checkout estão na função');
 
-r = await hot(hAprovada({ semAssinatura: true, transacao: 'HP-VIT-1', valor: 97, xcod: '', email: 'bruno@gmail.com', produto: 'Plantão na UPA · Vitalício' }));
+r = await hot(hAprovada({ semAssinatura: true, transacao: 'HP-VIT-1', valor: 197.36, xcod: '', email: 'bruno@gmail.com', produto: 'Plantão na UPA · Vitalício' }));
 a = await assin('compra:HP-VIT-1');
 ok(a && a.plano === 'vitalicio' && a.fim === null && a.usuario === U2.id, 'Hotmart: vitalício (pagamento único) ligado pelo e-mail da conta confirmada');
 r = await hot(hAprovada({ evento: 'PURCHASE_REFUNDED', semAssinatura: true, transacao: 'HP-VIT-1', quando: agora + DIA, xcod: '' }));
 ok(r.json.resultado === 'estornada' && (await plano(U2.id))?.plano === 'anual', 'Hotmart: reembolso do vitalício tira só ele (o anual continua)');
 
-r = await hot(hAprovada({ semAssinatura: true, transacao: 'HP-SEM-CONTA', valor: 97, xcod: '', email: 'Nova.Pessoa@Exemplo.com' }));
+r = await hot(hAprovada({ semAssinatura: true, transacao: 'HP-SEM-CONTA', valor: 197.36, xcod: '', email: 'Nova.Pessoa@Exemplo.com' }));
 a = await assin('compra:HP-SEM-CONTA');
 ok(a.usuario === null && a.email_compra === 'nova.pessoa@exemplo.com', 'Hotmart: quem pagou sem conta fica guardado pelo e-mail');
 const [U4] = await su(`insert into auth.users (email, raw_user_meta_data) values ('nova.pessoa@exemplo.com', '{"apelido":"nova"}') returning id`);
@@ -174,7 +178,7 @@ const nAssin = async () => (await su('select count(*)::int n from public.assinat
 const antesTeste = await nAssin();
 const planoU1 = (await plano(U1.id))?.plano ?? null;
 const evT = crypto.randomUUID();
-const hTeste = () => hAprovada({ id: evT, email: 'testeComprador271101postman15@example.com', assinante: 'SUBS-TESTE', nomePlano: 'Anual', valor: 27, xcod: '' });
+const hTeste = () => hAprovada({ id: evT, email: 'testeComprador271101postman15@example.com', assinante: 'SUBS-TESTE', nomePlano: 'Anual', valor: 123.47, xcod: '' });
 r = await hot(hTeste());
 ok(r.status === 200 && r.json.resultado === 'teste' && r.json.seria?.acao === 'ativar' && r.json.seria?.plano === 'anual' && r.json.banco === 'ignorado',
   'Hotmart: botão de teste responde "teste" e diz o que um aviso de verdade faria (ativar anual)');
@@ -197,7 +201,7 @@ const kPedido = (o = {}) => ({
   product_type: 'membership', payment_method: 'credit_card', store_id: 'loja',
   Product: { product_id: 'prod-1', product_name: o.produto || 'Plantão na UPA', product_offer_id: o.oferta || 'off-1', product_offer_name: o.nomeOferta ?? 'Mensal' },
   Customer: { full_name: 'Fulano de Tal', email: o.email || 'comprador.kiwify@exemplo.com', mobile: '+5511999990000', CPF: '00000000000' },
-  Commissions: { charge_amount: o.centavos ?? 700, currency: 'BRL' },
+  Commissions: { charge_amount: o.centavos ?? 1742, currency: 'BRL' },
   ...(o.semAssinatura ? {} : {
     Subscription: { id: o.assinatura || 'ksub-1', status: 'active', start_date: '2026-12-18 10:00', next_payment: o.proxima || '2027-01-18 10:00', plan: { id: 'pl-1', name: o.nomePlano ?? 'Mensal', frequency: o.freq || 'monthly' } },
     subscription_id: o.assinatura || 'ksub-1'
@@ -215,7 +219,7 @@ ok(r.status === 200 && r.json.resultado === 'ativada' && a.provedor === 'kiwify'
 ok(perto(a.fim, new Date('2027-01-21T13:00:00Z')), 'Kiwify: data da próxima cobrança no horário de Brasília + 3 dias');
 r = await kiw(kPedido());
 ok(r.json.resultado === 'repetido', 'Kiwify: o mesmo aviso reenviado não é aplicado de novo');
-const bonito = JSON.stringify(kPedido({ pedido: 'ord-2', assinatura: 'ksub-2', nomePlano: 'Plano anual', nomeOferta: 'Anual', freq: 'yearly', centavos: 2700 }), null, 2);
+const bonito = JSON.stringify(kPedido({ pedido: 'ord-2', assinatura: 'ksub-2', nomePlano: 'Plano anual', nomeOferta: 'Anual', freq: 'yearly', centavos: 12347 }), null, 2);
 r = await kiw(bonito, { assinarTexto: JSON.stringify(JSON.parse(bonito)) });
 ok(r.status === 200 && (await assin('assinatura:ksub-2')).plano === 'anual', 'Kiwify: aceita a assinatura feita sobre o JSON reescrito; plano anual');
 r = await kiw(kPedido({ evento: 'subscription_renewed', pedido: 'ord-3', proxima: '2027-02-18 10:00', atualizado: '2027-01-18 10:02' }));
@@ -224,11 +228,11 @@ r = await kiw(kPedido({ evento: 'subscription_canceled', pedido: 'ord-3', atuali
 ok(r.json.resultado === 'cancelada', 'Kiwify: cancelamento da assinatura');
 r = await kiw(kPedido({ evento: 'order_refunded', status: 'refunded', pedido: 'ord-2', assinatura: 'ksub-2', atualizado: '2026-12-20 09:00' }));
 ok(r.json.resultado === 'estornada' && (await assin('assinatura:ksub-2')).status === 'estornada', 'Kiwify: reembolso');
-r = await kiw(kPedido({ evento: 'pix_created', status: 'waiting_payment', pedido: 'ord-4', semAssinatura: true, centavos: 9700, nomeOferta: '', sck: U1.id, atualizado: '2026-12-18 11:00' }));
+r = await kiw(kPedido({ evento: 'pix_created', status: 'waiting_payment', pedido: 'ord-4', semAssinatura: true, centavos: 19736, nomeOferta: '', sck: U1.id, atualizado: '2026-12-18 11:00' }));
 ok(r.json.resultado === 'pendente' && (await assin('compra:ord-4')).status === 'pendente', 'Kiwify: Pix gerado fica pendente');
-r = await kiw(kPedido({ evento: 'order_approved', pedido: 'ord-4', semAssinatura: true, centavos: 9700, nomeOferta: '', sck: U1.id, atualizado: '2026-12-18 11:05' }));
+r = await kiw(kPedido({ evento: 'order_approved', pedido: 'ord-4', semAssinatura: true, centavos: 19736, nomeOferta: '', sck: U1.id, atualizado: '2026-12-18 11:05' }));
 a = await assin('compra:ord-4');
-ok(r.json.resultado === 'ativada' && a.plano === 'vitalicio' && a.fim === null, 'Kiwify: Pix pago de R$ 97 (pagamento único) vira vitalício');
+ok(r.json.resultado === 'ativada' && a.plano === 'vitalicio' && a.fim === null, 'Kiwify: Pix pago de R$ 197,36 (pagamento único) vira vitalício');
 r = await kiw(kPedido({ evento: null, status: 'refused', pedido: 'ord-5', semAssinatura: true, atualizado: '2026-12-18 12:00' }));
 ok(r.json.resultado === 'sem_assinatura', 'Kiwify: aviso só com order_status (recusado) também é entendido');
 r = await kiw(kPedido({ pedido: 'ord-t', assinatura: 'ksub-t', email: 'cliente@example.com', atualizado: '2026-12-18 12:30' }));

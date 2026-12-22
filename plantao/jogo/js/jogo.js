@@ -818,7 +818,7 @@
     const num = [[s.pontos, 'pontos'], [s.st.atend, 'atendimentos'], [media, 'nota média'], [s.st.obitos, 'óbitos'], [s.st.evasoes, 'evasões'], [s.st.rce, 'RCE']];
     $('#fim-num').innerHTML = num.map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join('');
     $('#fim-reg').innerHTML = s.log.length
-      ? s.log.map(l => `<li><i style="background:${l.cor ? D.CORES[l.cor].hex : '#888'}"></i><span>${esc(l.nome)} · ${esc(l.dx)} · ${esc(l.desf)}</span><b>${l.nota > 0 ? '+' : ''}${l.nota}</b></li>`).join('')
+      ? s.log.map(l => `<li><i style="background:${l.cor ? D.CORES[l.cor].hex : '#888'}"></i><span>${esc(l.nome)} · ${esc(l.dx)} · ${esc(l.desf)}</span><b>${l.nota}</b></li>`).join('')
       : '<li><i></i><span>Nenhum atendimento finalizado.</span><b></b></li>';
     $('#fim-rank').hidden = true;
     // painel de desempenho e lista de estudos deste plantão

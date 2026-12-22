@@ -4,10 +4,12 @@ São **dois produtos**:
 
 | Produto | Formato | Preço | Capa |
 |---|---|---|---|
-| Plantão na UPA – Assinatura | Assinatura, com os planos **Mensal** e **Anual** | R$ 7/mês e R$ 27/ano | [capa-assinatura.jpg](capa-assinatura.jpg) |
-| Plantão na UPA – Vitalício | Pagamento único | R$ 97 | [capa-vitalicio.jpg](capa-vitalicio.jpg) |
+| Plantão na UPA – Assinatura | Assinatura, com os planos **Mensal** e **Anual** | R$ 17,42/mês e R$ 123,47/ano | [capa-assinatura.jpg](capa-assinatura.jpg) |
+| Plantão na UPA – Vitalício | Pagamento único | R$ 197,36 | [capa-vitalicio.jpg](capa-vitalicio.jpg) |
 
 O vitalício fica num produto separado porque a Hotmart não tem periodicidade "para sempre" numa assinatura. Também é assim que a função de pagamento distingue as duas coisas.
+
+**Preços de 22/12/2026:** mensal R$ 17,42, anual R$ 123,47 e vitalício R$ 197,36 (eram R$ 7, R$ 27 e R$ 97). Para trocar nos produtos já criados, veja [Mudar os preços](#mudar-os-preços) no fim.
 
 Os nomes dos menus seguem a central de ajuda da Hotmart e podem estar um pouco diferentes no seu painel. Se algum campo pedir algo que não está aqui, me mande um print que eu digo o que pôr.
 
@@ -59,9 +61,9 @@ https://jeanferrante.github.io/Jarvis/plantao/perfil.html
 | Campo | Plano 1 | Plano 2 |
 |---|---|---|
 | Nome | `Mensal` | `Anual` |
-| Valor por recorrência | R$ 7,00 | R$ 27,00 |
+| Valor por recorrência | R$ 17,42 | R$ 123,47 |
 | Periodicidade | Mensal | Anual |
-| Descrição | `Acesso completo ao Plantão na UPA, renovado todo mês. Cancele quando quiser.` | `Acesso completo ao Plantão na UPA por 12 meses, o equivalente a R$ 2,25 por mês.` |
+| Descrição | `Acesso completo ao Plantão na UPA, renovado todo mês. Cancele quando quiser.` | `Acesso completo ao Plantão na UPA por 12 meses, o equivalente a R$ 10,29 por mês.` |
 | Período grátis | nenhum | nenhum |
 
 **Garantia (prazo de reembolso):** **7 dias**. É o mínimo do Código de Defesa do Consumidor e é o prazo que a página de vendas promete. Na assinatura, a garantia vale só para a primeira cobrança. O caminho é Produtos → Meus produtos → Precificação e ofertas. Se escolher outro prazo, me avise para eu mudar a página de vendas.
@@ -92,7 +94,7 @@ Conteúdo educativo, com pacientes e unidade fictícios. Não substitui protocol
 
 **Capa:** `capa-vitalicio.jpg`.
 
-**Preço:** R$ 97,00, pagamento único. O parcelamento fica a seu critério.
+**Preço:** R$ 197,36, pagamento único. O parcelamento fica a seu critério.
 
 **Garantia:** 7 dias.
 
@@ -112,15 +114,15 @@ Conteúdo educativo, com pacientes e unidade fictícios. Não substitui protocol
 
 ## Quanto sobra de cada venda (estimativa)
 
-Um post do blog da Hotmart cita a taxa de **9,9% + R$ 1,00 por venda**. Confirme o valor atual no seu painel, porque pode ter mudado ou variar por forma de pagamento. Com essa taxa:
+Desde 21/09/2026 a taxa padrão da Hotmart é **9,9% + R$ 2,49 por venda aprovada** (antes, a parte fixa era R$ 1,00), segundo material da própria Hotmart citado em comparativos de 2026. Confirme o valor no seu painel, porque pode variar por forma de pagamento. Com essa taxa:
 
 | Plano | Preço | Taxa estimada | Fica com você |
 |---|---|---|---|
-| Mensal | R$ 7,00 | R$ 1,69 | ≈ R$ 5,31 por mês |
-| Anual | R$ 27,00 | R$ 3,67 | ≈ R$ 23,33 por ano |
-| Vitalício | R$ 97,00 | R$ 10,60 | ≈ R$ 86,40 |
+| Mensal | R$ 17,42 | R$ 4,21 | ≈ R$ 13,21 por mês (76%) |
+| Anual | R$ 123,47 | R$ 14,71 | ≈ R$ 108,76 por ano (88%) |
+| Vitalício | R$ 197,36 | R$ 22,03 | ≈ R$ 175,33 (89%) |
 
-No mensal, a parte fixa da taxa (R$ 1) leva quase 15% do preço. É por isso que o anual compensa mais para você também.
+No mensal, a parte fixa da taxa ainda leva 14% do preço; no anual e no vitalício, só 2%. Os juros do parcelamento são pagos por quem compra.
 
 ---
 
@@ -131,3 +133,21 @@ Isto não impede criar os produtos, mas precisa estar resolvido antes de cobrar 
 - **Imagens com licença não comercial: resolvido na rodada 20.** A versão paga (`plantao/jogo/`) já saiu sem as 39 imagens de licença não comercial: esses exames mostram só o laudo. Ficaram as 28 com licença que permite venda (CC BY, CC BY-SA e CC0), sempre com o crédito. A versão grátis dos colegas (`upa-plantao/`) segue com todas.
 - **Termos e privacidade.** Faltam os dados de quem vende (nome ou empresa, CPF ou CNPJ, e-mail de contato). Eles estão marcados em amarelo nas páginas. Me mande os dados que eu preencho; o ideal é alguém da área jurídica revisar.
 - **Ligar a cobrança** no Supabase (`ajustes.exigir_plano`) só depois que o teste do webhook der certo: `node configurar_supabase.mjs --ligar-cobranca` (veja `plantao-servidor/LANCAMENTO.md`). A versão grátis dos colegas não é afetada.
+
+---
+
+## Mudar os preços
+
+Preços de 22/12/2026: **mensal R$ 17,42, anual R$ 123,47 e vitalício R$ 197,36**. O site já mostra esses valores; falta trocar na Hotmart, que é quem cobra.
+
+1. **Assinatura:** Produtos → Meus produtos → "Plantão na UPA – Assinatura" → **Precificação**. Edite o valor do plano **Mensal** para R$ 17,42 e o do **Anual** para R$ 123,47. Mantenha os nomes "Mensal" e "Anual". Na descrição do anual, troque para `o equivalente a R$ 10,29 por mês.`
+2. **Vitalício:** "Plantão na UPA – Vitalício" → Precificação → R$ 197,36.
+3. **Confira os links.** Abra os três links de checkout do site e veja se mostram o preço novo:
+   - Mensal: `https://pay.hotmart.com/Q109049723F?off=5zsbpic5`
+   - Anual: `https://pay.hotmart.com/Q109049723F?off=3n24s3pp`
+   - Vitalício: `https://pay.hotmart.com/G109051937C?off=j9vhvxp4`
+
+   Se a Hotmart tiver criado um plano ou oferta nova (outro código depois de `off=`), mande os links novos: eu troco no site e na função de pagamento.
+
+Segundo a central de ajuda da Hotmart, mudar um plano vale só para quem assinar depois; quem já assina continua no preço antigo. A função de pagamento reconhece o plano pelo código da oferta e pelo nome, então compras nos dois preços caem certo.
+

@@ -98,8 +98,8 @@
       if (demo) {
         const n = LIMITE === 1 ? 'Seu meio plantão grátis' : `Seus ${LIMITE} meios plantões grátis`;
         el.innerHTML = sessao
-          ? `${n} neste aparelho já ${LIMITE === 1 ? 'foi usado' : 'foram usados'}. Para continuar treinando, ${planos} (a partir de R$ 2,25 por mês).`
-          : `${n} neste aparelho já ${LIMITE === 1 ? 'foi usado' : 'foram usados'}. Já assinou? ${entrar}. Se não, ${planos} (a partir de R$ 2,25 por mês).`;
+          ? `${n} neste aparelho já ${LIMITE === 1 ? 'foi usado' : 'foram usados'}. Para continuar treinando, ${planos} (a partir de R$ 10,29 por mês).`
+          : `${n} neste aparelho já ${LIMITE === 1 ? 'foi usado' : 'foram usados'}. Já assinou? ${entrar}. Se não, ${planos} (a partir de R$ 10,29 por mês).`;
       } else {
         const resto = r.demo_meio_plantao && !testeAcabou() ? ' O meio plantão grátis continua liberado.' : '';
         const alvo = r.demo_meio_plantao ? 'o plantão inteiro' : 'o plantão';
@@ -133,7 +133,7 @@
     if (semPlano(rg) && res.dur === 360) {
       marcaTeste();
       if (testeAcabou()) {
-        mostra(`Esse foi o seu meio plantão grátis. Gostou? <a href="${BASE}index.html#planos">Continue com um plano</a> a partir de R$ 2,25 por mês: plantão inteiro, ranking e histórico.`);
+        mostra(`Esse foi o seu meio plantão grátis. Gostou? <a href="${BASE}index.html#planos">Continue com um plano</a> a partir de R$ 10,29 por mês: plantão inteiro, ranking e histórico.`);
         if (!sessao) return;
         convite = el ? el.innerHTML + '<br>' : '';
       }

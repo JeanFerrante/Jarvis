@@ -82,6 +82,7 @@ p{margin:0 0 1em}
 .plano.escolhido{border-color:var(--teal);box-shadow:0 0 0 4px #0d6b5f55}
 .plano h3{margin:0}
 .preco{font-family:var(--hud);font-weight:600;font-size:52px;line-height:1}
+.preco .cent{font-size:.55em}
 .preco small{font:500 16px Inter,system-ui,sans-serif;color:var(--suave)}
 .plano .eq{color:var(--suave);font-size:15px;min-height:1.5em;margin:0}
 .plano .eq b{color:light-dark(#b45309,#ffb067)}

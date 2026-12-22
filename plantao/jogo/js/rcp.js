@@ -268,7 +268,11 @@
     R = null;
     $('#rcp').hidden = true;
     const q = r.totAm ? r.totBoas / r.totAm : 0;
-    const base = ok ? 12 * q + 2 * r.acertos : 8 * q + r.acertos;
+    // Nota da reanimação de 0 a 100 (até 50 sem retorno da circulação). No total do plantão ela vale
+    // até 30 pontos (até 15 sem RCE), para a parada nunca render mais do que tratar o paciente a tempo.
+    const F = 100 / 30, pf = v => Math.round(v * F);
+    const comp = (ok ? 12 : 8) * q, dec = (ok ? 2 : 1) * r.acertos;
+    const base = comp + dec;
     // causas reversíveis: o que era, o que foi corrigido e o que ficou faltando
     const k = r.cfg, nomeC = id => CZ.causas[id].n;
     const corrigidas = [...new Set(r.tratou.map(id => ACAO[id].c))];
@@ -278,32 +282,35 @@
     if (!k.c.length) itCausa.push({ t: 'Sem causa reversível evidente neste paciente: o que muda o desfecho é RCP de alta qualidade e adrenalina precoce.', pts: 0, cls: 'meio', k: 'causa' });
     else if (corrigidas.length) {
       ptsCausa = 4;
-      itCausa.push({ t: `Causa reversível corrigida: ${corrigidas.map(nomeC).join(' e ')} (${r.tratou.map(id => ACAO[id].b).join(', ')})`, pts: 4, cls: 'ok', k: 'causa' });
+      itCausa.push({ t: `Causa reversível corrigida: ${corrigidas.map(nomeC).join(' e ')} (${r.tratou.map(id => ACAO[id].b).join(', ')})`, pts: pf(4), cls: 'ok', k: 'causa' });
       if (faltam.length) itCausa.push({ t: `Também pesava: ${faltam.map(id => `${nomeC(id)}, que se corrige com ${CZ.causas[id].trat}`).join('; ')}.`, pts: 0, cls: 'meio', k: 'causa' });
     } else {
       ptsCausa = -4;
-      itCausa.push({ t: `Causa reversível não corrigida: ${k.c.map(nomeC).join(' e ')}. Correção: ${k.c.map(id => CZ.causas[id].trat).join('; ')}.`, pts: -4, cls: 'erro', k: 'causa' });
+      itCausa.push({ t: `Causa reversível não corrigida: ${k.c.map(nomeC).join(' e ')}. Correção: ${k.c.map(id => CZ.causas[id].trat).join('; ')}.`, pts: pf(-4), cls: 'erro', k: 'causa' });
     }
     if (r.inv.pocus || r.inv.gaso) itCausa.push({ t: `Procurou a causa: ${[r.inv.pocus && 'POCUS na pausa', r.inv.gaso && 'gasometria e eletrólitos'].filter(Boolean).join(' e ')}`, pts: 0, cls: 'ok', k: 'causa' });
-    const semIndic = r.semIndic.map(id => ({ t: `Tratamento sem indicação neste paciente: ${ACAO[id].b} (tratar às cegas atrasa o que importa)`, pts: -2, cls: 'meio', k: 'causa' }));
-    const pts = Math.round(U.clamp(base + ptsCausa - 2 * semIndic.length - 5 * r.erros.length, 0, ok ? 30 : 15));
+    const semIndic = r.semIndic.map(id => ({ t: `Tratamento sem indicação neste paciente: ${ACAO[id].b} (tratar às cegas atrasa o que importa)`, pts: pf(-2), cls: 'meio', k: 'causa' }));
+    const nota = Math.round(U.clamp((base + ptsCausa - 2 * semIndic.length - 5 * r.erros.length) * F, 0, ok ? 100 : 50));
+    const pts = Math.round(nota * 0.3);
     U.fimRCP(r.p, ok, pts);
     const itens = [
-      { t: `Compressões no alvo (100–120/min) em ${Math.round(q * 100)}% do tempo`, pts: Math.round(12 * q), cls: q >= 0.6 ? 'ok' : q >= 0.35 ? 'meio' : 'erro', k: 'comp' },
+      { t: `Compressões no alvo (100–120/min) em ${Math.round(q * 100)}% do tempo`, pts: pf(comp), cls: q >= 0.6 ? 'ok' : q >= 0.35 ? 'meio' : 'erro', k: 'comp' },
       { t: `Choques: ${r.choques} · adrenalina: ${r.adren.length} dose(s) · amiodarona: ${r.amio}`, pts: 0, cls: 'meio' },
-      { t: `Decisões corretas: ${r.acertos}`, pts: 0, cls: 'ok', k: 'decisoes', a: r.acertos, n: r.acertos + r.erros.length },
+      { t: `Decisões corretas: ${r.acertos}`, pts: pf(dec), cls: 'ok', k: 'decisoes', a: r.acertos, n: r.acertos + r.erros.length },
       ...itCausa,
       ...semIndic,
-      ...r.erros.map(e => ({ t: e, pts: -5, cls: 'erro', k: 'rcp' }))
+      ...r.erros.map(e => ({ t: e, pts: pf(-5), cls: 'erro', k: 'rcp' }))
     ];
+    if (!ok) itens.push({ t: 'Sem retorno da circulação, a nota da reanimação vai até 50.', pts: 0, cls: 'meio' });
+    itens.push({ t: `No total do plantão, a reanimação vale até ${ok ? 30 : 15} pontos: esta somou ${pts}.`, pts: 0, cls: 'meio' });
     if (ok) itens.push({ t: 'Agora: estabilize, peça ECG e exames, e solicite vaga em UTI pela regulação.', pts: 0, cls: 'meio' });
     let perola = r.perola + ` Neste paciente: ${k.por}.`;
     if (k.c.length) perola += ` Correção: ${CZ.causas[k.c[0]].trat}.`;
     if (k.gestante) perola += ' Na gestante, desloque o útero manualmente para a esquerda durante a RCP e, sem retorno da circulação em 4 a 5 min, prepare a cesárea perimortem.';
     const s = U.S;
-    if (s) (s.rcps || (s.rcps = [])).push({ nome: r.p.nome, idade: r.p.idade, cor: r.p.cor, caso: r.caso.id, dx: r.caso.dx, ritmo: r.ritmo, ok, pts, ciclos: r.ciclo - (ok ? 1 : 0), itens, perola, causas: k.c.map(nomeC), t: s.t });
+    if (s) (s.rcps || (s.rcps = [])).push({ nome: r.p.nome, idade: r.p.idade, cor: r.p.cor, caso: r.caso.id, dx: r.caso.dx, ritmo: r.ritmo, ok, nota, pts, ciclos: r.ciclo - (ok ? 1 : 0), itens, perola, causas: k.c.map(nomeC), t: s.t });
     U.mostraResultado(ok ? 'Retorno da circulação!' : 'Óbito', `${r.p.nome} · ${ok ? 'RCE após ' + (r.ciclo - 1) + ' ciclo(s)' : 'reanimação sem sucesso'}`,
-      pts, ok ? 'RCP eficaz' : 'Sem RCE', itens, perola, () => {}, U.refsDoCaso('pcr'));
+      nota, ok ? 'RCP eficaz' : 'Sem RCE', itens, perola, () => {}, U.refsDoCaso('pcr'));
   };
 
   // ---------------------------------------------------------------- monitor e relógio do ciclo

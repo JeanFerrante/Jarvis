@@ -27,7 +27,7 @@
     const linhas = [`Plantão ${fim ? 'completo' : 'até as ' + U.hora(s.t)} · ${s.pontos} pontos · ${s.st.atend} atendimentos · nota média ${media} · ${s.st.obitos} óbitos · ${s.st.evasoes} evasões`,
       `Chegada de pacientes: ${ritmo} · ${apar}`];
     if (s.log.length) {
-      let casos = s.log.map(l => `${l.dx} (${l.nota > 0 ? '+' : ''}${l.nota})`).join('; ');
+      let casos = s.log.map(l => `${l.dx} (${l.nota}/100)`).join('; ');
       if (casos.length > 700) casos = casos.slice(0, 697) + '…';
       linhas.push('Casos: ' + casos);
     }

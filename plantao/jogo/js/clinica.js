@@ -389,14 +389,14 @@
   const registra = (p, nota, conc, desf, itens) => {
     S().log.push({ nome: p.nome, idade: p.idade, cor: p.cor, dx: caso(p).dx, nota, conc, desf, t: S().t, caso: p.caso, marcou: p.dx || null, rcp: p.rcpPts ?? null, itens: itens || [{ t: desf, pts: nota, cls: 'erro', k: 'desfecho' }] });
   };
-  const obito = (p, pts, motivo) => {
+  // Óbito: o atendimento fecha com nota 0 (a escala de cada caso vai de 0 a 100).
+  const obito = (p, motivo) => {
     const s = S();
     p.fase = 'obito';
     p.postura = 'obito';
     p.tObito = s.t;
     s.st.obitos++;
-    s.pontos += pts;
-    registra(p, pts, 'Óbito', motivo);
+    registra(p, 0, 'Óbito', motivo);
     aviso(`Óbito: ${p.nome}. ${motivo}.`, 'alerta', 8);
     Som.falha();
     if (U.fichaAtual() === p) U.fechaFicha(true);
@@ -423,8 +423,7 @@
       if (p.atendidoEm == null) p.atendidoEm = s.t;
       p.pcr = null;
     } else {
-      const base = p.pcr && p.pcr.chegou ? 0 : -40;
-      obito(p, base, 'Parada sem retorno da circulação após a reanimação');
+      obito(p, 'Parada sem retorno da circulação após a reanimação');
     }
   };
 
@@ -539,7 +538,7 @@
       if (p.fase === 'pcr') {
         if (!U.rcpAtivo || !U.rcpAtivo(p)) {
           p.pcr.rest -= dtReal;
-          if (p.pcr.rest <= 0) obito(p, p.pcr.chegou ? 0 : -60, 'Parada sem atendimento a tempo');
+          if (p.pcr.rest <= 0) obito(p, 'Parada sem atendimento a tempo');
         }
         continue;
       }
@@ -578,10 +577,9 @@
           aviso(`${p.nome} (${cor.n.toLowerCase()}) espera há ${Math.round(esp)} min e reclama da demora.`, '');
         }
         if ((p.cor === 'verde' || p.cor === 'azul') && naEspera(p) && esp > cor.meta * 2) {
-          s.pontos -= 15;
           s.st.evasoes++;
-          registra(p, -15, 'Evasão', 'Foi embora sem atendimento');
-          aviso(`${p.nome} cansou de esperar e foi embora sem atendimento (−15).`, 'alerta');
+          registra(p, 0, 'Evasão', 'Foi embora sem atendimento');
+          aviso(`${p.nome} cansou de esperar e foi embora sem atendimento (nota 0).`, 'alerta');
           U.vaiPara(p, null, 'saindo', saida());
           p.fin = true;
         }
@@ -756,12 +754,12 @@
       // Cada item de essEx é um exame ou uma lista de alternativas (qualquer uma vale).
       const grupos = c.essEx.map(g => [].concat(g));
       const feito = g => g.some(id => p.ex[id]);
-      const v = Math.round((10 * grupos.filter(feito).length) / grupos.length);
+      const v = Math.round((20 * grupos.filter(feito).length) / grupos.length);
       n += v;
       const falta = grupos.filter(g => !feito(g)).map(g => g.map(id => U.EXA[id].n).join(' ou '));
       const ok = grupos.map(g => g.filter(id => p.ex[id]).map(id => U.EXA[id].n).join(' e '));
       add(falta.length ? `Exame essencial não pedido: ${falta.join('; ')}` : `Pediu os exames essenciais (${ok.join(', ')})`, v, falta.length ? 'erro' : 'ok', 'ex', grupos.length - falta.length, grupos.length);
-    } else { n += 10; add('Nenhum exame era essencial', 10, 'ok', 'ex'); }
+    } else { n += 20; add('Nenhum exame era essencial', 20, 'ok', 'ex'); }
     const dv = c.destino[p.dest] ?? 0;
     n += dv;
     add(`Destino: ${D.DESTINOS[p.dest]}`, dv, null, 'dest', dv > 0 ? 1 : 0, 1);
@@ -790,7 +788,12 @@
     if (esp > cor.meta + 3 * tol) { n -= 10; add(`Espera de ${Math.round(esp)} min, muito acima da meta (${cor.meta} min)`, -10, null, 'espera', 0, 1); }
     else if (esp > cor.meta + tol) { n -= 5; add(`Espera de ${Math.round(esp)} min, acima da meta (${cor.meta} min)`, -5, null, 'espera', 0, 1); }
     else add(`Atendido em ${Math.max(0, Math.round(esp))} min (meta: ${cor.meta ? cor.meta + ' min' : 'imediato'})`, 0, 'ok', 'espera', 1, 1);
-    const nota = Math.round(U.clamp(n, -60, 110));
+    // Nota de 0 a 100: diagnóstico 30 + medicações 30 + exames essenciais 20 + destino 20 = 100 no caso
+    // perfeito. Extras compensam descontos, mas a nota não passa de 100 nem fica abaixo de 0.
+    const bruto = Math.round(n);
+    const nota = U.clamp(bruto, 0, 100);
+    if (bruto > 100) add(`Nota máxima: 100 (a soma dos itens deu ${bruto})`, 0, 'meio');
+    else if (bruto < 0) add(`Nota mínima: 0 (a soma dos itens deu ${bruto})`, 0, 'meio');
     const conc = nota >= 85 ? 'Excelente' : nota >= 65 ? 'Bom' : nota >= 40 ? 'Regular' : 'Precisa melhorar';
     return { nota, conc, itens: it, perola: c.perola };
   };
@@ -807,9 +810,10 @@
   U.mostraResultado = (tit, sub, nota, conc, itens, perola, fn, refs) => {
     $('#r-tit').textContent = tit;
     $('#r-sub').textContent = sub;
-    $('#r-nota').textContent = `${nota > 0 ? '+' : ''}${nota} pts`;
+    $('#r-nota').textContent = `${nota}/100`;
     $('#r-conc').textContent = conc;
-    $('#r-itens').innerHTML = itens.map(i => `<li class="${i.cls}"><span>${esc(i.t)}</span><i>${i.pts > 0 ? '+' : ''}${i.pts}</i></li>`).join('');
+    // linha só de aviso (amarela, sem pontos) não mostra o 0
+    $('#r-itens').innerHTML = itens.map(i => `<li class="${i.cls}"><span>${esc(i.t)}</span><i>${i.pts === 0 && i.cls === 'meio' ? '' : `${i.pts > 0 ? '+' : ''}${i.pts}`}</i></li>`).join('');
     $('#r-perola').innerHTML = perola ? `<b>Pérola clínica</b>${esc(perola)}` : '';
     $('#r-perola').hidden = !perola;
     refsEl.hidden = !(refs && refs.length);

@@ -1,9 +1,9 @@
-// Testes do banco da plataforma: roda as migrações 0001 e 0002 num Postgres local (PGlite), com auth.users e
+// Testes do banco da plataforma: roda as migrações 0001 a 0003 num Postgres local (PGlite), com auth.users e
 // auth.uid() simulados como no Supabase, e confere RLS, funções, anti-trapaça, ranking e apagar conta.
 // Como rodar (nesta pasta):  npm i --no-save @electric-sql/pglite  &&  node teste_sql.mjs
 import { PGlite } from '@electric-sql/pglite';
 import fs from 'node:fs';
-const MIGS = ['0001_plataforma.sql', '0002_pagamentos.sql'].map(f => new URL('../migrations/' + f, import.meta.url));
+const MIGS = ['0001_plataforma.sql', '0002_pagamentos.sql', '0003_notas_0_a_100.sql'].map(f => new URL('../migrations/' + f, import.meta.url));
 let falhou = 0;
 const ok = (c, m) => { console.log((c ? 'ok   ' : 'FALHA') + ' ' + m); if (!c) falhou++; };
 const db = new PGlite();
@@ -20,7 +20,7 @@ await db.exec(`
 `);
 const sql = MIGS.map(m => fs.readFileSync(m, 'utf8'));
 for (const q of sql) await db.exec(q);
-ok(true, 'migrações 0001 e 0002 rodam sem erro');
+ok(true, 'migrações 0001 a 0003 rodam sem erro');
 for (const q of sql) await db.exec(q);
 ok(true, 'migrações rodam de novo sem erro (idempotentes)');
 
@@ -94,6 +94,17 @@ ok(r[0].valida && Number(r[0].posicao) === 2 && r[0].melhor === 420, 'partida pi
 let p4 = await nova(A.id); await envelhece(p4, 300);
 r = await fin(A.id, p4, [5000, 6, 90, 0, 0, 0]);
 ok(!r[0].valida && /acima do máximo/.test(r[0].motivo), 'pontuação impossível recusada');
+// 0003: nota de 0 a 100 por caso; reanimação sem retorno soma até 15 e o paciente vira óbito
+let pN = await nova(A.id); await envelhece(pN, 300);
+r = await fin(A.id, pN, [115, 1, 100, 1, 0, 0]);
+ok(r[0].valida === true, 'escala 0 a 100: um caso perfeito e uma parada sem retorno (115 pontos) valem');
+pN = await nova(A.id); await envelhece(pN, 300);
+r = await fin(A.id, pN, [131, 1, 100, 1, 0, 0]);
+ok(!r[0].valida && /acima do máximo/.test(r[0].motivo), 'escala 0 a 100: acima de 100 + 15 por óbito, recusada');
+pN = await nova(A.id); await envelhece(pN, 300);
+r = await fin(A.id, pN, [-40, 2, -20, 1, 1, 0]);
+ok(r[0].valida === true, 'escala antiga (notas negativas) ainda vale para quem estava com o jogo aberto');
+ok((await su(`select obj_description('public.finalizar_partida(uuid,integer,integer,integer,integer,integer,integer)'::regprocedure, 'pg_proc') as c`))[0].c.startsWith('notas de 0 a 100'), 'a 0003 deixa a marca que o script confere');
 let p5 = await nova(A.id); await envelhece(p5, 300);
 r = await fin(A.id, p5, [400, 31, 90, 0, 0, 0]);
 ok(!r[0].valida && /atendimentos/.test(r[0].motivo), 'atendimentos demais no meio plantão recusados');

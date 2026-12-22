@@ -118,6 +118,7 @@ const roda = (args = [], env = {}) => new Promise(resolve => {
   p.on('close', codigo => resolve({ codigo, saida }));
 });
 const tabela = async t => (await db.query(`select to_regclass('${t}') is not null as ok`)).rows[0].ok;
+const marca0003 = async () => /^notas de 0 a 100/.test((await db.query(`select coalesce(obj_description(to_regprocedure('public.finalizar_partida(uuid,integer,integer,integer,integer,integer,integer)'), 'pg_proc'), '') as c`)).rows[0].c);
 
 // ------------------------------------------------------------------ primeira vez: faz tudo
 let r = await roda();
@@ -125,6 +126,7 @@ ok(r.codigo === 0, 'primeira rodada termina sem erro' + (r.codigo ? '\n' + r.sai
 ok(E.criacoes === 1 && E.projetos[0].name === 'plantao-na-upa' && E.projetos[0].region === 'sa-east-1', 'cria o projeto plantao-na-upa em São Paulo (tentando o outro formato do pedido)');
 ok(E.olhadas >= 3, 'espera o projeto ficar ACTIVE_HEALTHY antes de mexer');
 ok(await tabela('public.perfis') && await tabela('public.eventos_pagamento') && await tabela('public.ajustes'), 'migrações 0001 e 0002 aplicadas no banco');
+ok(await marca0003(), 'migração 0003 (notas de 0 a 100) aplicada no banco');
 ok(E.funcao && E.funcao.caminho === 'deploy' && E.funcao.codigo === FUNCAO, 'função publicada pelo deploy com o index.ts de verdade');
 ok(E.funcao && E.funcao.verify_jwt === false, 'função com verificação de JWT desligada');
 ok(E.auth.site_url === 'https://jeanferrante.github.io/Jarvis/plantao/', 'login: endereço do site é o do plantao/');
@@ -143,7 +145,7 @@ ok(E.semToken === 0, 'manda o token (de mentira, trocado pelo proxy) em todo ped
 const pedidosAntes = E.pedidos.length;
 r = await roda();
 ok(r.codigo === 0 && E.criacoes === 1, 'segunda rodada não cria outro projeto');
-ok((r.saida.match(/já aplicada/g) || []).length === 2, 'segunda rodada não roda as migrações de novo');
+ok((r.saida.match(/já aplicada/g) || []).length === 3, 'segunda rodada não roda as migrações de novo');
 ok(E.funcao.version === 2 && E.funcao.verify_jwt === false, 'segunda rodada republica a função (versão nova), ainda sem JWT');
 ok(E.pedidos.length > pedidosAntes, '(conferência) a segunda rodada falou com a API');
 
