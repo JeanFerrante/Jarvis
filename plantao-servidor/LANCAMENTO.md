@@ -2,8 +2,10 @@
 
 Este é o passo a passo para colocar a venda no ar. Cada passo diz quem faz: **você**, nas suas contas, ou **o Claude**, numa sessão nova. Nenhum segredo (token, hottok, senha) entra no repositório nem no chat.
 
-## Situação (21/12/2026)
+## Situação (22/12/2026)
 
+- **Preços novos em 22/12:** mensal R$ 17,42, anual R$ 123,47 (R$ 10,29 por mês) e vitalício R$ 197,36. O site já mostra os novos e a função de pagamento (versão 4) já entende os três. Falta trocar na Hotmart: veja "Mudar os preços" em `docs/hotmart/PRODUTOS.md`.
+- **Cloudflare preparada em 22/12:** veja a seção "Cloudflare Pages e domínio próprio".
 - **Passos 1 a 4 feitos.** O Supabase está ligado no projeto **UPA** (`arjivxbrrgwftpnkcnga`, região us-east-1), com banco, função do webhook e login configurados. O `HOTMART_HOTTOK` está salvo, o webhook está cadastrado na Hotmart e o teste de 21/12 chegou inteiro, com o hottok conferindo. Nenhum aviso de teste criou plano. O botão do Google fica escondido até o passo 7.
 - **Cobrança ligada em 21/12 (passo 6).** Na versão paga, quem não tem plano joga só o meio plantão grátis, um por navegador. Isso foi conferido no site publicado. A versão dos colegas (`/upa-plantao/`) continua livre. Para voltar atrás: `--desligar-cobranca`.
 - **URL do webhook:** `https://arjivxbrrgwftpnkcnga.supabase.co/functions/v1/pagamento-webhook`
@@ -37,9 +39,10 @@ Este é o passo a passo para colocar a venda no ar. Cada passo diz quem faz: **v
 - **Imagens:** a versão paga usa só as 28 imagens de exame com licença que permite venda (CC BY, CC BY-SA, CC0). As 39 de licença não comercial ficaram só na versão dos colegas; esses exames mostram o laudo.
 - **Testes, todos passando:**
   - banco (`teste_sql.mjs`)
-  - webhook (`teste_webhook.mjs`, 65 verificações)
+  - webhook (`teste_webhook.mjs`, 69 verificações)
   - script de configuração (`teste_configurar.mjs`, 31 verificações)
-  - páginas e jogo no navegador (`teste_paginas.mjs`, com o fluxo do teste grátis)
+  - páginas e jogo no navegador (`teste_paginas.mjs`, com o fluxo do teste grátis; passa também na simulação da Cloudflare com `SITE=http://127.0.0.1:8788`)
+  - troca de endereço e redirecionamento do endereço antigo (`teste_endereco.mjs`)
   - plantão completo no jogo pago
 
 ---
@@ -176,33 +179,76 @@ O Decreto 7.962/2013 pede essas informações em vendas pela internet. Mande os 
 
 ---
 
-## Domínio e estrutura próprios (recomendado logo depois do lançamento)
+## Cloudflare Pages e domínio próprio (preparado em 22/12/2026)
 
-Hoje o site está em `jeanferrante.github.io/Jarvis/plantao/`, dentro do repositório do Jarvis. Para um produto pago, o melhor é ter endereço e casa próprios.
+Hoje o site está em `jeanferrante.github.io/Jarvis/plantao/`. O próximo passo é ter endereço próprio, por quatro motivos:
 
-**Por quê:**
-
-- passa confiança ("plantaonaupa.com.br" em vez de "github.io/Jarvis");
+- passa confiança (`plantaonaupa.com.br` em vez de `github.io/Jarvis`);
 - habilita o e-mail próprio (passo 8);
-- separa o produto do assistente Jarvis;
-- algumas versões da [documentação do GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) dizem que ele não é para hospedar negócio online ou site voltado principalmente a vendas. A página atual é menos explícita, mas para um produto à venda é mais seguro não depender disso.
+- a Cloudflare Pages entrega o site por uma rede mundial, com HTTPS, sem custo;
+- a [documentação do GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) diz que ele não é para hospedar negócio online nem site voltado principalmente a vendas.
 
-**Proposta:**
+**Não precisa de repositório novo.** A Cloudflare publica só a pasta `plantao/` deste repositório, a cada push. A versão dos colegas (`/upa-plantao/`) continua no GitHub Pages, sem mudança.
 
-1. **Domínio** no Registro.br (`.com.br`, cerca de R$ 40 por ano), por exemplo `plantaonaupa.com.br`. A disponibilidade é conferida na hora, no site.
-2. **Repositório próprio** no GitHub, por exemplo `plantao-na-upa`, com o conteúdo de `plantao/` na raiz e `plantao-servidor/` ao lado. Todos os caminhos de `plantao/` são relativos, então a mudança é só copiar.
-3. **Hospedagem** na Cloudflare Pages, ligada a esse repositório: publica sozinha a cada push, com HTTPS e CDN.
-   - O plano grátis serve para começar; a Cloudflare descreve o grátis como voltado a projetos pessoais, então avalie o plano pago quando o produto virar o seu negócio principal ([limites](https://developers.cloudflare.com/pages/platform/limits)).
-   - Alternativa: GitHub Pages no repositório novo, com um arquivo `CNAME` e os registros DNS do GitHub.
-4. **DNS** do domínio apontando para a hospedagem e os registros da Resend para o e-mail. Um e-mail de contato no domínio (ex.: `contato@`) pode ser só um redirecionamento grátis para o seu.
-5. **Depois da troca:**
-   - rodar `node configurar_supabase.mjs --site https://plantaonaupa.com.br/`;
-   - atualizar os três endereços da Hotmart (passo 5);
-   - trocar `canonical`, `og:url` e `og:image` em `plantao/index.html` (o Claude faz).
+**O que já está pronto:**
 
-   Os links de checkout e o webhook não mudam.
+- `plantao/_headers`: cabeçalhos de segurança, imagens guardadas no navegador e o endereço `*.pages.dev` fora do Google;
+- `plantao/404.html`: página "não encontrada". Sem ela, a Cloudflare devolveria a página inicial para qualquer endereço errado;
+- redirecionamento do endereço antigo, desligado até a troca (campo `endereco` em `plantao/js/config.js`);
+- `mudar_endereco.mjs`, que faz a troca inteira de uma vez;
+- testes: as 70 checagens das páginas passam também na simulação oficial da Cloudflare (`wrangler pages dev`), e `teste_endereco.mjs` confere a troca e o redirecionamento.
 
-Quando tiver o domínio (e, se quiser, o repositório novo), é só pedir: o Claude faz a migração inteira e testa.
+A Cloudflare tira o `.html` dos endereços com um redirecionamento (`/ranking.html` vira `/ranking`), mantendo `?gratis=1`, `?compra=ok` e o `#`. Os links antigos continuam funcionando.
+
+### Etapa A · Site na Cloudflare (você, 10 minutos)
+
+1. Crie uma conta grátis em `dash.cloudflare.com`.
+2. **Workers & Pages** → **Create application** → aba **Pages** → **Connect to Git** (ou "Import an existing Git repository").
+3. Autorize o GitHub. Em "Only select repositories", escolha só `JeanFerrante/Jarvis`.
+4. Preencha:
+
+   | Campo | Valor |
+   |---|---|
+   | Project name | `plantao-na-upa` (o endereço provisório vira `plantao-na-upa.pages.dev`) |
+   | Production branch | `claude/gracious-dijkstra-icvza4` (o mesmo do GitHub Pages: cada atualização vai aos dois) |
+   | Framework preset | None |
+   | Build command | vazio (se o campo exigir algo: `exit 0`) |
+   | Build output directory | `plantao` |
+
+5. **Save and Deploy.** Em um ou dois minutos o site abre no endereço `.pages.dev`.
+6. Recomendado, em **Settings → Build**:
+   - **Build watch paths**, em Include paths: `plantao/*`. Assim só publica quando o site muda; o plano grátis tem 500 publicações por mês.
+   - **Branch control**, em Preview branch control: **None**. Assim os outros branches do repositório não viram cópias publicadas.
+7. Mande o endereço `.pages.dev` para o Claude, que testa o site lá antes do domínio.
+
+### Etapa B · Domínio (você, 15 minutos e uma espera)
+
+1. **Registro.br:** registre o domínio, por exemplo `plantaonaupa.com.br`. Custa cerca de R$ 40 por ano e pede CPF.
+2. **Cloudflare → Add a domain:** digite o domínio e escolha o plano **Free**. A Cloudflare mostra dois servidores DNS, do tipo `nome.ns.cloudflare.com`.
+3. **Registro.br:** no domínio, **DNS → Alterar servidores DNS**, cole os dois da Cloudflare e salve. A troca leva de minutos a algumas horas, e a Cloudflare avisa por e-mail quando o domínio fica ativo.
+4. **Cloudflare → Workers & Pages → plantao-na-upa → Custom domains → Set up a custom domain:** coloque `plantaonaupa.com.br` e depois `www.plantaonaupa.com.br`. A Cloudflare cria os registros e o HTTPS sozinha.
+5. Avise o Claude. Ele roda `node plantao-servidor/mudar_endereco.mjs https://plantaonaupa.com.br/`, que:
+   - troca o canonical e as imagens de compartilhamento da landing;
+   - liga o redirecionamento do endereço antigo;
+   - cria o `robots.txt` e o `sitemap.xml`;
+   - acerta o login no Supabase. O endereço antigo continua permitido, para ninguém se perder no meio de um login.
+
+   Depois ele faz o push e testa no domínio.
+
+### Etapa C · Depois da troca (você, 5 minutos)
+
+- **Hotmart**, nos dois produtos:
+  - página de vendas: `https://plantaonaupa.com.br/`
+  - área de membros externa: `https://plantaonaupa.com.br/perfil`
+  - página de obrigado: `https://plantaonaupa.com.br/perfil?compra=ok`
+
+  Os links de checkout e o webhook não mudam.
+- **E-mail (passo 8):** os registros da Resend entram no DNS da Cloudflare.
+- **Google Search Console** (opcional): adicione o domínio e envie o `sitemap.xml`.
+
+**O endereço antigo depois da troca:** quem abrir `jeanferrante.github.io/Jarvis/plantao/...` vai para a mesma página no domínio novo, então links já divulgados continuam valendo. O navegador guarda login, tema e teste grátis separados por endereço. Por isso, no domínio novo cada pessoa entra na conta de novo, uma vez, e quem já usou o teste grátis no endereço antigo ganha mais um.
+
+**Planos:** o grátis da Cloudflare serve para começar ([limites](https://developers.cloudflare.com/pages/platform/limits)). Se o site virar o seu negócio principal, avalie o plano pago, que tem suporte.
 
 ---
 

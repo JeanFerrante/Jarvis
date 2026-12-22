@@ -1,0 +1,20 @@
+# Cabeçalhos do site na Cloudflare Pages (o GitHub Pages ignora este arquivo).
+# Referência: https://developers.cloudflare.com/pages/configuration/headers/
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# O endereço *.pages.dev é só a cópia técnica: o Google deve mostrar o domínio próprio.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+# Imagens e a biblioteca 3D quase nunca mudam: o navegador guarda e não baixa de novo a cada visita.
+/img/*
+  Cache-Control: public, max-age=86400
+/jogo/img/*
+  Cache-Control: public, max-age=86400
+/jogo/vendor/*
+  Cache-Control: public, max-age=604800

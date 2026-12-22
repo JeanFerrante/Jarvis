@@ -11,9 +11,13 @@ import { criaBanco, backend, URL_FALSA, CONFIG_LIGADA } from './falso.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const OUT = os.tmpdir() + '/';
-const SITE = 'http://127.0.0.1:8765';
+const SITE = process.env.SITE || 'http://127.0.0.1:8765'; // SITE=http://127.0.0.1:8788 para testar na simulação da Cloudflare (wrangler pages dev)
 const ARGS = { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// Na Cloudflare Pages os endereços chegam limpos (/perfil em vez de /perfil.html, / em vez de /index.html):
+// U() faz as expressões dos endereços aceitarem as duas formas e a porta do site testado.
+const PORTA = new URL(SITE).port;
+const U = re => new RegExp(re.source.replace(/8765/g, PORTA).replace(/index\\\.html/g, '\u0000').replace(/\\\.html/g, '(?:\\.html)?').replace(/\u0000/g, '(?:index\\.html)?(?=$|[?#])'), re.flags);
 let falhou = 0;
 const ok = (c, m) => { console.log((c ? 'ok   ' : 'FALHA') + ' ' + m); if (!c) falhou++; };
 const espera = async (f, ms = 15000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await f()) return true; await sleep(100); } return false; };
@@ -40,7 +44,7 @@ const CONFIG_VAZIA = fs.readFileSync(new URL('../../../plantao/js/config.js', im
   ok(await page.$$eval('[data-plano]', bs => bs.every(b => b.getAttribute('aria-disabled') === 'true' && b.textContent === 'Em breve' && !b.href)), 'landing: planos mostram “Em breve” sem link');
   ok(await page.isVisible('#planos-nota'), 'landing: aviso de que as assinaturas abrem em breve');
   ok(await page.$$eval('a[href="jogo/index.html?gratis=1"]', as => as.length >= 2 && as.some(a => a.closest('.heroi'))), 'landing: botão do meio plantão grátis no topo (e repetido mais abaixo)');
-  ok((await page.textContent('.planos')).includes('R$ 7') && (await page.textContent('.planos')).includes('R$ 27') && (await page.textContent('.planos')).includes('R$ 97'), 'landing: preços 7, 27 e 97');
+  ok((await page.textContent('.planos')).includes('R$ 17,42') && (await page.textContent('.planos')).includes('R$ 123,47') && (await page.textContent('.planos')).includes('R$ 197,36') && (await page.textContent('.planos')).includes('R$ 10,29'), 'landing: preços 17,42, 123,47 e 197,36 (anual a R$ 10,29 por mês)');
   ok(!locais.some(u => u.includes('vendor/supabase.js')), 'landing: biblioteca do Supabase não é baixada sem configuração');
   await page.screenshot({ path: OUT + 'r15_landing.png', fullPage: false });
   await page.screenshot({ path: OUT + 'r15_landing_todo.png', fullPage: true });
@@ -97,7 +101,7 @@ ok(/antes de pagar/.test(await texto('#planos-nota')), 'landing sem login: expli
 
 // perfil sem sessão → entrar
 await page.goto(SITE + '/perfil.html');
-await page.waitForURL(/entrar\.html\?volta=perfil\.html/);
+await page.waitForURL(U(/entrar\.html\?volta=perfil\.html/));
 ok(true, 'perfil sem login manda para entrar');
 
 // criar conta
@@ -114,7 +118,7 @@ await page.click('#f-criar button[type=submit]');
 ok(/aceite os termos/.test(await texto('#e-msg')), 'criar: exige aceite dos termos');
 await page.check('#cr-termos');
 await page.click('#f-criar button[type=submit]');
-await page.waitForURL(/perfil\.html/, { timeout: 15000 });
+await page.waitForURL(U(/perfil\.html/), { timeout: 15000 });
 await page.waitForSelector('#p-conteudo:not([hidden])');
 await espera(async () => (await texto('#p-titulo')) === 'ana.plantao');
 ok((await texto('#p-titulo')) === 'ana.plantao' && (await texto('#p-email')) === 'ana@exemplo.com', 'criar conta → perfil com apelido e e-mail');
@@ -139,10 +143,10 @@ await page.fill('#pf-apelido', 'ana.plantao');
 
 // sair; “Assinar” sem login leva a entrar e volta ao plano escolhido
 await page.click('#p-sair');
-await page.waitForURL(/8765\/index\.html/);
+await page.waitForURL(U(/8765\/index\.html/));
 await espera(async () => /entrar\.html/.test((await page.getAttribute('[data-plano="anual"]', 'href')) || ''));
 await page.click('[data-plano="anual"]');
-await page.waitForURL(/entrar\.html\?volta=/);
+await page.waitForURL(U(/entrar\.html\?volta=/));
 await page.click('[data-aba="entrar"]');
 await page.fill('#en-email', 'ana@exemplo.com');
 await page.fill('#en-senha', 'errada-123');
@@ -151,7 +155,7 @@ await espera(async () => !(await page.isHidden('#e-msg')));
 ok(/incorretos/.test(await texto('#e-msg')), 'entrar: senha errada em português');
 await page.fill('#en-senha', 'senha-boa-123');
 await page.click('#f-entrar button[type=submit]');
-await page.waitForURL(/8765\/index\.html\?plano=anual#planos/);
+await page.waitForURL(U(/8765\/index\.html\?plano=anual#planos/));
 ok(true, 'entrar com e-mail e senha volta ao plano escolhido');
 const uidAna = B.senhas.get('ana@exemplo.com').id;
 await espera(async () => /xcod=/.test((await page.getAttribute('[data-plano="anual"]', 'href')) || ''));
@@ -168,7 +172,7 @@ await page.waitForSelector('#p-conteudo:not([hidden])');
 
 // esqueci a senha
 await page.click('#p-sair');
-await page.waitForURL(/8765\/index\.html/);
+await page.waitForURL(U(/8765\/index\.html/));
 await page.goto(SITE + '/entrar.html#esqueci');
 await page.fill('#es-email', 'ana@exemplo.com');
 await page.click('#f-esqueci button[type=submit]');
@@ -249,7 +253,7 @@ await page.screenshot({ path: OUT + 'r15_perfil.png', fullPage: true });
 // volta do checkout: o perfil espera o aviso do pagamento e mostra o plano sozinho
 await page.goto(SITE + '/perfil.html?compra=ok');
 await espera(async () => /Pagamento enviado/.test(await texto('#p-msg')));
-ok(/Pagamento enviado/.test(await texto('#p-msg')) && page.url().endsWith('/perfil.html'), 'perfil: volta do checkout avisa e limpa o endereço');
+ok(/Pagamento enviado/.test(await texto('#p-msg')) && U(/\/perfil\.html$/).test(page.url()), 'perfil: volta do checkout avisa e limpa o endereço');
 await B.su(`select * from public.registrar_pagamento('kiwify', 'ev-pg-1', 'order_approved', 'ativar', 'assinatura:pg1', 'anual', null, $1, now(), now() + interval '365 days')`, [uidAna]);
 await espera(async () => /Plano Anual ativo/.test(await texto('#p-msg')), 20000);
 ok(/Plano Anual ativo/.test(await texto('#p-msg')), 'perfil: o plano aparece sozinho quando o pagamento é confirmado');
@@ -278,14 +282,14 @@ await page.click('#f-apagar button[type=submit]');
 ok(/exatamente/.test(await texto('#ap-msg')), 'apagar: exige digitar o apelido');
 await page.fill('#ap-confirma', 'ana.plantao');
 await page.click('#f-apagar button[type=submit]');
-await page.waitForURL(/index\.html\?conta=apagada/);
+await page.waitForURL(U(/index\.html\?conta=apagada/));
 const sobra = (await B.su(`select (select count(*) from public.perfis where apelido = 'ana.plantao')::int p, (select count(*) from public.partidas)::int pa`)).rows[0];
 ok(sobra.p === 0 && sobra.pa === 0, 'apagar: perfil e plantões removidos');
 
 // Google
 await page.goto(SITE + '/entrar.html');
 await page.click('#e-google');
-await page.waitForURL(/perfil\.html/, { timeout: 15000 });
+await page.waitForURL(U(/perfil\.html/), { timeout: 15000 });
 await page.waitForSelector('#p-conteudo:not([hidden])');
 await espera(async () => /^plantonista_\d{4}$/.test(await texto('#p-titulo')));
 ok(/^plantonista_\d{4}$/.test(await texto('#p-titulo')), 'Google: conta criada com apelido automático (sem nome nem e-mail): ' + (await texto('#p-titulo')));
@@ -299,7 +303,7 @@ ok(await page.isHidden('#p-termos'), 'Google: termos aceitos');
 // cadastro com confirmação de e-mail ligada
 B.opcoes.confirmarEmail = true;
 await page.click('#p-sair');
-await page.waitForURL(/8765\/index\.html/);
+await page.waitForURL(U(/8765\/index\.html/));
 await page.goto(SITE + '/entrar.html#criar');
 await page.fill('#cr-apelido', 'caio.r1');
 await page.fill('#cr-email', 'caio@exemplo.com');

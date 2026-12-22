@@ -133,8 +133,11 @@ export function descobrePlano(p: Pistas, mapa: Record<string, string>): Plano {
     if (v) return v;
   }
   if (p.valor !== null && p.valor > 0) {
-    if (p.valor <= 15) return 'mensal';
-    if (p.valor <= 60 || p.assinatura) return 'anual';
+    // Último recurso, pelos preços de 22/12/2026 (mensal R$ 17,42, anual R$ 123,47, vitalício R$ 197,36), com
+    // folga para cupom e parcelamento com juros. Antes dele vêm a oferta e o nome do plano, que decidem as
+    // compras de verdade (inclusive as feitas nos preços antigos).
+    if (p.valor <= 50) return 'mensal';
+    if (p.valor <= 160 || p.assinatura) return 'anual';
     return 'vitalicio';
   }
   return p.assinatura ? 'mensal' : 'vitalicio';
@@ -152,9 +155,9 @@ export function lePlanos(json: string | undefined): Record<string, string> {
 // Ofertas da Hotmart do lançamento (o "off=" de cada link de checkout em plantao/js/config.js).
 // Não é segredo: o código aparece no próprio link de pagamento.
 export const OFERTAS: Record<string, Plano> = {
-  '5zsbpic5': 'mensal', // Q109049723F · Assinatura, plano Mensal (R$ 7)
-  '3n24s3pp': 'anual', // Q109049723F · Assinatura, plano Anual (R$ 27)
-  'j9vhvxp4': 'vitalicio' // G109051937C · Vitalício (R$ 97)
+  '5zsbpic5': 'mensal', // Q109049723F · Assinatura, plano Mensal (R$ 17,42)
+  '3n24s3pp': 'anual', // Q109049723F · Assinatura, plano Anual (R$ 123,47)
+  'j9vhvxp4': 'vitalicio' // G109051937C · Vitalício (R$ 197,36)
 };
 const precisaPlano = (a: Acao) => a === 'ativar' || a === 'confirmar' || a === 'pendente' || a === 'atualizar';
 

@@ -21,7 +21,7 @@ Documento de arquitetura escrito **antes** de programar. Tudo o que está aqui r
 | 1 | Banco de dados de usuários | Esquema completo (SQL), segurança por linha (RLS), funções | Criar o projeto no Supabase (precisa da sua conta) |
 | 2 | Login com e-mail e senha ou Google | Telas de entrar, criar conta, esqueci a senha, nova senha, sair, apagar conta | Ligar o provedor Google no painel (passo a passo na seção 16) |
 | 3 | Ranking de meio plantão e plantão inteiro | Tabela de partidas, funções de ranking (geral e do mês), página de ranking, envio da pontuação ao fim do plantão | |
-| 4 | Landing page com 3 planos | Página de vendas com mensal R$ 7, anual R$ 27 e vitalício R$ 97; pagamento pela Hotmart com aviso automático (rodadas 16 e 17) | Criar os produtos na Hotmart, publicar a função e cadastrar o webhook (seção 9.4) |
+| 4 | Landing page com 3 planos | Página de vendas com mensal R$ 17,42, anual R$ 123,47 e vitalício R$ 197,36 (preços de 22/12/2026; eram R$ 7, R$ 27 e R$ 97); pagamento pela Hotmart com aviso automático (rodadas 16 e 17) | Criar os produtos na Hotmart, publicar a função e cadastrar o webhook (seção 9.4) |
 | 5 | IMC do médico | Altura e peso no menu; o corpo engorda ou emagrece com o IMC | |
 | 6 | Médica grávida ou não | Opção no menu, só para a médica | |
 | 7 | Jogar online dividindo o plantão | Desenho técnico (seção 12) e tabelas reservadas | Implementação (fase 3) |
@@ -83,22 +83,25 @@ plantao/                                versão paga: https://jeanferrante.githu
 ├── perfil.html                         apelido, faculdade, semestre, plano, histórico, sair, apagar conta
 ├── ranking.html                        meio plantão e plantão inteiro, geral e do mês
 ├── termos.html, privacidade.html       termos e privacidade (LGPD), com campos a preencher
+├── 404.html                            página "não encontrada" da Cloudflare Pages
+├── _headers                            cabeçalhos da Cloudflare Pages (segurança, cache, pages.dev fora do Google)
 ├── css/plataforma.css
 ├── img/                                telas reais do jogo e a imagem de compartilhamento (og.jpg)
-├── js/config.js                        URL e chave pública do Supabase, links de checkout, teste grátis
+├── js/config.js                        URL e chave pública do Supabase, links de checkout, teste grátis, endereço próprio
 ├── js/plataforma.js                    cliente único, sessão e o código de cada página (por data-pagina)
 ├── vendor/supabase.js                  biblioteca oficial (@supabase/supabase-js 2.120.1, UMD), sem CDN
 └── jogo/                               o jogo, só com imagens de licença comercial
     └── js/conta.js                     ponte jogo ↔ conta: ranking, trava de plano e teste grátis
 plantao-servidor/
 ├── configurar_supabase.mjs             liga o Supabase sozinho (Management API)
+├── mudar_endereco.mjs                  troca o site para o domínio próprio (Cloudflare Pages)
 ├── LANCAMENTO.md                       passo a passo do lançamento
 ├── supabase/
 │   ├── migrations/0001_plataforma.sql  banco: perfis, partidas, ranking, assinaturas, RLS, funções
 │   ├── migrations/0002_pagamentos.sql  pagamentos: avisos, ligação compra ↔ conta, trava de plano
 │   ├── migrations/0003_notas_0_a_100.sql  conferência do ranking para notas de 0 a 100
 │   ├── functions/pagamento-webhook/    Edge Function que recebe os avisos da Hotmart
-│   └── testes/                         banco (PGlite), função, script de configuração e páginas (Playwright)
+│   └── testes/                         banco (PGlite), função, scripts de configuração e de endereço, páginas (Playwright)
 └── docs/PLATAFORMA.md                  este plano (e docs/hotmart/, textos e capas dos produtos)
 ```
 
@@ -216,11 +219,13 @@ Honestidade técnica: o jogo roda no navegador, então essas checagens barram tr
 
 | Plano | Preço | Destaque na página |
 |---|---|---|
-| Mensal | R$ 7/mês | |
-| Anual | R$ 27/ano | equivale a R$ 2,25/mês; economia de 68% sobre 12 × R$ 7 (R$ 84) |
-| Vitalício | R$ 97, pagamento único | |
+| Mensal | R$ 17,42/mês | |
+| Anual | R$ 123,47/ano | equivale a R$ 10,29/mês; 41% a menos que 12 × R$ 17,42 (R$ 209,04) |
+| Vitalício | R$ 197,36, pagamento único | |
 
-**Plataforma: Hotmart** (escolhida na rodada 17). O código também entende a Kiwify, mas esse caminho fica desligado: só funciona se o segredo `KIWIFY_TOKEN` for criado. Confira as taxas atuais na página oficial da Hotmart; no plano de R$ 7, a parte fixa da taxa por venda pesa bastante.
+Preços de 22/12/2026 (eram R$ 7, R$ 27 e R$ 97). Como trocar na Hotmart: [`docs/hotmart/PRODUTOS.md`](hotmart/PRODUTOS.md#mudar-os-preços).
+
+**Plataforma: Hotmart** (escolhida na rodada 17). O código também entende a Kiwify, mas esse caminho fica desligado: só funciona se o segredo `KIWIFY_TOKEN` for criado. Confira as taxas atuais no painel da Hotmart (desde 21/09/2026, 9,9% + R$ 2,49 por venda aprovada); o quanto sobra de cada plano está em [`docs/hotmart/PRODUTOS.md`](hotmart/PRODUTOS.md).
 
 ### 9.1 Como funciona (rodada 16)
 
@@ -229,7 +234,7 @@ Honestidade técnica: o jogo roda no navegador, então essas checagens barram tr
    - Com conta aberta: abre o checkout com o e-mail já preenchido e o id da conta no link (`xcod`, que a Hotmart devolve no aviso; vai também em `sck`, por garantia).
 2. **Aviso.** Quando o pagamento muda de situação, a plataforma manda um aviso (webhook) para a Edge Function `pagamento-webhook`.
 3. **Conferência.** A função só aceita aviso que prove ter vindo de lá: a Hotmart manda o *hottok* da sua conta no cabeçalho `X-HOTMART-HOTTOK`, e a função compara com o segredo `HOTMART_HOTTOK`. Sem isso: recusado (401). A comparação não vaza o segredo pelo tempo de resposta. (Na Kiwify, se um dia for usada, a conferência é a assinatura HMAC-SHA1 do corpo no parâmetro `signature`.)
-4. **Plano.** Na ordem: tabela `PLANOS` (opcional, por código de oferta, plano ou produto) → nome do plano ou da oferta ("Mensal", "Anual", "Vitalício") → periodicidade → preço (até R$ 15 mensal; até R$ 60 anual; acima disso, pagamento único é vitalício). Assinatura nunca vira vitalício por engano.
+4. **Plano.** Na ordem: tabela `PLANOS` (opcional, por código de oferta, plano ou produto) → nome do plano ou da oferta ("Mensal", "Anual", "Vitalício") → periodicidade → preço (até R$ 50 mensal; até R$ 160 anual; acima disso, pagamento único é vitalício). Assinatura nunca vira vitalício por engano.
 5. **Dono da compra.** Primeiro o id da conta que veio no link; senão, a conta com o mesmo e-mail **já confirmado**; senão a compra fica guardada com o e-mail e passa para a conta quando alguém criar e confirmar uma conta com esse e-mail. Por isso a confirmação de e-mail do Supabase precisa ficar **ligada**: é ela que garante que só o dono do e-mail recebe uma compra feita sem conta.
 6. **Perfil.** Mostra o plano e até quando vale. A página de obrigado da plataforma deve apontar para `perfil.html?compra=ok`: o perfil avisa que o pagamento foi enviado e mostra o plano sozinho quando o aviso chega.
 7. **Botão de teste da Hotmart (rodada 17).** O aviso de teste do painel tem comprador de mentira. A função reconhece o teste pelo e-mail num domínio reservado para exemplos (`example.com`, `.test` e parecidos, que não existem para gente de verdade) ou pelo produto de código 0. Nesse caso ela confere o hottok, vai até o banco e grava o aviso no registro como `teste:<evento>`, mas **não cria nem muda plano**. A resposta mostra o que um aviso igual de verdade faria, por exemplo `{"ok":true,"resultado":"teste","seria":{"acao":"ativar","plano":"anual"},"banco":"ignorado"}`.
@@ -270,8 +275,8 @@ Os nomes dos menus seguem a central de ajuda da Hotmart e podem mudar um pouco n
 3. Abra `https://<seu-projeto>.supabase.co/functions/v1/pagamento-webhook` no navegador: deve aparecer `{"ok":true,"servico":"pagamento-webhook"}`.
 
 **B. Na Hotmart: produtos e links** (os textos de cada campo e as capas estão em [`docs/hotmart/PRODUTOS.md`](hotmart/PRODUTOS.md))
-1. **+ Criar produto** → formato **Assinatura**, "Plantão na UPA – Assinatura". Na aba **Precificação**, em **Novo plano**, crie dois planos: "**Mensal**" (R$ 7, periodicidade mensal) e "**Anual**" (R$ 27, periodicidade anual).
-2. Crie outro produto, de **pagamento único**, chamado "Plantão na UPA – **Vitalício**" (R$ 97).
+1. **+ Criar produto** → formato **Assinatura**, "Plantão na UPA – Assinatura". Na aba **Precificação**, em **Novo plano**, crie dois planos: "**Mensal**" (R$ 17,42, periodicidade mensal) e "**Anual**" (R$ 123,47, periodicidade anual).
+2. Crie outro produto, de **pagamento único**, chamado "Plantão na UPA – **Vitalício**" (R$ 197,36).
 3. Os nomes "Mensal", "Anual" e "Vitalício" já bastam para a função saber qual é qual. Entrega: **área de membros externa** com `https://jeanferrante.github.io/Jarvis/plantao/perfil.html`. Garantia: 7 dias. Página de obrigado: Ferramentas → Configurações de pagamento → aba **Pós-venda** → **Externa** → `https://jeanferrante.github.io/Jarvis/plantao/perfil.html?compra=ok`.
 4. Copie os **três links de checkout** (`https://pay.hotmart.com/...`) e me mande. Eu coloco em `plantao/js/config.js` e, com o código de oferta de cada link (`off=...`), monto o segredo opcional `PLANOS`, que dá o plano pelo código mesmo se um nome mudar.
 

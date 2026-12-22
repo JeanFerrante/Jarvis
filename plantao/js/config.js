@@ -25,8 +25,23 @@ window.UPA_PLATAFORMA = {
   google: false,
 
   // Para quem estiver logado: enviar a pontuação e mostrar a posição no fim do plantão.
-  rankingNoJogo: true
+  rankingNoJogo: true,
+
+  // Endereço próprio do site, quando houver (por exemplo 'https://plantaonaupa.com.br/'). Preenchido, quem
+  // abrir o endereço antigo (jeanferrante.github.io/Jarvis/plantao/...) vai para a mesma página no novo.
+  // Quem preenche é o plantao-servidor/mudar_endereco.mjs, junto com o resto da troca.
+  endereco: ''
 
   // A cobrança (exigir plano para jogar) NÃO fica aqui: liga e desliga no Supabase, na tabela
   // "ajustes" (exigir_plano), para ninguém burlar mexendo neste arquivo.
 };
+
+// Endereço antigo → endereço próprio (só age no github.io, e só com "endereco" preenchido).
+(function () {
+  var novo = window.UPA_PLATAFORMA.endereco, antigo = '/Jarvis/plantao/';
+  if (!novo || location.hostname !== 'jeanferrante.github.io' || location.pathname.indexOf(antigo) !== 0) return;
+  try {
+    var alvo = new URL(location.pathname.slice(antigo.length) + location.search + location.hash, novo);
+    if (alvo.origin !== location.origin) location.replace(alvo.href);
+  } catch (e) { /* endereço inválido: fica onde está */ }
+})();
